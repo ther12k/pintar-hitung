@@ -33,20 +33,20 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-sky-700">
             <BookOpen className="w-4 h-4" />
-            <span>Urutan Buku Matematika SD Kelas III · 8 Halaman Lengkap</span>
+            <span>Urutan Buku Matematika SD Kelas III · 20 Halaman Lengkap</span>
           </div>
           <h2 className="font-display text-2xl font-bold text-slate-900 mt-1">
-            Penjelasan Buku Per Halaman (Hal. 4 – 11)
+            Penjelasan Buku Per Halaman (Hal. 4 – 23)
           </h2>
           <p className="text-sm text-slate-600 mt-0.5">
             Pilih nomor halaman di samping untuk melihat foto halaman asli beserta penjelasan mudahnya.
           </p>
         </div>
 
-        {/* Sequential Hal. 4 .. Hal. 11 Selector */}
+        {/* Sequential Hal. 4 .. Hal. 23 Selector */}
         <div
           role="tablist"
-          aria-label="Pilih halaman buku 4 sampai 11"
+          aria-label="Pilih halaman buku 4 sampai 23"
           className="flex flex-wrap items-center gap-1.5"
         >
           {ORDERED_TEXTBOOK_PAGES.map((pg, idx) => {
@@ -85,7 +85,7 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
             />
           </div>
           <p className="text-xs text-slate-500 text-center tabular-nums">
-            Halaman {currentPage.pageNumber} dari 11 · {currentPage.sectionLabel}
+            Halaman {currentPage.pageNumber} dari 23 · {currentPage.sectionLabel}
           </p>
         </div>
 

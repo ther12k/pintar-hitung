@@ -4,7 +4,10 @@ export type LessonId =
   | 'kubus-nilai-tempat'
   | 'membaca-bilangan'
   | 'menulis-bilangan'
-  | 'bentuk-panjang';
+  | 'bentuk-panjang'
+  | 'nilai-tempat-angka'
+  | 'membandingkan-bilangan'
+  | 'mengurutkan-bilangan';
 
 export type DifficultyLevel = 1 | 2 | 3;
 
@@ -76,6 +79,10 @@ export type QuestionKind =
   | 'expanded-form-choice'
   | 'expanded-form-build'
   | 'place-value-spot'
+  | 'place-value-digit'
+  | 'compare-symbol'
+  | 'compare-story'
+  | 'order-sequence'
   | 'critical-thinking';
 
 export interface StepHint {
@@ -97,6 +104,21 @@ export interface MathQuestion {
     ratusan: number;
     puluhan: number;
     satuan: number;
+  };
+  placeValueVisual?: {
+    number: number;
+    highlightDigit?: number;
+  };
+  compareVisual?: {
+    left: number;
+    right: number;
+    leftLabel?: string;
+    rightLabel?: string;
+  };
+  orderVisual?: {
+    numbers: number[];
+    direction: 'asc' | 'desc';
+    labels?: Record<number, string>;
   };
   options?: string[];
   correctAnswer: string;
@@ -137,7 +159,17 @@ export interface BadgeDefinition {
   id: string;
   title: string;
   description: string;
-  iconName: 'cube' | 'book' | 'pencil' | 'layers' | 'trophy' | 'flame' | 'star';
+  iconName:
+    | 'cube'
+    | 'book'
+    | 'pencil'
+    | 'layers'
+    | 'target'
+    | 'scale'
+    | 'list'
+    | 'trophy'
+    | 'flame'
+    | 'star';
   accent: 'sky' | 'emerald' | 'amber' | 'rose' | 'indigo';
 }
 

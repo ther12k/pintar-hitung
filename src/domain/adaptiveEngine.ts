@@ -163,6 +163,15 @@ export function computeUnlockedBadges(state: StudentProgressState): string[] {
   if (state.topics['bentuk-panjang'].lessonsCompleted >= 1) {
     unlocked.add('ahli-bentuk-panjang');
   }
+  if (state.topics['nilai-tempat-angka']?.lessonsCompleted >= 1) {
+    unlocked.add('ahli-nilai-tempat');
+  }
+  if (state.topics['membandingkan-bilangan']?.lessonsCompleted >= 1) {
+    unlocked.add('jago-bandingkan');
+  }
+  if (state.topics['mengurutkan-bilangan']?.lessonsCompleted >= 1) {
+    unlocked.add('pengurut-andal');
+  }
   if (state.bestStreak >= 5 || state.currentStreak >= 5) {
     unlocked.add('runtunan-api');
   }
@@ -358,6 +367,42 @@ export function createInitialProgressState(): StudentProgressState {
       },
       'bentuk-panjang': {
         lessonId: 'bentuk-panjang',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'nilai-tempat-angka': {
+        lessonId: 'nilai-tempat-angka',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'membandingkan-bilangan': {
+        lessonId: 'membandingkan-bilangan',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'mengurutkan-bilangan': {
+        lessonId: 'mengurutkan-bilangan',
         difficulty: 1,
         attempts: 0,
         correct: 0,

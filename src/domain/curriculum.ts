@@ -5,10 +5,11 @@ export const SUBJECTS: SubjectInfo[] = [
     id: 'matematika',
     name: 'Matematika',
     gradeLabel: 'SD Kelas 3',
-    description: 'Bab 1: Membaca, menulis, dan mengurai bilangan cacah sampai dengan 1.000.',
+    description:
+      'Bab 1: Membaca, menulis, mengurai nilai tempat, membandingkan, dan mengurutkan bilangan cacah sampai dengan 1.000.',
     available: true,
     chapterTitle: 'Bilangan Cacah Sampai dengan 1.000',
-    lessonCount: 4,
+    lessonCount: 7,
   },
   {
     id: 'bahasa-indonesia',
@@ -160,6 +161,186 @@ export const TEXTBOOK_PAGES = {
     demoNumbers: [265, 738, 873, 309, 803, 675, 690, 1000],
     relatedLessonId: 'bentuk-panjang' as const,
   },
+  page12: {
+    pageNumber: 12,
+    title: 'Hal. 12 — Latihan 1.2: Stoples Permen & Kardus Air',
+    sectionLabel: 'Latihan Menulis Lambang Bilangan Ratusan',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.26_PM_a9084593.jpeg',
+    explanation:
+      'Halaman 12 menyajikan Latihan 1.2 bagian pertama. Siswa berlatih menghitung kelompok ratusan dari gambar stoples permen berisi 100 buah dan awal soal kardus botol air mineral.',
+    keyPoints: [
+      'Soal 1: 2 stoples = 200 permen, 4 stoples = 400, 5 stoples = 500, 6 stoples = 600, dan 7 stoples = 700 permen.',
+      'Setiap 1 kelompok bernilai 100, sehingga menghitung banyaknya stoples sama dengan menentukan angka ratusannya.',
+      'Soal 2 membuka latihan menghitung banyak botol air mineral dalam susunan kardus ratusan (3 kardus = 300 botol).',
+    ],
+    demoNumbers: [200, 400, 500, 600, 700, 300],
+    relatedLessonId: 'menulis-bilangan' as const,
+  },
+  page13: {
+    pageNumber: 13,
+    title: 'Hal. 13 — Lanjutan Latihan 1.2 & Tabel Nama Bilangan',
+    sectionLabel: 'Kardus Air Mineral & Menulis 112 hingga 999',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.25_PM_02eb8027.jpeg',
+    explanation:
+      'Halaman 13 melanjutkan Latihan 1.2 soal kardus air mineral (5, 6, dan 9 kardus) serta tabel soal 3 untuk menuliskan lambang bilangan dari nama bilangannya.',
+    keyPoints: [
+      'Menghitung kardus ratusan: 5 kardus = 500, 6 kardus = 600, dan 9 kardus = 900 botol air mineral.',
+      'Tabel Soal 3: "Seratus dua belas" = 112, "Tiga ratus delapan puluh dua" = 382, "Tujuh ratus empat puluh lima" = 745.',
+      'Melatih bilangan besar mendekati 1.000: "Delapan ratus sembilan puluh satu" = 891 dan "Sembilan ratus sembilan puluh sembilan" = 999.',
+    ],
+    demoNumbers: [500, 600, 900, 112, 382, 745, 891, 999],
+    relatedLessonId: 'menulis-bilangan' as const,
+  },
+  page14: {
+    pageNumber: 14,
+    title: 'Hal. 14 — Asesmen 1.1: Keranjang Jeruk Fatma',
+    sectionLabel: 'Evaluasi Konsep Ratusan, Puluhan & Satuan',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.25_PM__1__66c02af9.jpeg',
+    explanation:
+      'Halaman 14 berisi Asesmen 1.1 dengan cerita Fatma yang mengelompokkan 1 keranjang jeruk menjadi 3 kelompok (dua kelompok isi 100 dan satu kelompok isi 40) serta pernyataan Benar/Salah.',
+    keyPoints: [
+      'Kelompok 1 berisi 10 × 10 = 100 satuan jeruk, dan Kelompok 3 berisi 4 baris puluhan (40 satuan jeruk).',
+      '100 satuan bernilai sama dengan 1 ratusan; total seluruh jeruk Fatma adalah 100 + 100 + 40 = 240 jeruk.',
+      'Hati-hati pada pernyataan jebakan: 2 ratusan sama dengan 20 puluhan (bukan 200 puluhan!).',
+    ],
+    demoNumbers: [100, 40, 240],
+    relatedLessonId: 'kubus-nilai-tempat' as const,
+  },
+  page15: {
+    pageNumber: 15,
+    title: 'Hal. 15 — Lanjutan Asesmen 1.1: Permen, Pulpen & Pensil',
+    sectionLabel: 'Menjodohkan Benda & Uraian Bilangan 647',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.25_PM__2__53ff4a78.jpeg',
+    explanation:
+      'Halaman 15 melanjutkan Asesmen 1.1 nomor 4 dan 5. Siswa menjodohkan banyaknya permen, pulpen, dan pensil sesuai satuannya lalu menguraikan bilangan 647 ke dalam berbagai bentuk.',
+    keyPoints: [
+      'Terdapat 6 stoples permen (600 satuan), 4 ikat pulpen isi 10 (40 satuan), dan 7 batang pensil (7 satuan).',
+      '647 satuan = 600 satuan + 40 satuan + 7 satuan = 60 puluhan + 4 puluhan + 7 satuan.',
+      'Dalam bentuk nilai tempat ringkas: 647 = 6 ratusan + 4 puluhan + 7 satuan, dibaca "enam ratus empat puluh tujuh".',
+    ],
+    demoNumbers: [600, 40, 7, 647],
+    relatedLessonId: 'kubus-nilai-tempat' as const,
+  },
+  page16: {
+    pageNumber: 16,
+    title: 'Hal. 16 — Subbab B: Menentukan Nilai Tempat (Tabel 1.3)',
+    sectionLabel: 'Langkah Fatma ke Sekolah (265 Langkah)',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.24_PM__1__0600addd.jpeg',
+    explanation:
+      'Halaman 16 membuka Subbab B tentang Menentukan Nilai Tempat Bilangan Cacah. Mengingat kembali bilangan 76, lalu mempelajari bilangan 265 dari jarak langkah rumah Fatma ke sekolah.',
+    keyPoints: [
+      'Pada bilangan dua angka 76, angka 7 menempati puluhan dan angka 6 menempati satuan.',
+      'Jarak rumah Fatma ke sekolah adalah 265 langkah: angka 2 menempati ratusan (bernilai 200).',
+      'Angka 6 pada 265 menempati puluhan (bernilai 60), sedangkan angka 5 menempati satuan (bernilai 5).',
+    ],
+    demoNumbers: [76, 265],
+    relatedLessonId: 'nilai-tempat-angka' as const,
+  },
+  page17: {
+    pageNumber: 17,
+    title: 'Hal. 17 — Aktivitas Mandiri 1.2: Nilai Tempat 1.000',
+    sectionLabel: 'Uang Pecahan Rp1.000 & Tabel 1.4 Empat Angka',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.23_PM_1a8dee94.jpeg',
+    explanation:
+      'Halaman 17 mengajak siswa mengamati uang pecahan seribu (1.000) sebagai bilangan empat angka, merefleksikan apa yang terjadi jika satu angka 0 dihapus, serta mempelajari Tabel 1.4.',
+    keyPoints: [
+      'Bilangan 1.000 terdiri atas 4 angka dengan nilai tempat: Ribuan (1 = 1.000), Ratusan (0), Puluhan (0), Satuan (0).',
+      'Posisi setiap angka sangat penting karena menentukan besar kecilnya suatu bilangan.',
+      'Refleksi: jika satu angka 0 dihilangkan dari 1.000, terbentuk bilangan 100 sehingga angka 1 berubah menjadi nilai tempat ratusan.',
+    ],
+    demoNumbers: [1000, 100],
+    relatedLessonId: 'nilai-tempat-angka' as const,
+  },
+  page18: {
+    pageNumber: 18,
+    title: 'Hal. 18 — Latihan 1.3: Kubus & Tabel Nilai Tempat',
+    sectionLabel: 'Menentukan Ratusan, Puluhan & Satuan dari Kubus',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.24_PM_4adb1b6e.jpeg',
+    explanation:
+      'Halaman 18 berisi Latihan 1.3 nomor 1–3. Siswa menghitung jumlah papan ratusan, batang puluhan, dan kubus satuan lalu menuliskan angkanya ke dalam tabel Ratusan, Puluhan, dan Satuan.',
+    keyPoints: [
+      'Soal 1: 4 papan ratusan + 3 batang puluhan + 7 kubus satuan = 437 kotak kubus (Ratusan 4, Puluhan 3, Satuan 7).',
+      'Soal 2: 6 papan ratusan + 1 batang puluhan + 3 kubus satuan = 613 kotak kubus (Ratusan 6, Puluhan 1, Satuan 3).',
+      'Soal 3: 9 papan ratusan + 3 batang puluhan + 5 kubus satuan = 935 kotak kubus (Ratusan 9, Puluhan 3, Satuan 5).',
+    ],
+    demoNumbers: [437, 613, 935],
+    relatedLessonId: 'nilai-tempat-angka' as const,
+  },
+  page19: {
+    pageNumber: 19,
+    title: 'Hal. 19 — Tabel Nilai Tempat & Asesmen 1.2 Mendaki Bukit',
+    sectionLabel: 'Lanjutan Latihan 1.3 & Cerita Mendaki Bukit',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.22_PM_5f00d3f0.jpeg',
+    explanation:
+      'Halaman 19 melengkapi Latihan 1.3 dengan tabel angka 378, 909, 876, 701, dan 483, lalu memulai Asesmen 1.2 tentang 5 kelompok Amir yang mendaki bukit.',
+    keyPoints: [
+      'Melengkapi tabel nilai tempat dua arah: dari bilangan (909 -> 9, 0, 9) maupun dari digit (7, 0, 1 -> 701; 4, 8, 3 -> 483).',
+      'Waktu tempuh 5 kelompok mendaki bukit: 120 menit, 105 menit, 136 menit, 140 menit, dan 162 menit.',
+      'Asesmen 1.2 Soal 1: Pada bilangan 105, angka 0 menempati nilai tempat puluhan.',
+    ],
+    demoNumbers: [378, 909, 876, 701, 483, 105, 120],
+    relatedLessonId: 'nilai-tempat-angka' as const,
+  },
+  page20: {
+    pageNumber: 20,
+    title: 'Hal. 20 — Lanjutan Asesmen 1.2: 140, 136 & 162',
+    sectionLabel: 'Analisis Posisi Angka & Nilai Tempat',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.21_PM__1__e1d049a4.jpeg',
+    explanation:
+      'Halaman 20 menuntaskan Asesmen 1.2 nomor 2–5 dengan menguraikan bilangan 140, menilai pernyataan Benar/Salah antara 120 dan 140, menjodohkan digit 136, serta mengisi pohon nilai tempat 162.',
+    keyPoints: [
+      'Uraian 140: 1 ratusan (100) + 4 puluhan (40) + 0 satuan (0); pada 120 dan 140, angka 0 sama-sama di satuan dan angka 1 di ratusan.',
+      'Menjodohkan 136: angka 1 -> Ratusan, angka 3 -> Puluhan, angka 6 -> Satuan.',
+      'Pohon nilai tempat 162: 1 ratusan bernilai 100, 6 puluhan bernilai 60, dan 2 satuan bernilai 2.',
+    ],
+    demoNumbers: [140, 120, 136, 162],
+    relatedLessonId: 'nilai-tempat-angka' as const,
+  },
+  page21: {
+    pageNumber: 21,
+    title: 'Hal. 21 — Subbab C: Membandingkan Tomat & Wortel',
+    sectionLabel: 'Pengantar Perbandingan Menggunakan Nilai Tempat',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.21_PM_e79c4558.jpeg',
+    explanation:
+      'Halaman 21 memulai Subbab C tentang Membandingkan dan Mengurutkan Bilangan Cacah lewat Gambar 1.3 kardus berisi 175 tomat dan 112 wortel.',
+    keyPoints: [
+      'Membandingkan bilangan berguna untuk mengetahui mana jumlah yang lebih besar, lebih kecil, atau sama banyak.',
+      'Langkah pertama membandingkan 175 dan 112: cek nilai tempat ratusannya terlebih dahulu.',
+      'Karena ratusan keduanya sama-sama 1 (1 = 1), kita harus melanjutkannya ke nilai tempat puluhan.',
+    ],
+    demoNumbers: [175, 112],
+    relatedLessonId: 'membandingkan-bilangan' as const,
+  },
+  page22: {
+    pageNumber: 22,
+    title: 'Hal. 22 — Aturan Tanda <, >, = & Contoh Soal 1.1',
+    sectionLabel: 'Membandingkan Ratusan, Puluhan hingga Satuan',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.21_PM__2__9f7829d8.jpeg',
+    explanation:
+      'Halaman 22 menuntaskan perbandingan 175 > 112 lewat angka puluhan (7 > 1), lalu menyajikan Contoh Soal 1.1 untuk membandingkan lima pasang bilangan yang ratusan dan puluhannya sama.',
+    keyPoints: [
+      'Pada 175 dan 112, ratusannya sama (1 = 1) tetapi puluhannya 7 > 1, sehingga 175 > 112 (tomat lebih banyak daripada wortel).',
+      'Jika ratusan dan puluhan sama, bandingkan angka satuannya: 244 > 241 (4 > 1), 245 < 249 (5 < 9), dan 249 > 246 (9 > 6).',
+      'Jika semua nilai tempat sama persis, gunakan tanda sama dengan (=), seperti 243 = 243.',
+    ],
+    demoNumbers: [175, 112, 244, 241, 245, 249, 243],
+    relatedLessonId: 'membandingkan-bilangan' as const,
+  },
+  page23: {
+    pageNumber: 23,
+    title: 'Hal. 23 — Latihan 1.4 & Mengurutkan Bilangan (Aktivitas 1.3)',
+    sectionLabel: 'Latihan Perbandingan & Mengurutkan Isi Botol',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.02.20_PM_2fee2470.jpeg',
+    explanation:
+      'Halaman 23 memuat Latihan 1.4 (perbandingan simbol dan soal cerita kelereng Anto/Amir serta jarak rumah Fatma/Kevin), lalu membuka bagian C.2 Mengurutkan Bilangan Cacah dengan Aktivitas Kelompok 1.3.',
+    keyPoints: [
+      'Latihan 1.4: 297 > 221, 683 < 784, 763 = 763, 876 < 902, 672 < 789, 442 = 442; kelereng Anto (243) > Amir (233); jarak Fatma (265) < Kevin (465).',
+      'Aktivitas Kelompok 1.3: botol 1 berisi 125 kacang, botol 2 berisi 105 kerikil, botol 3 berisi 113 kelereng.',
+      'Urutan paling sedikit: 105, 113, 125 (kerikil, kelereng, kacang); urutan paling banyak: 125, 113, 105.',
+    ],
+    demoNumbers: [297, 221, 243, 233, 265, 465, 105, 113, 125],
+    relatedLessonId: 'mengurutkan-bilangan' as const,
+  },
 };
 
 export const ORDERED_TEXTBOOK_PAGES = [
@@ -171,6 +352,18 @@ export const ORDERED_TEXTBOOK_PAGES = [
   TEXTBOOK_PAGES.page9,
   TEXTBOOK_PAGES.page10,
   TEXTBOOK_PAGES.page11,
+  TEXTBOOK_PAGES.page12,
+  TEXTBOOK_PAGES.page13,
+  TEXTBOOK_PAGES.page14,
+  TEXTBOOK_PAGES.page15,
+  TEXTBOOK_PAGES.page16,
+  TEXTBOOK_PAGES.page17,
+  TEXTBOOK_PAGES.page18,
+  TEXTBOOK_PAGES.page19,
+  TEXTBOOK_PAGES.page20,
+  TEXTBOOK_PAGES.page21,
+  TEXTBOOK_PAGES.page22,
+  TEXTBOOK_PAGES.page23,
 ];
 
 export const LESSONS: LessonDefinition[] = [
@@ -183,7 +376,13 @@ export const LESSONS: LessonDefinition[] = [
     summary:
       'Mengenal ratusan, puluhan, dan satuan menggunakan kubus satuan dari rambu jalan, perpustakaan Dayu, hingga 1.000.',
     estimatedMinutes: 6,
-    textbookPages: [TEXTBOOK_PAGES.page4, TEXTBOOK_PAGES.page5, TEXTBOOK_PAGES.page6],
+    textbookPages: [
+      TEXTBOOK_PAGES.page4,
+      TEXTBOOK_PAGES.page5,
+      TEXTBOOK_PAGES.page6,
+      TEXTBOOK_PAGES.page14,
+      TEXTBOOK_PAGES.page15,
+    ],
     slides: [
       {
         id: 'jembatan-ilmu',
@@ -263,7 +462,13 @@ export const LESSONS: LessonDefinition[] = [
     summary:
       'Mengubah nama bilangan menjadi lambang angka menggunakan tabel Ratusan, Puluhan, dan Satuan dari cerita peternakan bebek Kakek Amir.',
     estimatedMinutes: 7,
-    textbookPages: [TEXTBOOK_PAGES.page8, TEXTBOOK_PAGES.page9, TEXTBOOK_PAGES.page10],
+    textbookPages: [
+      TEXTBOOK_PAGES.page8,
+      TEXTBOOK_PAGES.page9,
+      TEXTBOOK_PAGES.page10,
+      TEXTBOOK_PAGES.page12,
+      TEXTBOOK_PAGES.page13,
+    ],
     slides: [
       {
         id: 'peternakan-amir',
@@ -324,6 +529,117 @@ export const LESSONS: LessonDefinition[] = [
     parentHomeTip:
       'Tanyakan pertanyaan balik seperti "Jika angka 3 dan 7 pada 738 ditukar, mana yang lebih besar?" untuk melatih pemahaman konsep, bukan hafalan.',
   },
+  {
+    id: 'nilai-tempat-angka',
+    order: 5,
+    code: 'Pelajaran 05',
+    title: 'Menentukan Nilai Tempat & Nilai Angka',
+    shortTitle: 'Nilai Tempat',
+    summary:
+      'Membedakan nilai tempat (Ribuan, Ratusan, Puluhan, Satuan) dan nilai angkanya dari langkah Fatma (265), uang Rp1.000, hingga mendaki bukit.',
+    estimatedMinutes: 7,
+    textbookPages: [
+      TEXTBOOK_PAGES.page16,
+      TEXTBOOK_PAGES.page17,
+      TEXTBOOK_PAGES.page18,
+      TEXTBOOK_PAGES.page19,
+      TEXTBOOK_PAGES.page20,
+    ],
+    slides: [
+      {
+        id: 'langkah-fatma-265',
+        title: 'Tabel 1.3: Jarak Rumah Fatma 265 Langkah',
+        storyTitle: 'Subbab B (Hal. 16)',
+        storyBody:
+          'Setiap pagi Fatma berjalan 265 langkah ke sekolah. Pada 265, angka 2 menempati Ratusan (bernilai 200), angka 6 menempati Puluhan (bernilai 60), dan angka 5 menempati Satuan (bernilai 5).',
+        highlightNumbers: [76, 265, 437, 613],
+        keyTakeaway: 'Nilai tempat adalah nama posisinya (Ratusan/Puluhan/Satuan), sedangkan nilai angka adalah besar nilainya (200/60/5).',
+        interactiveDemoNumber: 265,
+      },
+      {
+        id: 'nilai-tempat-seribu',
+        title: 'Uang Pecahan 1.000 & Angka Nol di Tengah',
+        storyTitle: 'Hal. 17 – 20 (Tabel 1.4 & Asesmen 1.2)',
+        storyBody:
+          'Pada uang Rp1.000, angka 1 menempati Ribuan (bernilai 1.000) dan tiga angka 0 menempati Ratusan, Puluhan, serta Satuan. Jika satu angka 0 dihilangkan, bilangan berubah menjadi 100! Pada waktu mendaki bukit 105 menit, angka 0 menempati Puluhan.',
+        highlightNumbers: [1000, 100, 105, 909, 162],
+        keyTakeaway: 'Menghilangkan atau menggeser posisi angka 0 langsung mengubah nilai tempat angka lainnya.',
+        interactiveDemoNumber: 105,
+      },
+    ],
+    parentHomeTip:
+      'Gunakan uang pecahan Rp1.000 atau nomor halaman buku, lalu tanyakan "Angka ini di tempat apa dan berapa nilainya?" untuk membedakan nilai tempat dan nilai angka.',
+  },
+  {
+    id: 'membandingkan-bilangan',
+    order: 6,
+    code: 'Pelajaran 06',
+    title: 'Membandingkan Bilangan (<, >, =)',
+    shortTitle: 'Membandingkan',
+    summary:
+      'Membandingkan dua bilangan cacah dari kiri ke kanan menggunakan tanda < (kurang dari), > (lebih dari), dan = (sama dengan).',
+    estimatedMinutes: 7,
+    textbookPages: [TEXTBOOK_PAGES.page21, TEXTBOOK_PAGES.page22, TEXTBOOK_PAGES.page23],
+    slides: [
+      {
+        id: 'tomat-dan-wortel',
+        title: 'Gambar 1.3: Kardus Tomat (175) vs Wortel (112)',
+        storyTitle: 'Subbab C.1 (Hal. 21 – 22)',
+        storyBody:
+          'Untuk membandingkan 175 tomat dan 112 wortel, cek ratusannya dulu: sama-sama 1 (1 = 1). Karena sama, lanjut cek puluhannya: 7 lebih besar dari 1 (7 > 1). Jadi 175 > 112!',
+        highlightNumbers: [175, 112, 297, 221],
+        keyTakeaway: 'Selalu bandingkan dari nilai tempat paling kiri: Ratusan dulu, lalu Puluhan, terakhir Satuan.',
+        interactiveDemoNumber: 175,
+      },
+      {
+        id: 'contoh-soal-banding',
+        title: 'Contoh Soal 1.1 & Latihan 1.4',
+        storyTitle: 'Tanda <, >, atau = (Hal. 22 – 23)',
+        storyBody:
+          'Jika ratusan dan puluhan sama seperti 244 dan 241, lihat satuannya: 4 > 1 maka 244 > 241. Pada 245 dan 249, 5 < 9 maka 245 < 249. Jika semuanya sama seperti 763 dan 763, gunakan tanda =.',
+        highlightNumbers: [244, 241, 245, 249, 243],
+        keyTakeaway: 'Mulut tanda > atau < selalu terbuka ke arah bilangan yang lebih besar.',
+        interactiveDemoNumber: 249,
+      },
+    ],
+    parentHomeTip:
+      'Ingatkan trik visual "mulut buaya lapar selalu memakan bilangan yang lebih besar" agar anak tidak tertukar antara tanda < dan >.',
+  },
+  {
+    id: 'mengurutkan-bilangan',
+    order: 7,
+    code: 'Pelajaran 07',
+    title: 'Mengurutkan Bilangan Cacah',
+    shortTitle: 'Mengurutkan',
+    summary:
+      'Mengurutkan beberapa bilangan dari yang paling sedikit hingga paling banyak atau sebaliknya lewat Aktivitas 1.3 dan cerita buku.',
+    estimatedMinutes: 7,
+    textbookPages: [TEXTBOOK_PAGES.page23, TEXTBOOK_PAGES.page19],
+    slides: [
+      {
+        id: 'aktivitas-tiga-botol',
+        title: 'Aktivitas Kelompok 1.3: Isi 3 Botol',
+        storyTitle: 'Subbab C.2 (Hal. 23)',
+        storyBody:
+          'Ada 3 botol berisi 125 biji kacang, 105 kerikil, dan 113 kelereng. Ratusannya sama-sama 1, jadi lihat puluhannya: 0, 1, dan 2. Urutan paling sedikit adalah 105, 113, 125; urutan paling banyak adalah 125, 113, 105.',
+        highlightNumbers: [105, 113, 125],
+        keyTakeaway: 'Kelompokkan bilangan dari ratusannya dulu; jika sama, urutkan berdasarkan puluhan lalu satuannya.',
+        interactiveDemoNumber: 113,
+      },
+      {
+        id: 'mengurutkan-empat-bilangan',
+        title: 'Mengurutkan Kelompok Mendaki & Rak Buku',
+        storyTitle: 'Aplikasi Cerita Bab 1',
+        storyBody:
+          'Waktu tempuh 5 kelompok mendaki bukit adalah 120, 105, 136, 140, dan 162 menit. Kelompok tercepat (paling sedikit) adalah 105 menit, diikuti 120, 136, 140, hingga 162 menit.',
+        highlightNumbers: [105, 120, 136, 140, 162],
+        keyTakeaway: 'Periksa kembali apakah soal meminta urutan "paling sedikit" (naik) atau "paling banyak" (turun).',
+        interactiveDemoNumber: 140,
+      },
+    ],
+    parentHomeTip:
+      'Minta anak mengurutkan 3 atau 4 label harga/nomor rumah di sekitar rumah dari yang terkecil ke terbesar, lalu dibalik dari yang terbesar.',
+  },
 ];
 
 export const BADGES: BadgeDefinition[] = [
@@ -354,6 +670,27 @@ export const BADGES: BadgeDefinition[] = [
     description: 'Menyelesaikan latihan Smart MATIKA 3 Bentuk Bilangan.',
     iconName: 'layers',
     accent: 'indigo',
+  },
+  {
+    id: 'ahli-nilai-tempat',
+    title: 'Detektif Nilai Tempat',
+    description: 'Menyelesaikan latihan Menentukan Nilai Tempat & Nilai Angka.',
+    iconName: 'target',
+    accent: 'sky',
+  },
+  {
+    id: 'jago-bandingkan',
+    title: 'Jago Bandingkan < > =',
+    description: 'Menyelesaikan latihan Membandingkan Bilangan Cacah.',
+    iconName: 'scale',
+    accent: 'emerald',
+  },
+  {
+    id: 'pengurut-andal',
+    title: 'Pengurut Andal',
+    description: 'Menyelesaikan latihan Mengurutkan Bilangan Cacah.',
+    iconName: 'list',
+    accent: 'amber',
   },
   {
     id: 'runtunan-api',

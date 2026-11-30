@@ -72,18 +72,13 @@ export function QuizCenter({
   const launchQuiz = (target: LessonId | 'bab-1') => {
     const seed = Math.floor(Date.now() / 1000) % 10000;
     if (target === 'bab-1') {
-      const diffs: Record<LessonId, DifficultyLevel> = {
-        'kubus-nilai-tempat': progress.topics['kubus-nilai-tempat'].difficulty,
-        'membaca-bilangan': progress.topics['membaca-bilangan'].difficulty,
-        'menulis-bilangan': progress.topics['menulis-bilangan'].difficulty,
-        'bentuk-panjang': progress.topics['bentuk-panjang'].difficulty,
-      };
-      const avgDiff = Math.round(
-        (diffs['kubus-nilai-tempat'] +
-          diffs['membaca-bilangan'] +
-          diffs['menulis-bilangan'] +
-          diffs['bentuk-panjang']) /
-          4,
+      const diffs = Object.fromEntries(
+        LESSONS.map((l) => [l.id, progress.topics[l.id]?.difficulty ?? 1]),
+      ) as Record<LessonId, DifficultyLevel>;
+      const totalDiff = Object.values(diffs).reduce((sum, d) => sum + d, 0);
+      const avgDiff = Math.max(
+        1,
+        Math.min(3, Math.round(totalDiff / Math.max(1, LESSONS.length))),
       ) as DifficultyLevel;
       setQuestions(generateChapterQuiz(diffs, seed));
       setQuizDifficulty(avgDiff);
@@ -334,7 +329,7 @@ export function QuizCenter({
           <div className="flex items-center gap-2 text-xs font-semibold text-sky-100">
             <span>Kuis Gabungan Bab 1</span>
             <span aria-hidden="true">·</span>
-            <span>8 Soal Adaptif</span>
+            <span>10 Soal Adaptif</span>
             <span aria-hidden="true">·</span>
             <span>Bonus +40 XP jika 100%</span>
           </div>
@@ -342,8 +337,9 @@ export function QuizCenter({
             Kuis Tantangan Bilangan Cacah 1.000
           </h2>
           <p className="text-sm sm:text-base text-sky-100 leading-relaxed">
-            Mencakup seluruh materi dari 8 halaman buku: Kubus Satuan, Membaca Bilangan, Menulis
-            Lambang Bilangan, hingga Bentuk Panjang Smart MATIKA.
+            Mencakup seluruh materi dari 20 halaman buku (7 Pelajaran): Kubus Satuan, Membaca &amp;
+            Menulis Bilangan, Bentuk Panjang, Nilai Tempat, Membandingkan (&lt;, &gt;, =), dan
+            Mengurutkan Bilangan.
           </p>
         </div>
 

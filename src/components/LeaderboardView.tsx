@@ -7,9 +7,12 @@ import {
   Edit3,
   Flame,
   Layers,
+  ListOrdered,
   Lock,
   Pencil,
+  Scale,
   Star,
+  Target,
   Trophy,
 } from 'lucide-react';
 import { buildRankedLeaderboard } from '../domain/adaptiveEngine';
@@ -39,6 +42,12 @@ function renderBadgeIcon(name: BadgeDefinition['iconName']) {
       return <Pencil className="w-6 h-6" />;
     case 'layers':
       return <Layers className="w-6 h-6" />;
+    case 'target':
+      return <Target className="w-6 h-6" />;
+    case 'scale':
+      return <Scale className="w-6 h-6" />;
+    case 'list':
+      return <ListOrdered className="w-6 h-6" />;
     case 'flame':
       return <Flame className="w-6 h-6" />;
     case 'trophy':

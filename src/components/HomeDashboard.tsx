@@ -392,16 +392,19 @@ export function HomeDashboard({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {LESSONS.map((lesson) => {
+          {LESSONS.map((lesson, idx) => {
             const perf = progress.topics[lesson.id];
             const topicMastery = getTopicMasteryPercent(perf);
             const diffInfo = DIFFICULTY_LABELS[perf.difficulty];
             const isCompleted = perf.lessonsCompleted > 0;
+            const spanFullOnOdd = idx === LESSONS.length - 1 && LESSONS.length % 2 === 1;
 
             return (
               <article
                 key={lesson.id}
-                className="rounded-3xl bg-white border border-slate-200 p-6 flex flex-col justify-between gap-5 hover:border-sky-300 transition-colors"
+                className={`rounded-3xl bg-white border border-slate-200 p-6 flex flex-col justify-between gap-5 hover:border-sky-300 transition-colors ${
+                  spanFullOnOdd ? 'md:col-span-2' : ''
+                }`}
               >
                 <div className="space-y-3">
                   {/* Quiet unboxed metadata line */}

@@ -63,6 +63,34 @@ export const DAILY_LEARNING_TIPS: DailyLearningTip[] = [
     body: 'Meskipun angkanya sama, menukar urutan angka membuat nilai ratusan dan puluhannya ikut berubah menjadi bilangan baru.',
     example: '738 (700 + 30 + 8) berbeda dengan 873 (800 + 70 + 3)',
   },
+  {
+    id: 'tip-tempat-vs-nilai',
+    topicTag: 'Nilai Tempat',
+    title: 'Bedakan Nilai Tempat dan Nilai Angka',
+    body: 'Nilai tempat adalah nama posisinya (Ratusan, Puluhan, Satuan), sedangkan nilai angka adalah nilainya (200, 60, 5).',
+    example: 'Pada 265, angka 6 di tempat Puluhan dan bernilai 60',
+  },
+  {
+    id: 'tip-uang-seribu',
+    topicTag: 'Nilai Tempat 1.000',
+    title: 'Menghapus Satu Angka Nol Mengubah Nilai!',
+    body: 'Bilangan 1.000 adalah bilangan empat angka (1 ribuan). Jika satu angka 0 dihapus, nilainya langsung berubah menjadi 100 (1 ratusan).',
+    example: '1.000 (seribu) tanpa satu angka 0 -> 100 (seratus)',
+  },
+  {
+    id: 'tip-mulut-buaya',
+    topicTag: 'Membandingkan',
+    title: 'Trik Mulut Terbuka untuk Tanda < dan >',
+    body: 'Bayangkan tanda > dan < seperti mulut buaya lapar yang selalu terbuka ke arah bilangan yang lebih besar. Bandingkan ratusannya dulu, baru puluhan dan satuan!',
+    example: '175 > 112 (puluhan 7 lebih besar dari 1) · 245 < 249',
+  },
+  {
+    id: 'tip-mengurutkan',
+    topicTag: 'Mengurutkan',
+    title: 'Cek Kata "Paling Sedikit" atau "Paling Banyak"',
+    body: 'Sebelum mengurutkan bilangan, baca pertanyaannya baik-baik apakah diminta dari yang paling kecil (naik) atau paling besar (turun).',
+    example: '125, 105, 113 paling sedikit -> 105, 113, 125',
+  },
 ];
 
 const VISIT_COUNTER_KEY = 'pintarhitung_sd3_tip_visit_v1';

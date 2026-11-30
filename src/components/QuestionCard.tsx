@@ -5,10 +5,12 @@ import {
   Delete,
   HelpCircle,
   Lightbulb,
+  RotateCcw,
   Volume2,
   XCircle,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { formatLambangBilangan, uraiNilaiTempat } from '../domain/numberWords';
 import { checkQuestionAnswer } from '../domain/questionGenerator';
 import type { MathQuestion } from '../domain/types';
 import { DIFFICULTY_LABELS } from '../domain/adaptiveEngine';
@@ -34,6 +36,7 @@ export function QuestionCard({
 }: QuestionCardProps) {
   const [selectedOption, setSelectedOption] = useState<string>('');
   const [typedDigits, setTypedDigits] = useState<string>('');
+  const [orderedPicks, setOrderedPicks] = useState<number[]>([]);
   const [revealedHints, setRevealedHints] = useState<number>(0);
   const [status, setStatus] = useState<'idle' | 'correct' | 'wrong'>('idle');
   const [attemptsOnThisQuestion, setAttemptsOnThisQuestion] = useState<number>(0);
@@ -43,6 +46,7 @@ export function QuestionCard({
   useEffect(() => {
     setSelectedOption('');
     setTypedDigits('');
+    setOrderedPicks([]);
     setRevealedHints(0);
     setStatus('idle');
     setAttemptsOnThisQuestion(0);
@@ -50,7 +54,12 @@ export function QuestionCard({
   }, [question.id]);
 
   const isDigitInputMode = question.kind === 'write-number-digits';
-  const currentAnswer = isDigitInputMode ? typedDigits : selectedOption;
+  const isOrderMode = question.kind === 'order-sequence' && Boolean(question.orderVisual);
+  const currentAnswer = isDigitInputMode
+    ? typedDigits
+    : isOrderMode
+      ? orderedPicks.map((n) => formatLambangBilangan(n)).join(', ')
+      : selectedOption;
 
   const activeFocusPlace =
     revealedHints > 0 ? question.hints[revealedHints - 1]?.focusPlace ?? null : null;
@@ -166,8 +175,214 @@ export function QuestionCard({
         />
       )}
 
+      {/* Visual Place Value Table (Tabel 1.3 / 1.4 Hal. 16-17) */}
+      {question.placeValueVisual && (() => {
+        const pv = uraiNilaiTempat(question.placeValueVisual.number);
+        const isFour = question.placeValueVisual.number >= 1000;
+        const cells = isFour
+          ? [
+              { key: 'ribuan', label: 'Ribuan', digit: pv.ribuan, bg: 'bg-indigo-50 border-indigo-200 text-indigo-900' },
+              { key: 'ratusan', label: 'Ratusan', digit: pv.ratusan, bg: 'bg-sky-50 border-sky-200 text-sky-900' },
+              { key: 'puluhan', label: 'Puluhan', digit: pv.puluhan, bg: 'bg-emerald-50 border-emerald-200 text-emerald-900' },
+              { key: 'satuan', label: 'Satuan', digit: pv.satuan, bg: 'bg-amber-50 border-amber-200 text-amber-900' },
+            ]
+          : [
+              { key: 'ratusan', label: 'Ratusan', digit: pv.ratusan, bg: 'bg-sky-50 border-sky-200 text-sky-900' },
+              { key: 'puluhan', label: 'Puluhan', digit: pv.puluhan, bg: 'bg-emerald-50 border-emerald-200 text-emerald-900' },
+              { key: 'satuan', label: 'Satuan', digit: pv.satuan, bg: 'bg-amber-50 border-amber-200 text-amber-900' },
+            ];
+
+        return (
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+            <p className="text-xs font-semibold text-slate-600">
+              Kartu Nilai Tempat Bilangan {pv.formattedNumber}:
+            </p>
+            <div className={`grid gap-2.5 ${isFour ? 'grid-cols-4' : 'grid-cols-3'}`}>
+              {cells.map((cell) => {
+                const isFocused = activeFocusPlace === cell.key || activeFocusPlace === 'all';
+                return (
+                  <div
+                    key={cell.key}
+                    className={`rounded-xl border p-3 text-center transition-all ${cell.bg} ${
+                      isFocused ? 'ring-2 ring-amber-400' : ''
+                    }`}
+                  >
+                    <p className="text-xs font-bold opacity-80">{cell.label}</p>
+                    <p className="font-mono text-2xl sm:text-3xl font-extrabold tabular-nums mt-0.5">
+                      {cell.digit}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Visual Side-by-Side Comparison (Hal. 21-23) */}
+      {question.compareVisual && (() => {
+        const leftStr = formatLambangBilangan(question.compareVisual.left);
+        const rightStr = formatLambangBilangan(question.compareVisual.right);
+        const centerSymbol =
+          question.kind === 'compare-symbol'
+            ? selectedOption || '?'
+            : question.compareVisual.left > question.compareVisual.right
+              ? '>'
+              : question.compareVisual.left < question.compareVisual.right
+                ? '<'
+                : '=';
+        return (
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5 max-w-xl mx-auto">
+              <div className="rounded-2xl bg-white border border-sky-200 p-3.5 sm:p-4 text-center">
+                {question.compareVisual.leftLabel && (
+                  <p className="text-xs font-bold text-sky-700 mb-1">
+                    {question.compareVisual.leftLabel}
+                  </p>
+                )}
+                <p className="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">
+                  {leftStr}
+                </p>
+              </div>
+
+              <div
+                aria-label="Simbol perbandingan"
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center font-mono text-2xl sm:text-3xl font-extrabold text-amber-900"
+              >
+                {question.kind === 'compare-story' && status !== 'correct' ? 'vs' : centerSymbol}
+              </div>
+
+              <div className="rounded-2xl bg-white border border-emerald-200 p-3.5 sm:p-4 text-center">
+                {question.compareVisual.rightLabel && (
+                  <p className="text-xs font-bold text-emerald-700 mb-1">
+                    {question.compareVisual.rightLabel}
+                  </p>
+                )}
+                <p className="font-mono text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">
+                  {rightStr}
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Answer Interaction Zone */}
-      {isDigitInputMode ? (
+      {isOrderMode && question.orderVisual ? (
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-slate-700">
+                Ketuk kartu bilangan di bawah ini sesuai urutannya (
+                {question.orderVisual.direction === 'asc'
+                  ? 'Terkecil → Terbesar'
+                  : 'Terbesar → Terkecil'}
+                ):
+              </p>
+              {orderedPicks.length > 0 && status !== 'correct' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrderedPicks([]);
+                    if (status === 'wrong') setStatus('idle');
+                  }}
+                  className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Ulangi Urutan
+                </button>
+              )}
+            </div>
+
+            {/* Ordered Answer Slots */}
+            <div
+              className={`grid gap-2.5 ${
+                question.orderVisual.numbers.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'
+              }`}
+            >
+              {question.orderVisual.numbers.map((_, slotIdx) => {
+                const picked = orderedPicks[slotIdx];
+                return (
+                  <div
+                    key={slotIdx}
+                    className={`min-h-[64px] rounded-2xl border-2 p-2.5 flex flex-col items-center justify-center text-center transition-colors ${
+                      picked !== undefined
+                        ? status === 'correct'
+                          ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                          : 'bg-sky-50 border-sky-500 text-sky-950'
+                        : 'bg-white border-dashed border-slate-300 text-slate-400'
+                    }`}
+                  >
+                    <span className="text-[11px] font-bold opacity-75">Urutan #{slotIdx + 1}</span>
+                    <span className="font-mono text-xl font-extrabold tabular-nums mt-0.5">
+                      {picked !== undefined ? formatLambangBilangan(picked) : '·'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Available Number Cards to Tap */}
+            <div className="flex flex-wrap gap-2.5 pt-1" role="group" aria-label="Pilihan bilangan untuk diurutkan">
+              {question.orderVisual.numbers.map((num) => {
+                const isUsed = orderedPicks.includes(num);
+                const label = question.orderVisual?.labels?.[num];
+                return (
+                  <button
+                    key={num}
+                    type="button"
+                    disabled={isUsed || status === 'correct'}
+                    aria-label={`Pilih bilangan ${formatLambangBilangan(num)}${label ? ` (${label})` : ''}`}
+                    onClick={() => {
+                      setOrderedPicks((prev) => [...prev, num]);
+                      if (status === 'wrong') setStatus('idle');
+                    }}
+                    className={`min-h-[54px] px-5 py-2.5 rounded-2xl border-2 font-mono text-lg font-extrabold tabular-nums transition-all ${
+                      isUsed
+                        ? 'bg-slate-200 border-slate-200 text-slate-400 cursor-not-allowed'
+                        : 'bg-white border-slate-300 hover:border-sky-500 hover:bg-sky-50 text-slate-900 active:scale-95 shadow-xs'
+                    }`}
+                  >
+                    <span>{formatLambangBilangan(num)}</span>
+                    {label && (
+                      <span className="block font-sans text-[11px] font-semibold text-slate-500">
+                        {label}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {status !== 'correct' && (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleRevealNextHint}
+                  disabled={revealedHints >= question.hints.length}
+                  className="min-h-[48px] px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-sm font-semibold inline-flex items-center gap-2 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+                >
+                  <Lightbulb className="w-4 h-4 text-amber-600" />
+                  {revealedHints === 0
+                    ? 'Butuh Panduan Langkah?'
+                    : revealedHints < question.hints.length
+                      ? `Buka Langkah ${revealedHints + 1} dari ${question.hints.length}`
+                      : 'Semua Langkah Terbuka'}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={orderedPicks.length !== question.orderVisual.numbers.length}
+                  onClick={() => handleSubmit()}
+                  className="min-h-[48px] px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:bg-slate-300 text-white text-base font-bold transition-colors whitespace-nowrap shrink-0"
+                >
+                  Periksa Jawaban
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : isDigitInputMode ? (
         <div className="space-y-4">
           <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-4">
             {/* Visual Place-Value Boxes matching Aktivitas Kelompok 1.2 (Hal. 9) */}
@@ -285,6 +500,11 @@ export function QuestionCard({
                 btnStyle = 'bg-sky-50 border-sky-600 text-sky-950 ring-2 ring-sky-200';
               }
 
+              const compareTextHelper: Record<string, string> = {
+                '>': 'Lebih besar dari (>)',
+                '<': 'Lebih kecil dari (<)',
+                '=': 'Sama dengan (=)',
+              };
               return (
                 <button
                   key={option}
@@ -309,7 +529,9 @@ export function QuestionCard({
                     {letter}
                   </span>
                   <span className="text-base font-semibold leading-snug tabular-nums">
-                    {option}
+                    {question.kind === 'compare-symbol' && compareTextHelper[option]
+                      ? compareTextHelper[option]
+                      : option}
                   </span>
                 </button>
               );

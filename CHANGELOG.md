@@ -2,6 +2,22 @@
 
 Semua perubahan penting pada proyek **PintarHitung — Tutor Matematika SD** dicatat di berkas ini.
 
+## [0.5.0] - 2026-11-30
+
+### Ditambahkan
+- **3 Pelajaran Baru Bab 1 (Pelajaran 05 – 07)**:
+  - **Pelajaran 05 (`nilai-tempat-angka`)**: Menentukan Nilai Tempat & Nilai Angka (Tabel 1.3 `265`, uang `Rp1.000` Tabel 1.4, Latihan 1.3, dan Asesmen 1.2 *Mendaki Bukit*).
+  - **Pelajaran 06 (`membandingkan-bilangan`)**: Membandingkan Bilangan `<`, `>`, `=` (Tomat `175` vs Wortel `112`, Contoh Soal 1.1, dan Latihan 1.4).
+  - **Pelajaran 07 (`mengurutkan-bilangan`)**: Mengurutkan Bilangan Cacah (Aktivitas Kelompok 1.3 botol kacang/kerikil/kelereng serta soal urutan naik & turun).
+- **Panduan Buku Lengkap 20 Halaman (`Hal. 4 – 23`)**: Menambahkan penjelasan per halaman, poin penting, dan angka interaktif untuk 12 foto halaman terbaru (Latihan 1.2, Asesmen 1.1, Subbab B, dan Subbab C).
+- **Mode Soal Interaktif Baru (`QuestionCard`)**: Menambahkan Kartu Nilai Tempat, Kartu Perbandingan Berdampingan, dan papan sentuh **Urutkan Bilangan** untuk perangkat tablet beserta 3 langkah panduan tiap soal.
+- **3 Lencana & 4 Tips Belajar Baru**: Menambahkan lencana *Detektif Nilai Tempat*, *Jago Bandingkan < > =*, dan *Pengurut Andal* (total 10 lencana) serta memperluas Tips Belajar Harian menjadi 12 tips.
+- **ADR-0005**: Menambahkan `docs/adr/0005-expand-lessons-and-textbook-pages-12-to-23.md`.
+
+### Diubah
+- **Kuis Tantangan Bab 1**: Diperluas menjadi 10 soal adaptif yang mencakup seluruh 7 pelajaran (`Hal. 4 – 23`).
+- **Pengujian Unit**: Memperluas `curriculum.test.ts`, `questionGenerator.test.ts`, `adaptiveEngine.test.ts`, dan `dailyTips.test.ts` untuk seluruh pelajaran dan halaman baru.
+
 ## [0.4.0] - 2026-11-30
 
 ### Diubah

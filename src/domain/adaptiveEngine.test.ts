@@ -98,12 +98,18 @@ test('badge unlocks and overall mastery react to state updates', () => {
   state.topics['bentuk-panjang'].lessonsCompleted = 1;
   state.topics['bentuk-panjang'].attempts = 5;
   state.topics['bentuk-panjang'].correct = 5;
+  state.topics['nilai-tempat-angka'].lessonsCompleted = 1;
+  state.topics['membandingkan-bilangan'].lessonsCompleted = 1;
+  state.topics['mengurutkan-bilangan'].lessonsCompleted = 1;
   const badges = computeUnlockedBadges(state);
   assert.ok(badges.includes('runtunan-api'));
   assert.ok(badges.includes('master-seribu'));
   assert.ok(badges.includes('ahli-bentuk-panjang'));
+  assert.ok(badges.includes('ahli-nilai-tempat'));
+  assert.ok(badges.includes('jago-bandingkan'));
+  assert.ok(badges.includes('pengurut-andal'));
 
   const summary = getOverallMastery(state);
   assert.ok(summary.overallMasteryPercent > 0);
-  assert.equal(summary.completedLessonsCount, 1);
+  assert.equal(summary.completedLessonsCount, 4);
 });
