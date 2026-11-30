@@ -140,13 +140,22 @@ export function ParentDashboard({
             <h2 className="font-display text-lg font-bold text-slate-900">
               Ringkasan & Fokus Pendampingan
             </h2>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              Kekuatan utama {progress.profile.name} saat ini ada pada{' '}
-              <strong>{strongestLesson.title}</strong> (
-              {getTopicMasteryPercent(progress.topics[strongestLesson.id])}%). Untuk sesi belajar
-              berikutnya, disarankan mendampingi materi <strong>{focusLesson.title}</strong> agar
-              penguasaan Bab 1 merata.
-            </p>
+            {summary.totalAttempts === 0 ? (
+              <p className="text-sm text-slate-700 leading-relaxed">
+                {progress.profile.name} siap memulai petualangan dari awal pada{' '}
+                <strong>Bab 1 · Pelajaran 01 ({LESSONS[0].title})</strong>. Ajak anak bereksplorasi
+                dengan Lab Kubus Satuan terlebih dahulu — ringkasan kekuatan dan fokus pendampingan
+                akan terisi otomatis setelah sesi pertama selesai.
+              </p>
+            ) : (
+              <p className="text-sm text-slate-700 leading-relaxed">
+                Kekuatan utama {progress.profile.name} saat ini ada pada{' '}
+                <strong>{strongestLesson.title}</strong> (
+                {getTopicMasteryPercent(progress.topics[strongestLesson.id])}%). Untuk sesi belajar
+                berikutnya, disarankan mendampingi materi <strong>{focusLesson.title}</strong> agar
+                penguasaan Bab 1 merata.
+              </p>
+            )}
           </div>
         </div>
       </section>

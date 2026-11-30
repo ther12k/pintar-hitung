@@ -2,6 +2,17 @@
 
 Semua perubahan penting pada proyek **PintarHitung — Tutor Matematika SD** dicatat di berkas ini.
 
+## [0.4.0] - 2026-11-30
+
+### Diubah
+- **Mulai Murni dari Bab 1 Pelajaran 01**: Mengatur ulang kondisi awal progres Nayra ke `0 XP`, `0%` penguasaan, seluruh topik dimulai pada Level 1 (*Dasar*), dan menaikkan kunci penyimpanan lokal ke `v2` agar sesi belajar dimulai bersih dari Pelajaran 01 (*Kubus Satuan & Nilai Tempat*).
+- **Salinan Ramah Awal Baru**: Menyesuaikan tombol utama `HomeDashboard` menjadi **Mulai Bab 1 · Pelajaran 01** saat belum ada percobaan dan menambahkan ringkasan awal khusus di `ParentDashboard`.
+
+### Ditambahkan
+- **Tips Belajar Harian (`src/domain/dailyTips.ts`, `HomeDashboard`)**: Menampilkan saran matematika singkat khusus SD Kelas 3 (8 tips Bab 1 lengkap dengan contoh angka, pembacaan suara bahasa Indonesia, dan tombol **Tips Lainnya**) yang otomatis berganti setiap kali anak membuka aplikasi.
+- **Pengujian Unit Tips Harian (`src/domain/dailyTips.test.ts`)**: Menambahkan 3 pengujian unit baru serta memperbarui `adaptiveEngine.test.ts` untuk kondisi awal bersih.
+- **ADR-0004**: Menambahkan `docs/adr/0004-fresh-start-and-daily-learning-tips.md`.
+
 ## [0.3.0] - 2026-11-30
 
 ### Diubah

@@ -305,9 +305,6 @@ export function buildRankedLeaderboard(
 }
 
 export function createInitialProgressState(): StudentProgressState {
-  const now = new Date();
-  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
-
   const initial: StudentProgressState = {
     profile: {
       name: 'Nayra',
@@ -315,37 +312,37 @@ export function createInitialProgressState(): StudentProgressState {
       avatarColor: 'sky',
       dailyGoalQuestions: 10,
     },
-    xp: 260,
-    weeklyXp: 130,
-    stars: 19,
-    currentStreak: 2,
-    bestStreak: 4,
-    todayQuestionsSolved: 3,
-    unlockedBadgeIds: ['penghitung-kubus'],
+    xp: 0,
+    weeklyXp: 0,
+    stars: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    todayQuestionsSolved: 0,
+    unlockedBadgeIds: [],
     topics: {
       'kubus-nilai-tempat': {
         lessonId: 'kubus-nilai-tempat',
-        difficulty: 2,
-        attempts: 6,
-        correct: 5,
-        consecutiveCorrect: 2,
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
         consecutiveWrong: 0,
-        hintsUsed: 1,
-        lessonsCompleted: 1,
-        bestQuizScore: 80,
-        lastPracticedAt: yesterday,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
       },
       'membaca-bilangan': {
         lessonId: 'membaca-bilangan',
         difficulty: 1,
-        attempts: 4,
-        correct: 3,
-        consecutiveCorrect: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
         consecutiveWrong: 0,
-        hintsUsed: 1,
+        hintsUsed: 0,
         lessonsCompleted: 0,
         bestQuizScore: 0,
-        lastPracticedAt: yesterday,
+        lastPracticedAt: null,
       },
       'menulis-bilangan': {
         lessonId: 'menulis-bilangan',
@@ -372,22 +369,7 @@ export function createInitialProgressState(): StudentProgressState {
         lastPracticedAt: null,
       },
     },
-    activityLog: [
-      {
-        id: 'seed-1',
-        timestamp: yesterday,
-        type: 'kuis',
-        lessonId: 'kubus-nilai-tempat',
-        title: 'Kuis Pelajaran 01: Kubus Satuan & Nilai Tempat',
-        scorePercent: 80,
-        correctCount: 4,
-        totalCount: 5,
-        xpEarned: 100,
-        starsEarned: 2,
-        difficulty: 1,
-        hintsUsed: 1,
-      },
-    ],
+    activityLog: [],
   };
 
   initial.unlockedBadgeIds = computeUnlockedBadges(initial);

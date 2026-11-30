@@ -7,9 +7,12 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Flame,
+  Lightbulb,
   Lock,
+  RefreshCw,
   Sparkles,
   Star,
+  Volume2,
 } from 'lucide-react';
 import {
   DIFFICULTY_LABELS,
@@ -18,7 +21,13 @@ import {
   getTopicMasteryPercent,
 } from '../domain/adaptiveEngine';
 import { LESSONS, SUBJECTS } from '../domain/curriculum';
+import {
+  DAILY_LEARNING_TIPS,
+  getNextTipIndex,
+  resolveSessionTipIndex,
+} from '../domain/dailyTips';
 import type { LessonId, StudentProgressState, SubjectId } from '../domain/types';
+import { speakIndonesian } from '../utils/speech';
 import { BaseTenBlocks } from './BaseTenBlocks';
 import { TextbookPageGuide } from './TextbookPageGuide';
 
@@ -39,9 +48,12 @@ export function HomeDashboard({
   const [subjectNotice, setSubjectNotice] = useState<string>('');
   const [sandboxOpen, setSandboxOpen] = useState<boolean>(false);
   const [sandboxBlocks, setSandboxBlocks] = useState({ ratusan: 2, puluhan: 4, satuan: 9 });
+  const [tipIndex, setTipIndex] = useState<number>(() => resolveSessionTipIndex());
 
+  const activeTip = DAILY_LEARNING_TIPS[tipIndex] ?? DAILY_LEARNING_TIPS[0];
   const rank = getStudentRankTitle(progress.xp);
   const mastery = getOverallMastery(progress);
+  const isFreshStart = mastery.totalAttempts === 0 && mastery.completedLessonsCount === 0;
   const dailyPercent = Math.min(
     100,
     Math.round((progress.todayQuestionsSolved / Math.max(1, progress.profile.dailyGoalQuestions)) * 100),
@@ -154,7 +166,7 @@ export function HomeDashboard({
                 onClick={() => onStartLesson(recommendedLesson.id)}
                 className="min-h-[52px] px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white text-base font-bold inline-flex items-center gap-2.5 transition-all shadow-sm whitespace-nowrap shrink-0"
               >
-                Lanjut: {recommendedLesson.shortTitle}
+                {isFreshStart ? 'Mulai Bab 1 · Pelajaran 01' : `Lanjut: ${recommendedLesson.shortTitle}`}
                 <ArrowRight className="w-5 h-5" />
               </button>
 
@@ -249,6 +261,63 @@ export function HomeDashboard({
                 />
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Tips Belajar Harian */}
+      <section
+        aria-label="Tips Belajar Harian"
+        className="rounded-3xl bg-amber-50/70 border border-amber-200 p-5 sm:p-6 shadow-xs"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="flex items-start gap-4 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <Lightbulb className="w-6 h-6" />
+            </div>
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-amber-800">
+                <span>Tips Belajar Harian</span>
+                <span aria-hidden="true">·</span>
+                <span>{activeTip.topicTag}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">
+                  {tipIndex + 1}/{DAILY_LEARNING_TIPS.length}
+                </span>
+              </div>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                {activeTip.title}
+              </h2>
+              <p className="text-sm text-slate-700 leading-relaxed max-w-3xl">
+                {activeTip.body}
+              </p>
+              <p className="text-xs sm:text-sm font-mono font-semibold text-amber-950 bg-white/80 border border-amber-200/80 rounded-xl px-3.5 py-2 inline-block tabular-nums">
+                Contoh: {activeTip.example}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              aria-label="Dengarkan tips belajar harian"
+              onClick={() =>
+                speakIndonesian(`${activeTip.title}. ${activeTip.body} Contoh: ${activeTip.example}`)
+              }
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-200 text-amber-950 text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <Volume2 className="w-4 h-4 text-amber-600" />
+              Dengarkan
+            </button>
+            <button
+              type="button"
+              aria-label="Lihat tips belajar lainnya"
+              onClick={() => setTipIndex((prev) => getNextTipIndex(prev, DAILY_LEARNING_TIPS.length))}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Tips Lainnya
+            </button>
           </div>
         </div>
       </section>

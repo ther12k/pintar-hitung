@@ -89,9 +89,15 @@ test('leaderboard ranks student dynamically based on live XP', () => {
 
 test('badge unlocks and overall mastery react to state updates', () => {
   const state = createInitialProgressState();
+  assert.equal(state.xp, 0);
+  assert.equal(state.topics['kubus-nilai-tempat'].lessonsCompleted, 0);
+  assert.equal(getOverallMastery(state).completedLessonsCount, 0);
+
   state.bestStreak = 6;
   state.topics['bentuk-panjang'].difficulty = 3;
   state.topics['bentuk-panjang'].lessonsCompleted = 1;
+  state.topics['bentuk-panjang'].attempts = 5;
+  state.topics['bentuk-panjang'].correct = 5;
   const badges = computeUnlockedBadges(state);
   assert.ok(badges.includes('runtunan-api'));
   assert.ok(badges.includes('master-seribu'));
@@ -99,5 +105,5 @@ test('badge unlocks and overall mastery react to state updates', () => {
 
   const summary = getOverallMastery(state);
   assert.ok(summary.overallMasteryPercent > 0);
-  assert.equal(summary.completedLessonsCount, 2);
+  assert.equal(summary.completedLessonsCount, 1);
 });

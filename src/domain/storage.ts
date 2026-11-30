@@ -1,7 +1,7 @@
 import { createInitialProgressState } from './adaptiveEngine';
 import type { StudentProgressState } from './types';
 
-const STORAGE_KEY = 'pintarhitung_sd3_progress_v1';
+const STORAGE_KEY = 'pintarhitung_sd3_progress_v2';
 
 export function loadProgressState(): StudentProgressState {
   if (typeof window === 'undefined') {
