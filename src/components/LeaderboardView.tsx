@@ -9,15 +9,19 @@ import {
   Layers,
   ListOrdered,
   Lock,
+  Maximize2,
   Minus,
+  Palette,
   Pencil,
   Plus,
   Puzzle,
   Scale,
+  Search,
   ShieldCheck,
   Sparkles,
   Star,
   Target,
+  TrendingUp,
   Trophy,
 } from 'lucide-react';
 import { buildRankedLeaderboard } from '../domain/adaptiveEngine';
@@ -63,6 +67,14 @@ function renderBadgeIcon(name: BadgeDefinition['iconName']) {
       return <Minus className="w-6 h-6" />;
     case 'shield':
       return <ShieldCheck className="w-6 h-6" />;
+    case 'search':
+      return <Search className="w-6 h-6" />;
+    case 'palette':
+      return <Palette className="w-6 h-6" />;
+    case 'maximize':
+      return <Maximize2 className="w-6 h-6" />;
+    case 'trending':
+      return <TrendingUp className="w-6 h-6" />;
     case 'flame':
       return <Flame className="w-6 h-6" />;
     case 'trophy':

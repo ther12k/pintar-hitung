@@ -29,8 +29,8 @@ export function TopNav({
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-14 md:h-16 bg-white/95 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
+      <header className="sticky top-0 z-30 h-14 lg:h-16 bg-white/95 backdrop-blur-md border-b border-slate-200">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-6 lg:gap-8">
           {/* Zone 1: Single-line brand wordmark */}
           <button
             type="button"
@@ -40,10 +40,10 @@ export function TopNav({
             PintarHitung
           </button>
 
-          {/* Zone 2: 4 clean single-line navigation links */}
+          {/* Zone 2: 4 clean single-line navigation links (tablet landscape & desktop) */}
           <nav
             aria-label="Navigasi utama"
-            className="hidden md:flex items-center gap-7 text-sm font-semibold"
+            className="hidden lg:flex items-center gap-7 text-sm font-semibold"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = effectiveActive === item.id;
@@ -76,7 +76,7 @@ export function TopNav({
             <button
               type="button"
               onClick={activeView === 'pelajaran' ? () => onNavigate('belajar') : onQuickStartLesson}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white text-sm font-semibold transition-all whitespace-nowrap shrink-0 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white text-sm font-semibold transition-all whitespace-nowrap shrink-0 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             >
               {activeView === 'pelajaran' ? 'Daftar Materi' : 'Mulai Latihan'}
             </button>
@@ -84,12 +84,12 @@ export function TopNav({
         </div>
       </header>
 
-      {/* Mobile & compact tablet bottom thumb-zone navigation (h-14 keeps combined sticky <= 14%) */}
+      {/* Mobile & Tablet Portrait bottom thumb-zone navigation (h-14/h-16 keeps combined sticky <= 14%) */}
       <nav
         aria-label="Navigasi bawah"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-14 sm:h-16 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3"
       >
-        <div className="grid grid-cols-4 h-full max-w-md mx-auto">
+        <div className="grid grid-cols-4 h-full max-w-xl mx-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = effectiveActive === item.id;
@@ -99,12 +99,12 @@ export function TopNav({
                 type="button"
                 onClick={() => onNavigate(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 min-h-[44px] transition-colors whitespace-nowrap ${
+                className={`flex flex-col items-center justify-center gap-0.5 min-h-[48px] transition-colors whitespace-nowrap ${
                   isActive ? 'text-sky-700 font-bold' : 'text-slate-500 font-medium'
                 }`}
               >
                 <Icon className="w-5 h-5" strokeWidth={isActive ? 2.4 : 2} />
-                <span className="text-[11px] leading-none">{item.label}</span>
+                <span className="text-[11px] sm:text-xs leading-none">{item.label}</span>
               </button>
             );
           })}

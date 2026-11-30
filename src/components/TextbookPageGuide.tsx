@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Volume2 } from 'lucide-react';
 import { ORDERED_TEXTBOOK_PAGES } from '../domain/curriculum';
 import { formatLambangBilangan, terbilangKapital, uraiNilaiTempat } from '../domain/numberWords';
-import type { LessonId } from '../domain/types';
+import type { ChapterId, LessonId } from '../domain/types';
 import { speakIndonesian } from '../utils/speech';
 
 interface TextbookPageGuideProps {
@@ -10,79 +10,144 @@ interface TextbookPageGuideProps {
 }
 
 export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
-  const [pageIdx, setPageIdx] = useState<number>(0);
-  const currentPage = ORDERED_TEXTBOOK_PAGES[pageIdx] ?? ORDERED_TEXTBOOK_PAGES[0];
+  const [chapterFilter, setChapterFilter] = useState<'all' | ChapterId>('all');
+  const [selectedPageNumber, setSelectedPageNumber] = useState<number>(
+    ORDERED_TEXTBOOK_PAGES[0]?.pageNumber ?? 4,
+  );
+
+  const visiblePages =
+    chapterFilter === 'all'
+      ? ORDERED_TEXTBOOK_PAGES
+      : ORDERED_TEXTBOOK_PAGES.filter((p) => p.chapter === chapterFilter);
+
+  const pageIdx = Math.max(
+    0,
+    visiblePages.findIndex((p) => p.pageNumber === selectedPageNumber),
+  );
+  const currentPage = visiblePages[pageIdx] ?? visiblePages[0] ?? ORDERED_TEXTBOOK_PAGES[0];
   const [activeNumber, setActiveNumber] = useState<number>(currentPage.demoNumbers[0] ?? 125);
 
+  const handleSelectChapter = (nextFilter: 'all' | ChapterId) => {
+    setChapterFilter(nextFilter);
+    const nextList =
+      nextFilter === 'all'
+        ? ORDERED_TEXTBOOK_PAGES
+        : ORDERED_TEXTBOOK_PAGES.filter((p) => p.chapter === nextFilter);
+    const first = nextList[0];
+    if (first) {
+      setSelectedPageNumber(first.pageNumber);
+      setActiveNumber(first.demoNumbers[0] ?? 125);
+    }
+  };
+
   const handleSelectPage = (idx: number) => {
-    const safeIdx = Math.max(0, Math.min(ORDERED_TEXTBOOK_PAGES.length - 1, idx));
-    setPageIdx(safeIdx);
-    const nextPg = ORDERED_TEXTBOOK_PAGES[safeIdx];
+    const safeIdx = Math.max(0, Math.min(visiblePages.length - 1, idx));
+    const nextPg = visiblePages[safeIdx];
+    if (!nextPg) return;
+    setSelectedPageNumber(nextPg.pageNumber);
     setActiveNumber(nextPg.demoNumbers[0] ?? 125);
   };
 
+  const bab1PageCount = ORDERED_TEXTBOOK_PAGES.filter((p) => p.chapter === 'bab-1').length;
+  const bab2PageCount = ORDERED_TEXTBOOK_PAGES.filter((p) => p.chapter === 'bab-2').length;
   const numberInfo = uraiNilaiTempat(activeNumber);
+  const isRotatedLeft = currentPage.imageRotation === -90;
 
   return (
     <section
       aria-label="Panduan buku per halaman"
-      className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-7 space-y-6 shadow-xs"
+      className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-7 space-y-5 shadow-xs"
     >
-      {/* Header + Page Stepper */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-100 pb-4">
+      {/* Header + Chapter Filter Tabs */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-100 pb-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-sky-700">
             <BookOpen className="w-4 h-4" />
             <span>Urutan Buku Matematika SD Kelas III · {ORDERED_TEXTBOOK_PAGES.length} Halaman Terpandu</span>
           </div>
           <h2 className="font-display text-2xl font-bold text-slate-900 mt-1">
-            Penjelasan Buku Per Halaman (Hal. 4 – 23 &amp; 40 – 55)
+            Penjelasan Buku Per Halaman (Hal. 4–59 &amp; 75–83)
           </h2>
           <p className="text-sm text-slate-600 mt-0.5">
-            Pilih nomor halaman di samping untuk melihat ringkasan materi atau foto halaman asli beserta penjelasan mudahnya.
+            Geser daftar halaman di bawah untuk melihat foto buku terurut rapi beserta penjelasan mudahnya.
           </p>
         </div>
 
-        {/* Sequential Hal. 4..23 & 40..55 Selector */}
-        <div
-          role="tablist"
-          aria-label="Pilih halaman buku 4 sampai 23 dan 40 sampai 55"
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          {ORDERED_TEXTBOOK_PAGES.map((pg, idx) => {
-            const isSelected = idx === pageIdx;
+        <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto" role="group" aria-label="Filter bab buku">
+          {[
+            { id: 'all' as const, label: `Semua (${ORDERED_TEXTBOOK_PAGES.length})` },
+            { id: 'bab-1' as const, label: `Bab 1 (${bab1PageCount})` },
+            { id: 'bab-2' as const, label: `Bab 2 (${bab2PageCount})` },
+          ].map((btn) => {
+            const active = chapterFilter === btn.id;
             return (
               <button
-                key={pg.pageNumber}
+                key={btn.id}
                 type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-label={`Buka penjelasan Halaman ${pg.pageNumber}`}
-                onClick={() => handleSelectPage(idx)}
-                className={`min-h-[42px] px-3.5 py-2 rounded-xl font-mono text-xs font-bold tabular-nums transition-all whitespace-nowrap ${
-                  isSelected
-                    ? 'bg-sky-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-800'
+                aria-pressed={active}
+                onClick={() => handleSelectChapter(btn.id)}
+                className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                Hal. {pg.pageNumber}
+                {btn.label}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* 2-Column Content: Original Textbook Photo (Left) + Detailed Child-Friendly Explanation (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Tablet-first Horizontal Snap Page Rail */}
+      <div
+        role="tablist"
+        aria-label="Pilih halaman buku berurutan"
+        className="flex items-center gap-1.5 overflow-x-auto pb-2 snap-x"
+      >
+        {visiblePages.map((pg, idx) => {
+          const isSelected = pg.pageNumber === currentPage.pageNumber;
+          return (
+            <button
+              key={pg.pageNumber}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-label={`Buka penjelasan Halaman ${pg.pageNumber}`}
+              onClick={() => handleSelectPage(idx)}
+              className={`shrink-0 snap-start min-h-[44px] px-3.5 py-2 rounded-xl font-mono text-xs font-bold tabular-nums transition-all whitespace-nowrap ${
+                isSelected
+                  ? 'bg-sky-600 text-white shadow-xs'
+                  : pg.chapter === 'bab-2'
+                    ? 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+                    : 'bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-800'
+              }`}
+            >
+              Hal. {pg.pageNumber}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tablet-first 2-Column Content: Original Textbook Photo (Left) + Detailed Child-Friendly Explanation (Right) */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
         {/* Original Page Photo */}
-        <div className="lg:col-span-5 space-y-2.5">
-          <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[3/4] max-h-[460px] w-full flex items-center justify-center">
+        <div className="md:col-span-5 space-y-2.5">
+          <div
+            className={`relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 w-full flex items-center justify-center ${
+              isRotatedLeft ? 'aspect-[16/10]' : 'aspect-[3/4] max-h-[460px]'
+            }`}
+          >
             {currentPage.imagePath ? (
               <img
                 src={currentPage.imagePath}
                 alt={currentPage.title}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-contain"
+                className={
+                  isRotatedLeft
+                    ? 'h-[160%] w-[62.5%] max-w-none object-contain -rotate-90'
+                    : 'w-full h-full object-contain'
+                }
               />
             ) : (
               <div className="w-full h-full bg-sky-50/70 p-6 flex flex-col items-center justify-center text-center space-y-4">
@@ -109,15 +174,18 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
             )}
           </div>
           <p className="text-xs text-slate-500 text-center tabular-nums">
-            Halaman {currentPage.pageNumber} ({pageIdx + 1}/{ORDERED_TEXTBOOK_PAGES.length}) · {currentPage.sectionLabel}
+            {currentPage.chapter === 'bab-2' ? 'Bab 2' : 'Bab 1'} · Halaman {currentPage.pageNumber} ({pageIdx + 1}/{visiblePages.length}) · {currentPage.sectionLabel}
           </p>
         </div>
 
         {/* Explanation + Key Points + Interactive Number Inspector */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="md:col-span-7 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <p className="text-xs font-bold text-sky-700">{currentPage.sectionLabel}</p>
+              <p className="text-xs font-bold text-sky-700">
+                {currentPage.chapter === 'bab-2' ? 'Bab 2: Pola Gambar · ' : 'Bab 1: Bilangan Cacah · '}
+                {currentPage.sectionLabel}
+              </p>
               <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
                 {currentPage.title}
               </h3>
@@ -128,7 +196,7 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
               onClick={() =>
                 speakIndonesian(`${currentPage.title}. ${currentPage.explanation}`)
               }
-              className="min-h-[42px] px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
             >
               <Volume2 className="w-4 h-4" />
               Bacakan Penjelasan
@@ -155,7 +223,9 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
           {/* Interactive Example Inspector for Numbers on This Page */}
           <div className="rounded-2xl bg-sky-50/60 border border-sky-200 p-4 space-y-3">
             <p className="text-xs font-bold text-sky-900">
-              Contoh Bilangan di Halaman {currentPage.pageNumber} (ketuk untuk mengurai & mendengar):
+              {currentPage.chapter === 'bab-2'
+                ? `Bilangan Pola di Halaman ${currentPage.pageNumber} (ketuk untuk mendengar):`
+                : `Contoh Bilangan di Halaman ${currentPage.pageNumber} (ketuk untuk mengurai & mendengar):`}
             </p>
             <div className="flex flex-wrap gap-2">
               {currentPage.demoNumbers.map((num) => {
@@ -168,7 +238,7 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
                       setActiveNumber(num);
                       speakIndonesian(terbilangKapital(num));
                     }}
-                    className={`min-h-[40px] px-3.5 py-1.5 rounded-xl font-mono text-sm font-bold tabular-nums border transition-colors ${
+                    className={`min-h-[44px] px-3.5 py-1.5 rounded-xl font-mono text-sm font-bold tabular-nums border transition-colors ${
                       isSelected
                         ? 'bg-sky-600 border-sky-600 text-white'
                         : 'bg-white border-sky-200 text-sky-900 hover:bg-sky-100'
@@ -209,16 +279,16 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
                 type="button"
                 disabled={pageIdx === 0}
                 onClick={() => handleSelectPage(pageIdx - 1)}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                className="min-h-[48px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <ArrowLeft className="w-4 h-4" />
                 Hal. Sebelumnya
               </button>
               <button
                 type="button"
-                disabled={pageIdx === ORDERED_TEXTBOOK_PAGES.length - 1}
+                disabled={pageIdx === visiblePages.length - 1}
                 onClick={() => handleSelectPage(pageIdx + 1)}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                className="min-h-[48px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 Hal. Berikutnya
                 <ArrowRight className="w-4 h-4" />
@@ -228,7 +298,7 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
             <button
               type="button"
               onClick={() => onStartLesson(currentPage.relatedLessonId)}
-              className="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+              className="min-h-[48px] px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
             >
               Latihan Materi Hal. {currentPage.pageNumber}
               <ArrowRight className="w-4 h-4" />

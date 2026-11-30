@@ -8,7 +8,7 @@ import {
 } from './questionGenerator';
 import type { DifficultyLevel, LessonId } from './types';
 
-test('generates valid questions with 3 step-by-step hints across all 12 lessons and difficulties', () => {
+test('generates valid questions with 3 step-by-step hints across all 16 lessons and difficulties', () => {
   const lessons: LessonId[] = [
     'kubus-nilai-tempat',
     'membaca-bilangan',
@@ -22,6 +22,10 @@ test('generates valid questions with 3 step-by-step hints across all 12 lessons 
     'sifat-penjumlahan',
     'pengurangan-tanpa-meminjam',
     'pengurangan-meminjam',
+    'kalimat-matematika-hilang',
+    'pola-warna-bentuk',
+    'pola-membesar-mengecil',
+    'pola-bertambah-berkurang',
   ];
   const difficulties: DifficultyLevel[] = [1, 2, 3];
 
@@ -59,7 +63,7 @@ test('membandingkan and mengurutkan generators validate textbook answers accurat
   assert.equal(checkQuestionAnswer(ordQ, '125, 113, 105'), false);
 });
 
-test('addition and subtraction generators produce valid visuals and numeric answers', () => {
+test('addition, subtraction, missing-value, and Bab 2 pattern generators produce valid visuals and answers', () => {
   const addCarry = generateQuestionForLesson('penjumlahan-menyimpan', 1, 0);
   assert.equal(addCarry.additionVisual?.a, 34);
   assert.equal(addCarry.additionVisual?.b, 18);
@@ -76,35 +80,59 @@ test('addition and subtraction generators produce valid visuals and numeric answ
   assert.equal(subBorrow.subtractionVisual?.showBorrowHint, true);
   assert.equal(checkQuestionAnswer(subBorrow, String(subBorrow.targetNumber)), true);
   assert.equal(checkQuestionAnswer(subBorrow, '999'), false);
+
+  const missingVal = generateQuestionForLesson('kalimat-matematika-hilang', 1, 0);
+  assert.ok(missingVal.missingValueVisual, 'Missing value lesson must attach missingValueVisual');
+  assert.equal(checkQuestionAnswer(missingVal, missingVal.correctAnswer), true);
+  assert.equal(checkQuestionAnswer(missingVal, '999'), false);
+
+  const patternColor = generateQuestionForLesson('pola-warna-bentuk', 1, 0);
+  assert.equal(patternColor.patternVisual?.variant, 'sequence');
+  assert.equal(checkQuestionAnswer(patternColor, patternColor.correctAnswer), true);
+
+  const patternSize = generateQuestionForLesson('pola-membesar-mengecil', 1, 0);
+  assert.equal(patternSize.patternVisual?.variant, 'size');
+  assert.equal(checkQuestionAnswer(patternSize, patternSize.correctAnswer), true);
+
+  const patternQty = generateQuestionForLesson('pola-bertambah-berkurang', 1, 0);
+  assert.ok(patternQty.patternVisual, 'Quantity pattern lesson must attach patternVisual');
+  assert.equal(checkQuestionAnswer(patternQty, patternQty.correctAnswer), true);
 });
 
-test('practice set and 12-question chapter quiz cover all 12 lessons without duplicate targets', () => {
+test('practice set and chapter quizzes cover Bab 1 (13 Qs) and Bab 2 (6 Qs)', () => {
   const practice = generatePracticeSet('membaca-bilangan', 2, 5, 11);
   assert.equal(practice.length, 5);
   const uniquePractice = new Set(practice.map((q) => q.targetNumber));
   assert.equal(uniquePractice.size, 5);
 
-  const chapterQuiz = generateChapterQuiz(
-    {
-      'kubus-nilai-tempat': 2,
-      'membaca-bilangan': 1,
-      'menulis-bilangan': 2,
-      'bentuk-panjang': 3,
-      'nilai-tempat-angka': 2,
-      'membandingkan-bilangan': 1,
-      'mengurutkan-bilangan': 2,
-      'penjumlahan-tanpa-menyimpan': 1,
-      'penjumlahan-menyimpan': 2,
-      'sifat-penjumlahan': 2,
-      'pengurangan-tanpa-meminjam': 1,
-      'pengurangan-meminjam': 1,
-    },
-    42,
-  );
-  assert.equal(chapterQuiz.length, 12);
-  assert.ok(chapterQuiz.some((q) => q.lessonId === 'penjumlahan-tanpa-menyimpan'));
-  assert.ok(chapterQuiz.some((q) => q.lessonId === 'penjumlahan-menyimpan'));
-  assert.ok(chapterQuiz.some((q) => q.lessonId === 'sifat-penjumlahan'));
-  assert.ok(chapterQuiz.some((q) => q.lessonId === 'pengurangan-tanpa-meminjam'));
-  assert.ok(chapterQuiz.some((q) => q.lessonId === 'pengurangan-meminjam'));
+  const diffs: Record<LessonId, DifficultyLevel> = {
+    'kubus-nilai-tempat': 2,
+    'membaca-bilangan': 1,
+    'menulis-bilangan': 2,
+    'bentuk-panjang': 3,
+    'nilai-tempat-angka': 2,
+    'membandingkan-bilangan': 1,
+    'mengurutkan-bilangan': 2,
+    'penjumlahan-tanpa-menyimpan': 1,
+    'penjumlahan-menyimpan': 2,
+    'sifat-penjumlahan': 2,
+    'pengurangan-tanpa-meminjam': 1,
+    'pengurangan-meminjam': 1,
+    'kalimat-matematika-hilang': 2,
+    'pola-warna-bentuk': 1,
+    'pola-membesar-mengecil': 2,
+    'pola-bertambah-berkurang': 3,
+  };
+
+  const bab1Quiz = generateChapterQuiz(diffs, 42, 'bab-1');
+  assert.equal(bab1Quiz.length, 13);
+  assert.ok(bab1Quiz.some((q) => q.lessonId === 'kalimat-matematika-hilang'));
+  assert.ok(bab1Quiz.some((q) => q.lessonId === 'pengurangan-meminjam'));
+
+  const bab2Quiz = generateChapterQuiz(diffs, 99, 'bab-2');
+  assert.equal(bab2Quiz.length, 6);
+  assert.ok(bab2Quiz.some((q) => q.lessonId === 'pola-warna-bentuk'));
+  assert.ok(bab2Quiz.some((q) => q.lessonId === 'pola-membesar-mengecil'));
+  assert.ok(bab2Quiz.some((q) => q.lessonId === 'pola-bertambah-berkurang'));
 });
+

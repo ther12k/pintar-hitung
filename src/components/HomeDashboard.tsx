@@ -20,13 +20,13 @@ import {
   getStudentRankTitle,
   getTopicMasteryPercent,
 } from '../domain/adaptiveEngine';
-import { LESSONS, SUBJECTS } from '../domain/curriculum';
+import { CHAPTERS, LESSONS, SUBJECTS } from '../domain/curriculum';
 import {
   DAILY_LEARNING_TIPS,
   getNextTipIndex,
   resolveSessionTipIndex,
 } from '../domain/dailyTips';
-import type { LessonId, StudentProgressState, SubjectId } from '../domain/types';
+import type { ChapterId, LessonId, StudentProgressState, SubjectId } from '../domain/types';
 import { speakIndonesian } from '../utils/speech';
 import { BaseTenBlocks } from './BaseTenBlocks';
 import { TextbookPageGuide } from './TextbookPageGuide';
@@ -34,7 +34,7 @@ import { TextbookPageGuide } from './TextbookPageGuide';
 interface HomeDashboardProps {
   progress: StudentProgressState;
   onStartLesson: (lessonId: LessonId) => void;
-  onStartQuiz: (target: LessonId | 'bab-1') => void;
+  onStartQuiz: (target: LessonId | ChapterId) => void;
   onOpenLeaderboard: () => void;
 }
 
@@ -45,12 +45,19 @@ export function HomeDashboard({
   onOpenLeaderboard,
 }: HomeDashboardProps) {
   const [selectedSubject, setSelectedSubject] = useState<SubjectId>('matematika');
+  const [selectedChapter, setSelectedChapter] = useState<'all' | ChapterId>('all');
   const [subjectNotice, setSubjectNotice] = useState<string>('');
   const [sandboxOpen, setSandboxOpen] = useState<boolean>(false);
   const [sandboxBlocks, setSandboxBlocks] = useState({ ratusan: 2, puluhan: 4, satuan: 9 });
   const [tipIndex, setTipIndex] = useState<number>(() => resolveSessionTipIndex());
 
   const activeTip = DAILY_LEARNING_TIPS[tipIndex] ?? DAILY_LEARNING_TIPS[0];
+  const filteredLessons =
+    selectedChapter === 'all'
+      ? LESSONS
+      : LESSONS.filter((l) => l.chapter === selectedChapter);
+  const bab1Count = LESSONS.filter((l) => l.chapter === 'bab-1').length;
+  const bab2Count = LESSONS.filter((l) => l.chapter === 'bab-2').length;
   const rank = getStudentRankTitle(progress.xp);
   const mastery = getOverallMastery(progress);
   const isFreshStart =
@@ -89,7 +96,7 @@ export function HomeDashboard({
           <p className="text-xs text-slate-500">Sesi aktif · SD/MI Kelas III</p>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {SUBJECTS.map((subject) => {
             const isActive = selectedSubject === subject.id && subject.available;
             return (
@@ -97,7 +104,7 @@ export function HomeDashboard({
                 key={subject.id}
                 type="button"
                 onClick={() => handleSubjectClick(subject.id, subject.available, subject.name)}
-                className={`min-h-[64px] p-3 sm:p-4 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 sm:gap-3 ${
+                className={`min-h-[64px] p-3.5 sm:p-4 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 sm:gap-3 ${
                   isActive
                     ? 'bg-sky-600 border-sky-600 text-white shadow-sm'
                     : subject.available
@@ -144,30 +151,30 @@ export function HomeDashboard({
         )}
       </section>
 
-      {/* Hero Progress & Focus Anchor */}
-      <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-xs">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
+      {/* Hero Progress & Focus Anchor (Tablet-first md:grid-cols-12 split) */}
+      <section className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-7 lg:p-8 shadow-xs">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="md:col-span-7 space-y-4">
             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-0.5 sm:gap-2 text-sm text-slate-600">
-              <span className="font-semibold text-sky-700">Bab 1 · Matematika SD Kelas 3</span>
+              <span className="font-semibold text-sky-700">Matematika SD Kelas 3</span>
               <span aria-hidden="true" className="hidden sm:inline">·</span>
-              <span>Bilangan Cacah Sampai dengan 1.000</span>
+              <span>Bab 1 Bilangan Cacah &amp; Bab 2 Pola Gambar</span>
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-              Halo, {progress.profile.name}! Siap jadi jagoan bilangan sampai 1.000?
+              Halo, {progress.profile.name}! Siap jadi jagoan bilangan &amp; pola gambar?
             </h1>
 
             <p className="text-base text-slate-600 leading-relaxed max-w-2xl">
-              Belajar membaca, menulis, membandingkan, menjumlahkan, hingga mengurangkan bilangan cacah
-              dengan kubus satuan, panduan langkah demi langkah, dan soal adaptif sesuai kemampuanmu.
+              Belajar bilangan cacah sampai 1.000, mengisi angka hilang, hingga mengenali pola warna,
+              bentuk, ukuran, dan jumlah gambar dengan panduan langkah demi langkah.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => onStartLesson(recommendedLesson.id)}
-                className="min-h-[52px] px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white text-base font-bold inline-flex items-center gap-2.5 transition-all shadow-sm whitespace-nowrap shrink-0"
+                className="min-h-[54px] px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white text-base font-bold inline-flex items-center gap-2.5 transition-all shadow-sm whitespace-nowrap shrink-0"
               >
                 {isFreshStart ? 'Mulai Bab 1 · Pelajaran 01' : `Lanjut: ${recommendedLesson.shortTitle}`}
                 <ArrowRight className="w-5 h-5" />
@@ -176,7 +183,7 @@ export function HomeDashboard({
               <button
                 type="button"
                 onClick={() => setSandboxOpen((prev) => !prev)}
-                className="min-h-[52px] px-5 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[54px] px-5 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
               >
                 <Boxes className="w-5 h-5 text-amber-600" />
                 {sandboxOpen ? 'Tutup Lab Kubus' : 'Main Lab Kubus Satuan'}
@@ -185,7 +192,7 @@ export function HomeDashboard({
           </div>
 
           {/* Right Student Gamification Summary Panel */}
-          <div className="lg:col-span-5 rounded-2xl bg-slate-50 border border-slate-200/90 p-5 space-y-4">
+          <div className="md:col-span-5 rounded-2xl bg-slate-50 border border-slate-200/90 p-5 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-slate-500">Gelar Saat Ini</p>
@@ -370,50 +377,114 @@ export function HomeDashboard({
         </section>
       )}
 
-      {/* 4 Progressive Lessons Grid */}
-      <section aria-label="Daftar pelajaran Bab 1" className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      {/* 16 Progressive Lessons Grid across Bab 1 & Bab 2 */}
+      <section aria-label="Daftar pelajaran Bab 1 dan Bab 2" className="space-y-5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-              Peta Belajar: Bilangan Cacah 1 – 1.000
+              Peta Belajar: Bab 1 &amp; Bab 2 ({LESSONS.length} Pelajaran)
             </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Penguasaan Bab 1 saat ini{' '}
+              Penguasaan materi saat ini{' '}
               <span className="font-bold text-slate-900 tabular-nums">{mastery.overallMasteryPercent}%</span> ·{' '}
               {mastery.completedLessonsCount} dari {LESSONS.length} pelajaran selesai
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onStartQuiz('bab-1')}
-            className="min-h-[48px] px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
-          >
-            <Sparkles className="w-4 h-4" />
-            Kuis Tantangan Bab 1
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => onStartQuiz(selectedChapter === 'bab-2' ? 'bab-2' : 'bab-1')}
+              className="min-h-[48px] px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Sparkles className="w-4 h-4" />
+              {selectedChapter === 'bab-2' ? 'Kuis Tantangan Bab 2' : 'Kuis Tantangan Bab 1'}
+            </button>
+            {selectedChapter === 'all' && (
+              <button
+                type="button"
+                onClick={() => onStartQuiz('bab-2')}
+                className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Sparkles className="w-4 h-4" />
+                Kuis Bab 2
+              </button>
+            )}
+          </div>
         </div>
 
+        {/* Interactive Chapter Filter Tabs */}
+        <div
+          role="tablist"
+          aria-label="Filter bab pelajaran"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {[
+            { id: 'all' as const, label: `Semua Materi (${LESSONS.length})` },
+            { id: 'bab-1' as const, label: `Bab 1: Bilangan Cacah (${bab1Count})` },
+            { id: 'bab-2' as const, label: `Bab 2: Pola Gambar (${bab2Count})` },
+          ].map((tab) => {
+            const isActive = selectedChapter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setSelectedChapter(tab.id)}
+                className={`min-h-[46px] px-4 py-2 rounded-2xl text-sm font-bold border transition-all whitespace-nowrap ${
+                  isActive
+                    ? 'bg-sky-600 border-sky-600 text-white shadow-xs'
+                    : 'bg-white border-slate-200 text-slate-700 hover:border-sky-300 hover:bg-sky-50/60'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedChapter !== 'all' && (() => {
+          const chInfo = CHAPTERS.find((c) => c.id === selectedChapter);
+          if (!chInfo) return null;
+          return (
+            <div className="rounded-2xl bg-sky-50/70 border border-sky-200 px-4 py-3 text-sm text-sky-950 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-bold text-sky-800">{chInfo.code}: {chInfo.title}</span>
+                <span className="text-slate-600"> — {chInfo.description}</span>
+              </div>
+              <span className="font-mono text-xs font-bold text-sky-700 shrink-0">{chInfo.pageRange}</span>
+            </div>
+          );
+        })()}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {LESSONS.map((lesson, idx) => {
+          {filteredLessons.map((lesson, idx) => {
             const perf = progress.topics[lesson.id];
             const topicMastery = getTopicMasteryPercent(perf);
             const diffInfo = DIFFICULTY_LABELS[perf.difficulty];
             const isCompleted = perf.lessonsCompleted > 0;
-            const spanFullOnOdd = idx === LESSONS.length - 1 && LESSONS.length % 2 === 1;
+            const isNewLesson = lesson.updateStatus?.label === 'Materi Baru';
+            const spanFullOnOdd = idx === filteredLessons.length - 1 && filteredLessons.length % 2 === 1;
 
             return (
               <article
                 key={lesson.id}
-                className={`rounded-3xl bg-white border border-slate-200 p-6 flex flex-col justify-between gap-5 hover:border-sky-300 transition-colors ${
-                  spanFullOnOdd ? 'md:col-span-2' : ''
-                }`}
+                className={`rounded-3xl bg-white border p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
+                  isNewLesson
+                    ? 'border-sky-200 hover:border-sky-400'
+                    : 'border-slate-200 hover:border-sky-300'
+                } ${spanFullOnOdd ? 'md:col-span-2' : ''}`}
               >
                 <div className="space-y-3">
                   {/* Quiet unboxed metadata line */}
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <span className="font-bold text-sky-700">{lesson.code}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-semibold text-indigo-700">
+                        {lesson.chapter === 'bab-2' ? 'Bab 2' : 'Bab 1'}
+                      </span>
                       <span aria-hidden="true">·</span>
                       <span className="font-medium text-slate-600">{lesson.pageRangeLabel}</span>
                       <span aria-hidden="true">·</span>
@@ -425,9 +496,15 @@ export function HomeDashboard({
                       {lesson.updateStatus && (
                         <span
                           title={lesson.updateStatus.note}
-                          className="inline-flex items-center gap-1 font-bold text-amber-700"
+                          className={`inline-flex items-center gap-1 font-bold ${
+                            isNewLesson ? 'text-emerald-700' : 'text-amber-700'
+                          }`}
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                          <Sparkles
+                            className={`w-3.5 h-3.5 ${
+                              isNewLesson ? 'text-emerald-500' : 'text-amber-500'
+                            }`}
+                          />
                           {lesson.updateStatus.label}
                         </span>
                       )}
@@ -446,8 +523,14 @@ export function HomeDashboard({
 
                   <p className="text-sm text-slate-600 leading-relaxed">{lesson.summary}</p>
                   {lesson.updateStatus && (
-                    <p className="text-xs font-medium text-amber-900 bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-1.5 leading-snug">
-                      Pembaruan: {lesson.updateStatus.note}
+                    <p
+                      className={`text-xs font-medium rounded-xl px-3 py-1.5 leading-snug border ${
+                        isNewLesson
+                          ? 'text-emerald-950 bg-emerald-50/75 border-emerald-200/80'
+                          : 'text-amber-900 bg-amber-50/70 border-amber-200/80'
+                      }`}
+                    >
+                      {isNewLesson ? 'Baru:' : 'Pembaruan:'} {lesson.updateStatus.note}
                     </p>
                   )}
 
@@ -472,13 +555,13 @@ export function HomeDashboard({
                   </div>
                 </div>
 
-                {/* Action Footer */}
+                {/* Action Footer (Tablet-first 50px+ touch targets) */}
                 <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
                   <button
                     type="button"
                     aria-label={`${isCompleted ? 'Ulangi' : 'Mulai'} ${lesson.title}`}
                     onClick={() => onStartLesson(lesson.id)}
-                    className="flex-1 min-h-[48px] px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                    className="flex-1 min-h-[50px] px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
                   >
                     {isCompleted ? 'Ulangi Pelajaran' : 'Mulai Pelajaran'}
                     <ArrowRight className="w-4 h-4" />
@@ -488,7 +571,7 @@ export function HomeDashboard({
                     type="button"
                     aria-label={`Kuis ${lesson.title}`}
                     onClick={() => onStartQuiz(lesson.id)}
-                    className="min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                    className="min-h-[50px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
                   >
                     <ClipboardCheck className="w-4 h-4 text-sky-700" />
                     Kuis{perf.bestQuizScore > 0 ? ` (${perf.bestQuizScore}%)` : ''}
@@ -500,7 +583,7 @@ export function HomeDashboard({
         </div>
       </section>
 
-      {/* Page-by-Page Textbook Guide (Hal. 4 - Hal. 11) */}
+      {/* Page-by-Page Textbook Guide (Hal. 4 - 59 & 75 - 83) */}
       <TextbookPageGuide onStartLesson={onStartLesson} />
     </div>
   );

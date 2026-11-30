@@ -1,5 +1,7 @@
 export type SubjectId = 'matematika' | 'bahasa-indonesia' | 'ipas' | 'seni-budaya';
 
+export type ChapterId = 'bab-1' | 'bab-2';
+
 export type LessonId =
   | 'kubus-nilai-tempat'
   | 'membaca-bilangan'
@@ -12,7 +14,11 @@ export type LessonId =
   | 'penjumlahan-menyimpan'
   | 'sifat-penjumlahan'
   | 'pengurangan-tanpa-meminjam'
-  | 'pengurangan-meminjam';
+  | 'pengurangan-meminjam'
+  | 'kalimat-matematika-hilang'
+  | 'pola-warna-bentuk'
+  | 'pola-membesar-mengecil'
+  | 'pola-bertambah-berkurang';
 
 export type DifficultyLevel = 1 | 2 | 3;
 
@@ -45,9 +51,11 @@ export interface PlaceValueBreakdown {
 
 export interface TextbookPageRef {
   pageNumber: number;
+  chapter: ChapterId;
   title: string;
   sectionLabel: string;
   imagePath?: string;
+  imageRotation?: 0 | -90 | 90;
   explanation: string;
   keyPoints: string[];
   demoNumbers: number[];
@@ -62,6 +70,17 @@ export interface LessonConceptSlide {
   highlightNumbers?: number[];
   keyTakeaway: string;
   interactiveDemoNumber?: number;
+  patternPresetId?:
+    | 'warna-lingkaran'
+    | 'bentuk-bintang'
+    | 'segitiga-lingkaran'
+    | 'kubus-membesar'
+    | 'segitiga-mengecil'
+    | 'tabung-susun'
+    | 'topi-bertambah'
+    | 'telur-berkurang'
+    | 'semangka-berkurang'
+    | 'kotak-asesmen';
 }
 
 export interface LessonUpdateMarker {
@@ -71,6 +90,7 @@ export interface LessonUpdateMarker {
 
 export interface LessonDefinition {
   id: LessonId;
+  chapter: ChapterId;
   order: number;
   code: string;
   pageRangeLabel: string;
@@ -100,7 +120,82 @@ export type QuestionKind =
   | 'addition-property'
   | 'subtraction-compute'
   | 'subtraction-input'
+  | 'missing-value-choice'
+  | 'missing-value-input'
+  | 'pattern-choice'
+  | 'pattern-number-input'
   | 'critical-thinking';
+
+export type PatternShapeType =
+  | 'circle'
+  | 'star6'
+  | 'star5'
+  | 'triangle'
+  | 'trapezoid'
+  | 'pentagon'
+  | 'parallelogram'
+  | 'cube'
+  | 'cylinder';
+
+export type PatternColorKey =
+  | 'blue'
+  | 'red'
+  | 'yellow'
+  | 'orange'
+  | 'pink'
+  | 'green'
+  | 'purple'
+  | 'sky'
+  | 'teal';
+
+export interface PatternSequenceItem {
+  shape: PatternShapeType;
+  color: PatternColorKey;
+  size?: 1 | 2 | 3 | 4 | 5;
+  label?: string;
+}
+
+export interface PatternVisualSpec {
+  variant: 'sequence' | 'size' | 'quantity-groups' | 'quadrant-boxes' | 'grid-growth';
+  caption: string;
+  items?: PatternSequenceItem[];
+  showMysteryEnd?: boolean;
+  groups?: Array<{
+    count: number | null;
+    label?: string;
+  }>;
+  groupIcon?:
+    | 'crayon'
+    | 'orange'
+    | 'ball'
+    | 'mango'
+    | 'hat'
+    | 'egg'
+    | 'scooter'
+    | 'train'
+    | 'car'
+    | 'bus'
+    | 'watermelon';
+  quadrants?: Array<{
+    label: string;
+    filled: number | null; // 0..4
+  }>;
+  gridStages?: Array<{
+    label: string;
+    size: number; // e.g. 1, 2, 3
+    orangeCount: number;
+    greenCount: number;
+  }>;
+}
+
+export interface MissingValueVisualSpec {
+  left: number | null;
+  right: number | null;
+  result: number;
+  operator: '+' | '-';
+  storyLabel?: string;
+  inverseExpression: string;
+}
 
 export interface StepHint {
   stepNumber: number;
@@ -151,6 +246,8 @@ export interface MathQuestion {
     mode: 'susun-panjang' | 'susun-pendek' | 'cara-samping';
     showBorrowHint?: boolean;
   };
+  missingValueVisual?: MissingValueVisualSpec;
+  patternVisual?: PatternVisualSpec;
   options?: string[];
   correctAnswer: string;
   acceptedAnswers?: string[];
@@ -175,7 +272,7 @@ export interface ActivityLogEntry {
   id: string;
   timestamp: string;
   type: 'latihan' | 'kuis';
-  lessonId: LessonId | 'bab-1';
+  lessonId: LessonId | ChapterId;
   title: string;
   scorePercent: number;
   correctCount: number;
@@ -203,6 +300,10 @@ export interface BadgeDefinition {
     | 'puzzle'
     | 'minus'
     | 'shield'
+    | 'search'
+    | 'palette'
+    | 'maximize'
+    | 'trending'
     | 'trophy'
     | 'flame'
     | 'star';

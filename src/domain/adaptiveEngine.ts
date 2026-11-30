@@ -1,6 +1,7 @@
 import type {
   ActivityLogEntry,
   AdaptiveAdjustment,
+  ChapterId,
   DifficultyLevel,
   LeaderboardEntry,
   LessonId,
@@ -158,7 +159,7 @@ export function getLocalDateKey(now: Date = new Date()): string {
 export function applyQuizRecordsToTopics(
   topics: Record<LessonId, TopicPerformance>,
   records: Array<{ lessonId: LessonId; isCorrect: boolean; usedHint: boolean }>,
-  target: LessonId | 'bab-1',
+  target: LessonId | ChapterId,
   scorePercent: number,
 ): Record<LessonId, TopicPerformance> {
   const nextTopics: Record<LessonId, TopicPerformance> = { ...topics };
@@ -169,7 +170,7 @@ export function applyQuizRecordsToTopics(
     nextTopics[rec.lessonId] = updatedTopic;
   }
 
-  if (target !== 'bab-1' && nextTopics[target]) {
+  if (target !== 'bab-1' && target !== 'bab-2' && nextTopics[target]) {
     nextTopics[target] = {
       ...nextTopics[target],
       bestQuizScore: Math.max(nextTopics[target].bestQuizScore, scorePercent),
@@ -218,6 +219,18 @@ export function computeUnlockedBadges(state: StudentProgressState): string[] {
   }
   if (state.topics['pengurangan-meminjam']?.lessonsCompleted >= 1) {
     unlocked.add('ahli-meminjam');
+  }
+  if (state.topics['kalimat-matematika-hilang']?.lessonsCompleted >= 1) {
+    unlocked.add('detektif-angka-hilang');
+  }
+  if (state.topics['pola-warna-bentuk']?.lessonsCompleted >= 1) {
+    unlocked.add('seniman-pola-warna');
+  }
+  if (state.topics['pola-membesar-mengecil']?.lessonsCompleted >= 1) {
+    unlocked.add('ahli-ukuran-pola');
+  }
+  if (state.topics['pola-bertambah-berkurang']?.lessonsCompleted >= 1) {
+    unlocked.add('jagoan-pola-jumlah');
   }
   if (state.bestStreak >= 5 || state.currentStreak >= 5) {
     unlocked.add('runtunan-api');
@@ -511,6 +524,54 @@ export function createInitialProgressState(): StudentProgressState {
       },
       'pengurangan-meminjam': {
         lessonId: 'pengurangan-meminjam',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'kalimat-matematika-hilang': {
+        lessonId: 'kalimat-matematika-hilang',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'pola-warna-bentuk': {
+        lessonId: 'pola-warna-bentuk',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'pola-membesar-mengecil': {
+        lessonId: 'pola-membesar-mengecil',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'pola-bertambah-berkurang': {
+        lessonId: 'pola-bertambah-berkurang',
         difficulty: 1,
         attempts: 0,
         correct: 0,

@@ -20,6 +20,7 @@ import { loadProgressState, resetProgressState, saveProgressState } from './doma
 import type {
   AdaptiveAdjustment,
   AppView,
+  ChapterId,
   DifficultyLevel,
   LessonId,
   StudentProfile,
@@ -31,7 +32,7 @@ export default function App() {
   const [progress, setProgress] = useState<StudentProgressState>(() => loadProgressState());
   const [activeView, setActiveView] = useState<AppView>('belajar');
   const [activeLessonId, setActiveLessonId] = useState<LessonId>('kubus-nilai-tempat');
-  const [pendingQuizTarget, setPendingQuizTarget] = useState<LessonId | 'bab-1' | null>(null);
+  const [pendingQuizTarget, setPendingQuizTarget] = useState<LessonId | ChapterId | null>(null);
   const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
 
   useEffect(() => {
@@ -70,19 +71,19 @@ export default function App() {
 
   const handleNavigate = (view: AppView) => {
     setActiveView(view);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   const handleStartLesson = (lessonId: LessonId) => {
     setActiveLessonId(lessonId);
     setActiveView('pelajaran');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
-  const handleStartQuiz = (target: LessonId | 'bab-1') => {
+  const handleStartQuiz = (target: LessonId | ChapterId) => {
     setPendingQuizTarget(target);
     setActiveView('kuis');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   const handleQuickStart = () => {
@@ -186,7 +187,7 @@ export default function App() {
   };
 
   const handleCompleteQuiz = (params: {
-    target: LessonId | 'bab-1';
+    target: LessonId | ChapterId;
     title: string;
     correctCount: number;
     totalCount: number;
@@ -286,7 +287,7 @@ export default function App() {
 
       <CelebrationOverlay celebration={celebration} onDismiss={handleDismissCelebration} />
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-24 md:pb-12">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-24 lg:pb-12">
         {activeView === 'belajar' && (
           <HomeDashboard
             progress={progress}
@@ -334,9 +335,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="hidden md:block border-t border-slate-200 bg-white">
+      <footer className="hidden lg:block border-t border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between text-xs text-slate-500">
-          <span>PintarHitung · Matematika SD/MI Kelas III — Bilangan Cacah Sampai dengan 1.000</span>
+          <span>PintarHitung · Matematika SD/MI Kelas III — Bab 1: Bilangan Cacah 1.000 &amp; Bab 2: Pola Gambar</span>
           <span>Data belajar tersimpan otomatis di perangkat ini</span>
         </div>
       </footer>

@@ -6,8 +6,8 @@ import {
   getNextTipIndex,
 } from './dailyTips';
 
-test('DAILY_LEARNING_TIPS contains 17 complete Indonesian math tips', () => {
-  assert.equal(DAILY_LEARNING_TIPS.length, 17);
+test('DAILY_LEARNING_TIPS contains 21 complete Indonesian math tips', () => {
+  assert.equal(DAILY_LEARNING_TIPS.length, 21);
   for (const tip of DAILY_LEARNING_TIPS) {
     assert.ok(tip.title.length > 5);
     assert.ok(tip.body.length > 20);

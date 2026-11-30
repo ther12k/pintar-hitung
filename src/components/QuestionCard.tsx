@@ -16,6 +16,7 @@ import type { MathQuestion } from '../domain/types';
 import { DIFFICULTY_LABELS } from '../domain/adaptiveEngine';
 import { speakIndonesian } from '../utils/speech';
 import { BaseTenBlocks } from './BaseTenBlocks';
+import { PatternVisual } from './PatternVisual';
 
 interface QuestionCardProps {
   question: MathQuestion;
@@ -56,7 +57,9 @@ export function QuestionCard({
   const isDigitInputMode =
     question.kind === 'write-number-digits' ||
     question.kind === 'addition-input' ||
-    question.kind === 'subtraction-input';
+    question.kind === 'subtraction-input' ||
+    question.kind === 'missing-value-input' ||
+    question.kind === 'pattern-number-input';
   const isOrderMode = question.kind === 'order-sequence' && Boolean(question.orderVisual);
   const currentAnswer = isDigitInputMode
     ? typedDigits
@@ -492,6 +495,77 @@ export function QuestionCard({
         );
       })()}
 
+      {/* Visual Missing-Value Equation Helper (Hal. 58 - 59: Kalimat Matematika) */}
+      {question.missingValueVisual && (() => {
+        const { left, right, result, operator, storyLabel, inverseExpression } =
+          question.missingValueVisual;
+        const operatorSymbol = operator === '+' ? '+' : '−';
+        const showInverse = revealedHints >= 2 || status === 'correct';
+        const missingDisplay =
+          status === 'correct'
+            ? question.correctAnswer
+            : isDigitInputMode && typedDigits
+              ? typedDigits
+              : '?';
+
+        return (
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+              <span>{storyLabel ?? 'Kalimat Matematika (Nilai Belum Diketahui)'}</span>
+              <span className="text-sky-700 font-bold">Cari nilai pada kotak tanda tanya</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-1 font-mono tabular-nums">
+              <div
+                className={`min-w-[68px] sm:min-w-[80px] min-h-[60px] px-3 rounded-2xl border-2 flex items-center justify-center text-2xl sm:text-3xl font-extrabold ${
+                  left === null
+                    ? status === 'correct'
+                      ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
+                      : 'bg-amber-50 border-dashed border-amber-400 text-amber-800'
+                    : 'bg-white border-slate-200 text-slate-900'
+                }`}
+              >
+                {left === null ? missingDisplay : formatLambangBilangan(left)}
+              </div>
+
+              <span className="text-2xl sm:text-3xl font-extrabold text-sky-700 px-1">
+                {operatorSymbol}
+              </span>
+
+              <div
+                className={`min-w-[68px] sm:min-w-[80px] min-h-[60px] px-3 rounded-2xl border-2 flex items-center justify-center text-2xl sm:text-3xl font-extrabold ${
+                  right === null
+                    ? status === 'correct'
+                      ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
+                      : 'bg-amber-50 border-dashed border-amber-400 text-amber-800'
+                    : 'bg-white border-slate-200 text-slate-900'
+                }`}
+              >
+                {right === null ? missingDisplay : formatLambangBilangan(right)}
+              </div>
+
+              <span className="text-2xl sm:text-3xl font-extrabold text-slate-500 px-1">=</span>
+
+              <div className="min-w-[68px] sm:min-w-[80px] min-h-[60px] px-3 rounded-2xl border-2 bg-sky-50 border-sky-200 text-sky-900 flex items-center justify-center text-2xl sm:text-3xl font-extrabold">
+                {formatLambangBilangan(result)}
+              </div>
+            </div>
+
+            {showInverse && (
+              <div className="rounded-xl bg-indigo-50/80 border border-indigo-200 px-4 py-2.5 text-center">
+                <p className="text-xs font-bold text-indigo-800">
+                  Langkah Kebalikan:{' '}
+                  <span className="font-mono text-sm text-indigo-950">{inverseExpression}</span>
+                </p>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Visual Pattern Spec (Bab 2 Hal. 75 - 83) */}
+      {question.patternVisual && <PatternVisual spec={question.patternVisual} />}
+
       {/* Answer Interaction Zone */}
       {isOrderMode && question.orderVisual ? (
         <div className="space-y-4">
@@ -610,11 +684,18 @@ export function QuestionCard({
       ) : isDigitInputMode ? (
         <div className="space-y-4">
           <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-4">
-            {/* Visual Place-Value Boxes matching Aktivitas Kelompok 1.2 (Hal. 9) & Addition */}
+            {/* Visual Place-Value Boxes matching Aktivitas Kelompok 1.2 (Hal. 9) & Arithmetic/Pattern */}
             {(() => {
               const pureDigits = typedDigits.replace(/\D/g, '');
+              const isOneDigitPattern =
+                question.kind === 'pattern-number-input' &&
+                question.targetNumber < 10 &&
+                pureDigits.length <= 1;
               const isTwoDigitArithmetic =
-                (question.kind === 'addition-input' || question.kind === 'subtraction-input') &&
+                (question.kind === 'addition-input' ||
+                  question.kind === 'subtraction-input' ||
+                  question.kind === 'missing-value-input' ||
+                  question.kind === 'pattern-number-input') &&
                 question.targetNumber < 100 &&
                 pureDigits.length <= 2;
               const isFour = pureDigits.length === 4;
@@ -625,18 +706,32 @@ export function QuestionCard({
                     { label: 'Puluhan', val: pureDigits[2] ?? '·', color: 'border-emerald-300 bg-emerald-50/70 text-emerald-900' },
                     { label: 'Satuan', val: pureDigits[3] ?? '·', color: 'border-amber-300 bg-amber-50/70 text-amber-900' },
                   ]
-                : isTwoDigitArithmetic
+                : isOneDigitPattern
                   ? [
-                      { label: 'Puluhan', val: pureDigits[0] ?? '·', color: 'border-emerald-300 bg-emerald-50/70 text-emerald-900' },
-                      { label: 'Satuan', val: pureDigits[1] ?? '·', color: 'border-amber-300 bg-amber-50/70 text-amber-900' },
+                      { label: 'Angka Jawaban', val: pureDigits[0] ?? '·', color: 'border-amber-300 bg-amber-50/70 text-amber-900' },
                     ]
-                  : [
-                      { label: 'Ratusan', val: pureDigits[0] ?? '·', color: 'border-sky-300 bg-sky-50/70 text-sky-900' },
-                      { label: 'Puluhan', val: pureDigits[1] ?? '·', color: 'border-emerald-300 bg-emerald-50/70 text-emerald-900' },
-                      { label: 'Satuan', val: pureDigits[2] ?? '·', color: 'border-amber-300 bg-amber-50/70 text-amber-900' },
-                    ];
+                  : isTwoDigitArithmetic
+                    ? [
+                        { label: 'Puluhan', val: pureDigits[0] ?? '·', color: 'border-emerald-300 bg-emerald-50/70 text-emerald-900' },
+                        { label: 'Satuan', val: pureDigits[1] ?? '·', color: 'border-amber-300 bg-amber-50/70 text-amber-900' },
+                      ]
+                    : [
+                        { label: 'Ratusan', val: pureDigits[0] ?? '·', color: 'border-sky-300 bg-sky-50/70 text-sky-900' },
+                        { label: 'Puluhan', val: pureDigits[1] ?? '·', color: 'border-emerald-300 bg-emerald-50/70 text-emerald-900' },
+                        { label: 'Satuan', val: pureDigits[2] ?? '·', color: 'border-amber-300 bg-amber-50/70 text-amber-900' },
+                      ];
               return (
-                <div className={`grid gap-2.5 ${isFour ? 'grid-cols-4' : isTwoDigitArithmetic ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                <div
+                  className={`grid gap-2.5 ${
+                    isFour
+                      ? 'grid-cols-4'
+                      : isOneDigitPattern
+                        ? 'grid-cols-1 max-w-[180px] mx-auto'
+                        : isTwoDigitArithmetic
+                          ? 'grid-cols-2 max-w-xs mx-auto'
+                          : 'grid-cols-3'
+                  }`}
+                >
                   {boxes.map((box) => (
                     <div
                       key={box.label}
@@ -661,7 +756,11 @@ export function QuestionCard({
                   ? 'Ketik atau ketuk hasil penjumlahannya:'
                   : question.kind === 'subtraction-input'
                     ? 'Ketik atau ketuk hasil pengurangannya:'
-                    : 'Ketik atau ketuk angka lambang bilangannya:'}
+                    : question.kind === 'missing-value-input'
+                      ? 'Ketik atau ketuk angka yang belum diketahui:'
+                      : question.kind === 'pattern-number-input'
+                        ? 'Ketik atau ketuk banyak benda sesuai polanya:'
+                        : 'Ketik atau ketuk angka lambang bilangannya:'}
               </label>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <input
@@ -685,7 +784,11 @@ export function QuestionCard({
                       ? 'Contoh: 52 atau 107'
                       : question.kind === 'subtraction-input'
                         ? 'Contoh: 33 atau 18'
-                        : 'Contoh: 170 atau 1.000'
+                        : question.kind === 'missing-value-input'
+                          ? 'Contoh: 11 atau 27'
+                          : question.kind === 'pattern-number-input'
+                            ? 'Contoh: 12 atau 14'
+                            : 'Contoh: 170 atau 1.000'
                   }
                   className="flex-1 min-h-[56px] px-4 rounded-2xl bg-white border-2 border-slate-300 focus:border-sky-600 focus:outline-none font-mono text-2xl font-bold text-slate-900 tracking-wider tabular-nums"
                 />
@@ -701,14 +804,14 @@ export function QuestionCard({
             </div>
 
             {/* Tactile Tablet Number Keypad */}
-            <div className="grid grid-cols-6 sm:grid-cols-11 gap-2" role="group" aria-label="Papan angka cepat">
+            <div className="grid grid-cols-6 sm:grid-cols-11 gap-2.5" role="group" aria-label="Papan angka cepat">
               {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((digit) => (
                 <button
                   key={digit}
                   type="button"
                   disabled={status === 'correct'}
                   onClick={() => handleKeypadDigit(digit)}
-                  className="min-h-[48px] rounded-xl bg-white hover:bg-sky-50 active:scale-95 border border-slate-200 font-mono text-lg font-bold text-slate-800 transition-all disabled:opacity-40"
+                  className="min-h-[52px] rounded-xl bg-white hover:bg-sky-50 active:scale-95 border border-slate-200 font-mono text-xl font-bold text-slate-800 transition-all disabled:opacity-40 shadow-2xs"
                 >
                   {digit}
                 </button>
@@ -718,7 +821,7 @@ export function QuestionCard({
                 aria-label="Hapus satu angka"
                 disabled={status === 'correct' || typedDigits.length === 0}
                 onClick={handleKeypadBackspace}
-                className="min-h-[48px] rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 flex items-center justify-center transition-colors disabled:opacity-40"
+                className="min-h-[52px] rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 flex items-center justify-center transition-colors disabled:opacity-40"
               >
                 <Delete className="w-5 h-5" />
               </button>
@@ -757,7 +860,7 @@ export function QuestionCard({
                   aria-checked={isSelected}
                   disabled={status === 'correct'}
                   onClick={() => handleSelectOption(option)}
-                  className={`min-h-[60px] p-4 rounded-2xl border-2 text-left flex items-center gap-3.5 transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${btnStyle}`}
+                  className={`min-h-[64px] p-4 rounded-2xl border-2 text-left flex items-center gap-3.5 transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${btnStyle}`}
                 >
                   <span
                     className={`w-9 h-9 rounded-xl font-display font-bold text-sm flex items-center justify-center shrink-0 ${

@@ -126,6 +126,34 @@ export const DAILY_LEARNING_TIPS: DailyLearningTip[] = [
     body: 'Jika satuan di atas lebih kecil daripada di bawah (misalnya 6 - 8), pinjam 1 puluhan (= 10 satuan) sehingga satuannya bertambah 10 dan puluhannya berkurang 1.',
     example: '56 - 38 -> pinjam 1 puluhan jadi 4 puluhan + 16 satuan -> 16 - 8 = 8, 4 - 3 = 1 -> 18',
   },
+  {
+    id: 'tip-kalimat-hilang',
+    topicTag: 'Kalimat Matematika',
+    title: 'Cari Bilangan Hilang dengan Operasi Kebalikan',
+    body: 'Jika kamu melihat kalimat penjumlahan dengan angka kosong seperti 28 + ... = 39, cukup kurangkan hasilnya dengan bilangan yang sudah diketahui!',
+    example: '28 + ... = 39 -> hitung 39 − 28 = 11 -> jadi 28 + 11 = 39',
+  },
+  {
+    id: 'tip-pola-berulang',
+    topicTag: 'Pola Warna & Bentuk',
+    title: 'Temukan Kelompok Pola yang Berulang',
+    body: 'Pada pola warna atau bentuk, perhatikan urutan awal yang terus diulang-ulang (misalnya biru–merah–kuning) untuk menebak gambar selanjutnya.',
+    example: 'Biru, Merah, Kuning, Biru, Merah, Kuning -> selanjutnya Biru',
+  },
+  {
+    id: 'tip-pola-ukuran',
+    topicTag: 'Pola Ukuran',
+    title: 'Bedakan Pola Membesar dan Pola Mengecil',
+    body: 'Pola membesar dimulai dari ukuran paling kecil lalu semakin besar, sedangkan pola mengecil dimulai dari paling besar lalu semakin kecil secara teratur.',
+    example: 'Kecil -> Sedang -> Besar (Membesar) · Besar -> Sedang -> Kecil (Mengecil)',
+  },
+  {
+    id: 'tip-pola-jumlah',
+    topicTag: 'Pola Bertambah & Berkurang',
+    title: 'Hitung Selisih Tetap di Setiap Langkah Pola',
+    body: 'Untuk melengkapi pola jumlah gambar, cari dulu selisih antar kotak (bertambah +3 atau berkurang −2), lalu terapkan aturan yang sama ke kotak kosong!',
+    example: 'Topi: 2, 5, 8, 11 (+3 setiap langkah) -> berikutnya 11 + 3 = 14',
+  },
 ];
 
 const VISIT_COUNTER_KEY = 'pintarhitung_sd3_tip_visit_v1';

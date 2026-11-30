@@ -1,4 +1,31 @@
-import type { BadgeDefinition, LessonDefinition, SubjectInfo, TextbookPageRef } from './types';
+import type { BadgeDefinition, ChapterId, LessonDefinition, SubjectInfo, TextbookPageRef } from './types';
+
+export interface ChapterInfo {
+  id: ChapterId;
+  code: string;
+  title: string;
+  pageRange: string;
+  description: string;
+}
+
+export const CHAPTERS: ChapterInfo[] = [
+  {
+    id: 'bab-1',
+    code: 'Bab 1',
+    title: 'Bilangan Cacah Sampai dengan 1.000',
+    pageRange: 'Hal. 4–59',
+    description:
+      'Membaca, menulis, nilai tempat, membandingkan, mengurutkan, penjumlahan, pengurangan, hingga mengisi nilai yang belum diketahui.',
+  },
+  {
+    id: 'bab-2',
+    code: 'Bab 2',
+    title: 'Pola Gambar dan Bilangan',
+    pageRange: 'Hal. 75–83',
+    description:
+      'Mengenali pola warna, pola bentuk, pola gambar membesar & mengecil, serta pola gambar bertambah & berkurang.',
+  },
+];
 
 export const SUBJECTS: SubjectInfo[] = [
   {
@@ -6,10 +33,10 @@ export const SUBJECTS: SubjectInfo[] = [
     name: 'Matematika',
     gradeLabel: 'SD Kelas 3',
     description:
-      'Bab 1: Membaca, menulis, mengurai nilai tempat, membandingkan, mengurutkan, penjumlahan, dan pengurangan bilangan cacah sampai 1.000.',
+      'Bab 1: Bilangan cacah sampai 1.000 & kalimat matematika hilang. Bab 2: Pola warna, bentuk, ukuran membesar-mengecil, serta pola bertambah-berkurang.',
     available: true,
-    chapterTitle: 'Bilangan Cacah Sampai dengan 1.000',
-    lessonCount: 12,
+    chapterTitle: 'Bab 1: Bilangan Cacah & Bab 2: Pola Gambar',
+    lessonCount: 16,
   },
   {
     id: 'bahasa-indonesia',
@@ -40,7 +67,18 @@ export const SUBJECTS: SubjectInfo[] = [
   },
 ];
 
-export const TEXTBOOK_PAGES = {
+function tagChapterPages<T extends Record<string, Omit<TextbookPageRef, 'chapter'>>>(
+  chapter: ChapterId,
+  pages: T,
+): { [K in keyof T]: T[K] & { chapter: ChapterId } } {
+  const out = {} as { [K in keyof T]: T[K] & { chapter: ChapterId } };
+  for (const key of Object.keys(pages) as Array<keyof T>) {
+    out[key] = { ...pages[key], chapter };
+  }
+  return out;
+}
+
+const BAB1_EXISTING_PAGES = tagChapterPages('bab-1', {
   page4: {
     pageNumber: 4,
     title: 'Hal. 4 — Jembatan Ilmu & Perpustakaan Dayu',
@@ -575,6 +613,191 @@ export const TEXTBOOK_PAGES = {
     demoNumbers: [56, 38, 18, 16],
     relatedLessonId: 'pengurangan-meminjam' as const,
   },
+});
+
+const NEW_TEXTBOOK_PAGES = {
+  page58: {
+    pageNumber: 58,
+    chapter: 'bab-1' as const,
+    title: 'Hal. 58 — Mengisi Nilai yang Belum Diketahui',
+    sectionLabel: 'Subbab 3 · Pengantar Kalimat Matematika Hilang',
+    imagePath: '/assets/aistudio/1000542654_0609b08b.jpg',
+    imageRotation: -90 as const,
+    explanation:
+      'Halaman 58 membuka bagian 3 tentang Mengisi Nilai yang Belum Diketahui dalam Kalimat Matematika yang berkaitan dengan penjumlahan dan pengurangan bilangan cacah.',
+    keyPoints: [
+      'Kalimat matematika bisa memiliki bagian angka yang belum diketahui dan ditulis dengan tanda titik-titik (...).',
+      'Untuk menemukan nilai yang hilang, kita memanfaatkan hubungan kebalikan antara penjumlahan dan pengurangan.',
+      'Jika penjumlahan A + ... = C, maka angka yang hilang dapat ditemukan dengan menghitung C − A.',
+    ],
+    demoNumbers: [28, 11, 39],
+    relatedLessonId: 'kalimat-matematika-hilang' as const,
+  },
+  page59: {
+    pageNumber: 59,
+    chapter: 'bab-1' as const,
+    title: 'Hal. 59 — Cerita Pensil Warna Kakak & Amir (28 + ... = 39)',
+    sectionLabel: 'Gambar 1.10 & Ayo Berpikir Kritis',
+    imagePath: '/assets/aistudio/1000542655_1a149663.jpg',
+    explanation:
+      'Halaman 59 menampilkan cerita Gambar 1.10: di dalam loker sudah ada 28 pensil warna, lalu Amir menambahkan 1 kotak pensil warna sehingga seluruhnya menjadi 39. Banyak pensil di kotak Amir dicari melalui 39 − 28 = 11.',
+    keyPoints: [
+      'Kalimat matematika cerita Kakak & Amir: 28 + ... = 39.',
+      'Cara menemukan bilangan yang belum diketahui: 39 − 28 = 11, sehingga 28 + 11 = 39.',
+      'Ayo, Berpikir Kritis: buktikan 28 + 11 = 39 menggunakan cara bersusun panjang (20 + 10) + (8 + 1) = 39 atau susun pendek.',
+    ],
+    demoNumbers: [28, 39, 11],
+    relatedLessonId: 'kalimat-matematika-hilang' as const,
+  },
+  page75: {
+    pageNumber: 75,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 75 — Bab 2: Jembatan Ilmu Krayon & A. Pola Gambar',
+    sectionLabel: 'Pengantar Pola Warna & Pola Bentuk (Gambar 2.1)',
+    imagePath: '/assets/aistudio/1000542656_c4c5e009.jpg',
+    explanation:
+      'Halaman 75 membuka Bab 2 tentang Pola Gambar dan Bilangan. Jembatan Ilmu mengajak mengamati 3 kelompok krayon (1, 2, 3 krayon dengan selisih +1), diikuti definisi Pola Gambar serta contoh Pola Warna dan Pola Bentuk pada Gambar 2.1.',
+    keyPoints: [
+      'Jembatan Ilmu: Kelompok 1 (1 merah), Kelompok 2 (2 krayon: merah, hijau), Kelompok 3 (3 krayon: merah, hijau, biru). Selisihnya +1; jika ditambah kuning, kelompok 4 berisi 4 krayon.',
+      'Gambar 2.1a Pola Warna: lingkaran Biru, Merah, Kuning berulang terus dengan aturan 3 warna.',
+      'Gambar 2.1b Pola Bentuk: Bintang segi-6 oranye, Bintang segi-6 oranye, Bintang segi-5 merah muda berulang teratur.',
+    ],
+    demoNumbers: [1, 2, 3, 4],
+    relatedLessonId: 'pola-warna-bentuk' as const,
+  },
+  page76: {
+    pageNumber: 76,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 76 — Pembahasan Pola Warna & Aktivitas Kelompok 2.1',
+    sectionLabel: 'Menentukan Gambar Berikutnya pada Pola Berulang',
+    imagePath: '/assets/aistudio/1000542657_acba6663.jpg',
+    explanation:
+      'Halaman 76 membahas cara membaca aturan perulangan pada Gambar 2.1a (setelah kuning kembali ke biru), lalu melatih siswa menemukan pola gabungan bentuk dan warna pada Aktivitas Kelompok 2.1.',
+    keyPoints: [
+      'Pada Gambar 2.1a, urutan Biru – Merah – Kuning selalu berulang, sehingga setelah lingkaran kuning adalah lingkaran biru.',
+      'Aktivitas Kelompok 2.1: pola berulang tiap 3 gambar yaitu Segitiga biru, Segitiga merah muda, Lingkaran kuning.',
+      'Mengenali inti perulangan (unit pola) membuat kita bisa menebak gambar ke-7, ke-8, atau selanjutnya dengan cepat.',
+    ],
+    demoNumbers: [3, 6, 7],
+    relatedLessonId: 'pola-warna-bentuk' as const,
+  },
+  page77: {
+    pageNumber: 77,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 77 — 1. Pola Gambar Membesar & Mengecil (Aktivitas 2.1)',
+    sectionLabel: 'Mengamati Perubahan Ukuran Kubus & Segitiga',
+    imagePath: '/assets/aistudio/1000542658_f0fbf897.jpg',
+    explanation:
+      'Halaman 77 memperkenalkan Pola Gambar Membesar dan Mengecil melalui Aktivitas Mandiri 2.1: deretan 5 kubus hijau yang semakin besar serta deretan 5 segitiga oranye yang semakin kecil.',
+    keyPoints: [
+      'Pola pertama (kubus hijau): tersusun dari ukuran paling kecil hingga paling besar -> disebut pola gambar membesar.',
+      'Pola kedua (segitiga oranye): tersusun dari ukuran paling besar hingga paling kecil -> disebut pola gambar mengecil.',
+      'Perubahan ukuran yang teratur dari kiri ke kanan menjadi aturan utama pola ukuran.',
+    ],
+    demoNumbers: [3, 4, 5],
+    relatedLessonId: 'pola-membesar-mengecil' as const,
+  },
+  page78: {
+    pageNumber: 78,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 78 — Contoh Soal 2.1: Menyusun Tabung Membesar',
+    sectionLabel: 'Definisi Pola Ukuran & Susunan Tabung Ungu',
+    imagePath: '/assets/aistudio/1000542659_0c6b58d9.jpg',
+    explanation:
+      'Halaman 78 merangkum pengertian pola gambar membesar dan mengecil, lalu menyajikan Contoh Soal 2.1 untuk mengurutkan 5 gambar tabung ungu acak menjadi pola susunan membesar.',
+    keyPoints: [
+      'Pola gambar membesar menyusun gambar dari ukuran paling kecil menuju ukuran paling besar secara bertahap.',
+      'Pola gambar mengecil menyusun gambar dari ukuran paling besar menuju ukuran paling kecil secara bertahap.',
+      'Contoh Soal 2.1: 5 tabung ungu acak diurutkan dari tabung paling ramping/kecil di kiri sampai tabung paling besar di kanan.',
+    ],
+    demoNumbers: [1, 2, 3, 4, 5],
+    relatedLessonId: 'pola-membesar-mengecil' as const,
+  },
+  page79: {
+    pageNumber: 79,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 79 — Susunan Mengecil & 2. Pola Bertambah/Berkurang',
+    sectionLabel: 'Lanjutan Contoh 2.1 & Aktivitas Mandiri 2.2',
+    imagePath: '/assets/aistudio/1000542660_a77ffdb0.jpg',
+    explanation:
+      'Halaman 79 menuntaskan Contoh Soal 2.1 (pola tabung mengecil), lalu membuka bagian 2 Pola Gambar Bertambah dan Berkurang melalui Aktivitas Mandiri 2.2 dengan gambar skuter, kereta, mobil, dan bus.',
+    keyPoints: [
+      'Aktivitas 2.2 No. 1: Pola A skuter hijau (1, 2, 3, 4) bertambah +1 setiap langkah; Pola B kereta merah (4, 3, 2, 1) berkurang −1.',
+      'Aktivitas 2.2 No. 2 Pola A mobil oranye: 2, 4, ... -> bertambah +2 sehingga kelompok berikutnya berisi 6 mobil.',
+      'Aktivitas 2.2 No. 2 Pola B bus biru: 3, 6, ... -> bertambah +3 sehingga kelompok berikutnya berisi 9 bus.',
+    ],
+    demoNumbers: [1, 2, 3, 4, 6, 9],
+    relatedLessonId: 'pola-bertambah-berkurang' as const,
+  },
+  page80: {
+    pageNumber: 80,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 80 — Contoh Soal 2.2: Pola Topi (+3) & Telur (−3)',
+    sectionLabel: 'Menghitung Selisih Tetap pada Pola Jumlah Gambar',
+    imagePath: '/assets/aistudio/1000542661_5e28d0b4.jpg',
+    explanation:
+      'Halaman 80 menyimpulkan cara mengenali pola bertambah dan berkurang lalu memberi Contoh Soal 2.2: pola topi bertambah 3 (2, 5, 8, 11, ...) dan pola telur berkurang 3 (15, 12, 9, 6, ...).',
+    keyPoints: [
+      'Pola bertambah memiliki selisih penambahan tetap; pola berkurang memiliki selisih pengurangan tetap.',
+      'Contoh 2.2 No. 1 (Topi): 2, 5, 8, 11 -> selalu bertambah 3, sehingga kelompok ke-5 berisi 11 + 3 = 14 topi.',
+      'Contoh 2.2 No. 2 (Telur): 15, 12, 9, 6 -> selalu berkurang 3 di setiap kelompok berikutnya.',
+    ],
+    demoNumbers: [2, 5, 8, 11, 14, 15, 12, 9, 6],
+    relatedLessonId: 'pola-bertambah-berkurang' as const,
+  },
+  page81: {
+    pageNumber: 81,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 81 — Penyelesaian Telur & Berpikir Kritis Kotak Oranye-Hijau',
+    sectionLabel: 'Penalaran Kritis Pola Grid Persegi (1×1 hingga 4×4)',
+    imagePath: '/assets/aistudio/1000542664_4a1f42a0.jpg',
+    explanation:
+      'Halaman 81 menuntaskan Contoh Soal 2.2 No. 2 (6 − 3 = 3 telur) serta menyajikan tantangan Ayo, Berpikir Kritis tentang pola susunan kotak oranye dan kotak hijau pada persegi 1×1, 2×2, dan 3×3.',
+    keyPoints: [
+      'Lanjutan Contoh 2.2 No. 2: Karena berkurang 3 dari 6 telur, kelompok kelima berisi 6 − 3 = 3 telur.',
+      'Ayo, Berpikir Kritis: Gambar 1 (1 oranye, 0 hijau), Gambar 2 (1 oranye, 3 hijau), Gambar 3 (4 oranye, 5 hijau).',
+      'Aturan persegi n×n: kotak hijau di pinggir selalu bertambah +2 (0, 3, 5, 7) dan kotak oranye di dalam mengikuti (n−1)² -> Gambar 4 (4×4) punya 9 kotak oranye dan 7 kotak hijau!',
+    ],
+    demoNumbers: [3, 4, 5, 7, 9, 16],
+    relatedLessonId: 'pola-bertambah-berkurang' as const,
+  },
+  page82: {
+    pageNumber: 82,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 82 — Latihan 2.1: Pola Bentuk, Warna, Jeruk, Bola & Mangga',
+    sectionLabel: 'Latihan Lengkap Pola Gambar Berulang & Bertambah/Berkurang',
+    imagePath: '/assets/aistudio/1000542665_3b08420a.jpg',
+    explanation:
+      'Halaman 82 memuat Latihan 2.1 nomor 1–3: melanjutkan pola trapesium-segilima dan warna jajargenjang, menentukan banyak jeruk (+3) dan bola (+4), serta melengkapi kotak kosong pada pola mangga (−1).',
+    keyPoints: [
+      'No. 1a: Trapesium hijau, Segilima oranye, Segilima oranye (berulang) -> selanjutnya Trapesium hijau. No. 1b: Merah, Ungu, Biru, Merah, Ungu -> selanjutnya Biru.',
+      'No. 2a (Jeruk): 1, 4, 7, 10 (+3) -> kumpulan ke-5 = 13 jeruk. No. 2b (Bola): 3, ..., 11, 15 (+4) -> kotak kosong = 7 bola.',
+      'No. 3 (Mangga): ..., 9, 8, ... (berkurang −1) -> kotak pertama berisi 10 mangga dan kotak keempat berisi 7 mangga.',
+    ],
+    demoNumbers: [1, 4, 7, 10, 13, 3, 11, 15, 9, 8],
+    relatedLessonId: 'pola-bertambah-berkurang' as const,
+  },
+  page83: {
+    pageNumber: 83,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 83 — Soal Semangka (−2) & Asesmen 2.1 Kotak Warna Biru',
+    sectionLabel: 'Latihan 2.1 No. 4 & Evaluasi Asesmen 2.1',
+    imagePath: '/assets/aistudio/photo_448180ac.jpg',
+    explanation:
+      'Halaman 83 menutup Latihan 2.1 dengan pola semangka berkurang 2 (18, 16, 14, ... -> ke-5 adalah 10) serta menyajikan Asesmen 2.1 tentang pola kotak 2×2 berwarna biru yang berkurang 1 bagian tiap langkah.',
+    keyPoints: [
+      'Latihan 2.1 No. 4 (Semangka): 18, 16, 14 (selisih −2) -> kumpulan ke-4 = 12, kumpulan ke-5 = 10 semangka.',
+      'Asesmen 2.1: Kotak a = 4 bagian biru (paling banyak), Kotak b = 3 biru, Kotak c = 2 biru, Kotak d = 1 biru.',
+      'Pola Asesmen 2.1 adalah pola berkurang 1 bagian warna biru pada setiap kotak berikutnya (4 -> 3 -> 2 -> 1).',
+    ],
+    demoNumbers: [18, 16, 14, 12, 10, 4, 3, 2, 1],
+    relatedLessonId: 'pola-bertambah-berkurang' as const,
+  },
+};
+
+export const TEXTBOOK_PAGES = {
+  ...BAB1_EXISTING_PAGES,
+  ...NEW_TEXTBOOK_PAGES,
 };
 
 export const ORDERED_TEXTBOOK_PAGES: TextbookPageRef[] = [
@@ -614,9 +837,20 @@ export const ORDERED_TEXTBOOK_PAGES: TextbookPageRef[] = [
   TEXTBOOK_PAGES.page53,
   TEXTBOOK_PAGES.page54,
   TEXTBOOK_PAGES.page55,
+  TEXTBOOK_PAGES.page58,
+  TEXTBOOK_PAGES.page59,
+  TEXTBOOK_PAGES.page75,
+  TEXTBOOK_PAGES.page76,
+  TEXTBOOK_PAGES.page77,
+  TEXTBOOK_PAGES.page78,
+  TEXTBOOK_PAGES.page79,
+  TEXTBOOK_PAGES.page80,
+  TEXTBOOK_PAGES.page81,
+  TEXTBOOK_PAGES.page82,
+  TEXTBOOK_PAGES.page83,
 ];
 
-export const LESSONS: LessonDefinition[] = [
+const BAB1_EXISTING_LESSONS: Array<Omit<LessonDefinition, 'chapter'>> = [
   {
     id: 'kubus-nilai-tempat',
     order: 1,
@@ -1118,6 +1352,185 @@ export const LESSONS: LessonDefinition[] = [
   },
 ];
 
+const NEW_LESSONS: LessonDefinition[] = [
+  {
+    id: 'kalimat-matematika-hilang',
+    chapter: 'bab-1',
+    order: 13,
+    code: 'Pelajaran 13',
+    pageRangeLabel: 'Hal. 58–59',
+    updateStatus: {
+      label: 'Materi Baru',
+      note: 'Ditambahkan dari Hal. 58–59 (Cerita Pensil Warna Kakak & Amir 28 + ... = 39)',
+    },
+    title: 'Mengisi Nilai yang Belum Diketahui',
+    shortTitle: 'Nilai yang Hilang',
+    summary:
+      'Menemukan angka yang belum diketahui dalam kalimat matematika penjumlahan & pengurangan lewat cerita 28 + ... = 39 milik Kakak dan Amir.',
+    estimatedMinutes: 7,
+    textbookPages: [TEXTBOOK_PAGES.page58, TEXTBOOK_PAGES.page59],
+    slides: [
+      {
+        id: 'pensil-kakak-amir',
+        title: 'Gambar 1.10: Pensil Warna Kakak & Amir (Hal. 58 – 59)',
+        storyTitle: '28 + ... = 39, berapa isi kotak Amir?',
+        storyBody:
+          'Di dalam loker sudah ada 28 pensil warna. Amir memasukkan 1 kotak pensil warna baru sehingga totalnya menjadi 39 pensil warna. Untuk mencari isi kotak Amir (28 + ... = 39), kita gunakan kebalikannya: 39 − 28 = 11!',
+        highlightNumbers: [28, 11, 39],
+        keyTakeaway: 'Jika A + ... = C, cari angka yang hilang dengan pengurangan: C − A.',
+        interactiveDemoNumber: 39,
+      },
+      {
+        id: 'buktikan-kalimat-matematika',
+        title: 'Ayo, Berpikir Kritis: Membuktikan Jawaban (Hal. 59)',
+        storyTitle: 'Cek Ulang dengan Bersusun Panjang & Pendek',
+        storyBody:
+          'Setelah menemukan angka 11, buktikan kembali bahwa 28 + 11 = 39! Dengan susun panjang: (20 + 10) + (8 + 1) = 30 + 9 = 39. Trik yang sama berlaku pada pengurangan: jika 45 − ... = 22, maka angka yang hilang adalah 45 − 22 = 23.',
+        highlightNumbers: [28, 11, 39, 45, 22, 23],
+        keyTakeaway: 'Selalu masukkan kembali angka temuanmu ke kalimat matematika awal untuk memastikan kebenarannya!',
+        interactiveDemoNumber: 28,
+      },
+    ],
+    parentHomeTip:
+      'Mainkan tebak kotak rahasia di rumah: "Bunda punya 15 permen, lalu ditambah sekotak lagi jadi 27 permen. Berapa isi kotaknya?" agar anak lancar memakai operasi kebalikan.',
+  },
+  {
+    id: 'pola-warna-bentuk',
+    chapter: 'bab-2',
+    order: 14,
+    code: 'Pelajaran 14',
+    pageRangeLabel: 'Hal. 75–76, 82',
+    updateStatus: {
+      label: 'Materi Baru',
+      note: 'Bab 2 Baru dari Hal. 75–76 & 82 (Gambar 2.1, Aktivitas 2.1 & Latihan 2.1)',
+    },
+    title: 'Pola Warna & Pola Bentuk',
+    shortTitle: 'Pola Warna & Bentuk',
+    summary:
+      'Mengenali aturan susunan berulang pada pola warna dan pola bentuk dari Gambar 2.1, Aktivitas Kelompok 2.1, hingga Latihan 2.1.',
+    estimatedMinutes: 7,
+    textbookPages: [TEXTBOOK_PAGES.page75, TEXTBOOK_PAGES.page76, TEXTBOOK_PAGES.page82],
+    slides: [
+      {
+        id: 'gambar-2-1-warna-bentuk',
+        title: 'Gambar 2.1: Pola Warna & Pola Bentuk (Hal. 75)',
+        storyTitle: 'Apa itu Pola Gambar?',
+        storyBody:
+          'Pola gambar adalah susunan benda, gambar, atau warna yang berulang atau berubah mengikuti aturan tertentu. Pada Gambar 2.1a, warna lingkaran berulang Biru – Merah – Kuning. Pada Gambar 2.1b, bentuk berulang 2 Bintang segi-6 oranye lalu 1 Bintang segi-5 merah muda.',
+        highlightNumbers: [3, 6],
+        keyTakeaway: 'Temukan dulu 1 kelompok inti yang selalu diulang dari kiri ke kanan.',
+        patternPresetId: 'warna-lingkaran',
+      },
+      {
+        id: 'aktivitas-2-1-gabungan',
+        title: 'Aktivitas 2.1 & Latihan 2.1: Pola Gabungan (Hal. 76 & 82)',
+        storyTitle: 'Segitiga Biru – Segitiga Merah Muda – Lingkaran Kuning',
+        storyBody:
+          'Pada Aktivitas 2.1, bentuk dan warna berulang setiap 3 langkah: Segitiga biru, Segitiga merah muda, Lingkaran kuning. Di Latihan 2.1 No. 1a, pola Trapesium hijau diikuti 2 Segilima oranye selalu berulang!',
+        highlightNumbers: [3, 6, 7],
+        keyTakeaway: 'Periksa bentuk sekaligus warnanya saat melanjutkan pola berulang.',
+        patternPresetId: 'segitiga-lingkaran',
+      },
+    ],
+    parentHomeTip:
+      'Susun sendok-garpu atau lego warna-warni bersama anak membentuk pola A-B-C atau A-A-B, lalu minta anak menebak 2 benda berikutnya.',
+  },
+  {
+    id: 'pola-membesar-mengecil',
+    chapter: 'bab-2',
+    order: 15,
+    code: 'Pelajaran 15',
+    pageRangeLabel: 'Hal. 77–79',
+    updateStatus: {
+      label: 'Materi Baru',
+      note: 'Bab 2 Baru dari Hal. 77–79 (Aktivitas Mandiri 2.1 & Contoh Soal 2.1 Tabung)',
+    },
+    title: 'Pola Gambar Membesar & Mengecil',
+    shortTitle: 'Pola Membesar-Mengecil',
+    summary:
+      'Membedakan dan menyusun pola gambar yang ukurannya makin besar atau makin kecil dari kubus hijau, segitiga oranye, dan tabung ungu.',
+    estimatedMinutes: 6,
+    textbookPages: [TEXTBOOK_PAGES.page77, TEXTBOOK_PAGES.page78, TEXTBOOK_PAGES.page79],
+    slides: [
+      {
+        id: 'aktivitas-2-1-kubus-segitiga',
+        title: 'Aktivitas Mandiri 2.1: Kubus & Segitiga (Hal. 77)',
+        storyTitle: 'Membesar vs Mengecil',
+        storyBody:
+          'Lihat perubahan ukuran dari kiri ke kanan! Deretan kubus hijau bergerak dari kecil ke besar sehingga disebut Pola Gambar Membesar. Sebaliknya, deretan segitiga oranye bergerak dari besar ke kecil sehingga disebut Pola Gambar Mengecil.',
+        highlightNumbers: [1, 2, 3, 4, 5],
+        keyTakeaway: 'Selalu baca arah perubahan ukuran dari kiri ke kanan: kecil -> besar (membesar), besar -> kecil (mengecil).',
+        patternPresetId: 'kubus-membesar',
+      },
+      {
+        id: 'contoh-2-1-tabung',
+        title: 'Contoh Soal 2.1: Menyusun 5 Tabung Ungu (Hal. 78 – 79)',
+        storyTitle: 'Mengurutkan Gambar Acak Sesuai Ukuran',
+        storyBody:
+          'Jika diberikan 5 tabung ungu dengan ukuran acak, kita bisa menyusunnya menjadi dua pola berbeda: Pola Susunan Membesar (mulai dari tabung terkecil di kiri) atau Pola Susunan Mengecil (mulai dari tabung terbesar di kiri).',
+        highlightNumbers: [5],
+        keyTakeaway: 'Bandingkan tinggi dan lebar gambar satu per satu agar urutan ukurannya rapi dan tidak tertukar.',
+        patternPresetId: 'tabung-susun',
+      },
+    ],
+    parentHomeTip:
+      'Ajak anak mengurutkan 4–5 gelas, buku, atau botol minum dari yang paling kecil ke terbesar (pola membesar), lalu balik arahnya menjadi pola mengecil.',
+  },
+  {
+    id: 'pola-bertambah-berkurang',
+    chapter: 'bab-2',
+    order: 16,
+    code: 'Pelajaran 16',
+    pageRangeLabel: 'Hal. 75, 79–83',
+    updateStatus: {
+      label: 'Materi Baru',
+      note: 'Bab 2 Baru dari Hal. 75 & 79–83 (Aktivitas 2.2, Contoh 2.2, Latihan 2.1 & Asesmen 2.1)',
+    },
+    title: 'Pola Gambar Bertambah & Berkurang',
+    shortTitle: 'Pola Tambah & Kurang',
+    summary:
+      'Menghitung selisih tetap pada kumpulan gambar krayon, skuter, topi, telur, jeruk, bola, mangga, semangka, hingga Asesmen 2.1 kotak biru.',
+    estimatedMinutes: 8,
+    textbookPages: [
+      TEXTBOOK_PAGES.page75,
+      TEXTBOOK_PAGES.page79,
+      TEXTBOOK_PAGES.page80,
+      TEXTBOOK_PAGES.page81,
+      TEXTBOOK_PAGES.page82,
+      TEXTBOOK_PAGES.page83,
+    ],
+    slides: [
+      {
+        id: 'contoh-2-2-topi-bertambah',
+        title: 'Aktivitas 2.2 & Contoh 2.2: Pola Bertambah (Hal. 79 – 80)',
+        storyTitle: 'Skuter (+1), Mobil (+2), Bus (+3), dan Topi (+3)',
+        storyBody:
+          'Hitung banyak benda pada tiap kelompok! Pada Contoh Soal 2.2, banyak topi adalah 2, 5, 8, 11. Karena setiap langkah selalu bertambah +3 (5 − 2 = 3), kelompok topi ke-5 berisi 11 + 3 = 14 topi!',
+        highlightNumbers: [2, 5, 8, 11, 14],
+        keyTakeaway: 'Cari selisih antar dua kelompok berdekatan dulu, lalu tambahkan selisih tetap itu untuk kelompok selanjutnya.',
+        patternPresetId: 'topi-bertambah',
+      },
+      {
+        id: 'telur-semangka-asesmen',
+        title: 'Pola Berkurang: Telur (−3), Semangka (−2) & Asesmen 2.1 (Hal. 80 – 83)',
+        storyTitle: 'Menghitung Mundur & Kotak Warna Biru',
+        storyBody:
+          'Pada pola telur 15, 12, 9, 6, jumlahnya selalu berkurang −3 sehingga berikutnya 6 − 3 = 3 telur. Pada Latihan 2.1 No. 4, semangka berkurang −2 (18, 16, 14, 12, 10). Di Asesmen 2.1, bagian kotak biru berkurang −1 tiap kotak (4 -> 3 -> 2 -> 1)!',
+        highlightNumbers: [15, 12, 9, 6, 3, 18, 10],
+        keyTakeaway: 'Jika jumlah gambar makin sedikit, kurangkan selisih tetapnya untuk mencari kelompok berikutnya (atau tambahkan bila mencari kotak di sebelah kiri).',
+        patternPresetId: 'kotak-asesmen',
+      },
+    ],
+    parentHomeTip:
+      'Gunakan kancing atau buah kecil dalam 3 piring (misal 2, 5, 8) lalu tanyakan "Berapa isi piring keempat?" dan minta anak menjelaskan selisih penambahannya.',
+  },
+];
+
+export const LESSONS: LessonDefinition[] = [
+  ...BAB1_EXISTING_LESSONS.map((lesson) => ({ ...lesson, chapter: 'bab-1' as const })),
+  ...NEW_LESSONS,
+];
+
 export const BADGES: BadgeDefinition[] = [
   {
     id: 'penghitung-kubus',
@@ -1201,6 +1614,34 @@ export const BADGES: BadgeDefinition[] = [
     title: 'Ahli Meminjam',
     description: 'Menyelesaikan latihan Pengurangan dengan Meminjam.',
     iconName: 'shield',
+    accent: 'emerald',
+  },
+  {
+    id: 'detektif-angka-hilang',
+    title: 'Detektif Angka Hilang',
+    description: 'Menyelesaikan latihan Mengisi Nilai yang Belum Diketahui (Hal. 58–59).',
+    iconName: 'search',
+    accent: 'amber',
+  },
+  {
+    id: 'seniman-pola-warna',
+    title: 'Seniman Pola Warna',
+    description: 'Menyelesaikan latihan Pola Warna & Pola Bentuk Bab 2.',
+    iconName: 'palette',
+    accent: 'rose',
+  },
+  {
+    id: 'ahli-ukuran-pola',
+    title: 'Ahli Ukuran Pola',
+    description: 'Menyelesaikan latihan Pola Gambar Membesar & Mengecil.',
+    iconName: 'maximize',
+    accent: 'indigo',
+  },
+  {
+    id: 'jagoan-pola-jumlah',
+    title: 'Jagoan Pola Jumlah',
+    description: 'Menyelesaikan latihan Pola Gambar Bertambah & Berkurang.',
+    iconName: 'trending',
     accent: 'emerald',
   },
   {

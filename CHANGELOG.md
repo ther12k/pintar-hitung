@@ -2,6 +2,24 @@
 
 Semua perubahan penting pada proyek **PintarHitung — Tutor Matematika SD** dicatat di berkas ini.
 
+## [0.8.0] - 2026-11-30
+
+### Ditambahkan
+- **4 Pelajaran Baru (Pelajaran 13–16) untuk Hal. 58–59 & Bab 2: Pola Gambar (Hal. 75–83)**:
+  - **Pelajaran 13 (`kalimat-matematika-hilang`)** — *Bab 1 (Hal. 58–59)*: Mencari nilai yang belum diketahui pada penjumlahan dan pengurangan (`a + ... = c`, `... + b = c`, `a − ... = c`) lengkap dengan visual persamaan & petunjuk operasi kebalikan (`missingValueVisual`).
+  - **Pelajaran 14 (`pola-warna-bentuk`)** — *Bab 2 (Hal. 75–76)*: Mengenal pola warna dan bentuk berulang (Gambar 2.1, Aktivitas 2.1, Latihan 2.1).
+  - **Pelajaran 15 (`pola-membesar-mengecil`)** — *Bab 2 (Hal. 77–79)*: Mengamati dan menyusun pola ukuran membesar & mengecil (kubus, segitiga, dan 5 tabung Contoh 2.1).
+  - **Pelajaran 16 (`pola-bertambah-berkurang`)** — *Bab 2 (Hal. 80–83)*: Menemukan aturan pola jumlah bertambah & berkurang (topi `+3`, telur `−3`, semangka `−2`, kotak biru Asesmen 2.1, serta petak oranye/hijau).
+- **Laboratorium & Visualisasi Pola SVG (`src/components/PatternVisual.tsx`)**: Menyediakan `PatternVisual` (5 varian: urutan bentuk/warna, ukuran, kelompok benda, kuadran kotak biru, petak bertumbuh) dan `PatternExplorer` interaktif dengan tombol buka jawaban pola dan suara bahasa Indonesia.
+- **Pengurutan 11 Foto Buku Baru & Perbaikan Orientasi Hal. 58 (`src/domain/curriculum.ts`)**: Memperluas Panduan Buku menjadi **47 halaman terurut** (`Bab 1: 38 hal.`, `Bab 2: 9 hal.`) serta memutar otomatis foto Hal. 58 (`-90°`) agar tampil tegak dan jelas.
+- **Kuis Bab 2, 4 Lencana Baru & 4 Tips Harian Baru**: Menambahkan **Kuis Tantangan Bab 2 (6 soal)** mendampingi **Kuis Bab 1 (13 soal)**, 4 lencana baru (total 19), serta 4 Tips Belajar Harian baru (total 21).
+- **ADR-0009**: Menambahkan `docs/adr/0009-bab2-pola-gambar-and-tablet-first-ux.md`.
+
+### Diubah
+- **Desain Responsif Tablet-First (`TopNav`, `HomeDashboard`, `LessonWorkspace`, `TextbookPageGuide`, `QuizCenter`, `QuestionCard`, `ParentDashboard`)**:
+  - Menambahkan bilah navigasi bawah zona ibu jari pada ponsel & tablet portrait (`< lg`) serta navigasi atas 3-zona pada tablet landscape & desktop (`lg+`).
+  - Mengaktifkan tata letak 2-kolom (`md:grid-cols-12` / `md:grid-cols-2`) mulai layar tablet 768px, filter bab interaktif di seluruh halaman utama, rel halaman horizontal *snap-scroll* pada Panduan Buku, serta tombol pilihan (`min-h-[64px]`) dan papan angka sentuh (`min-h-[52px]`) yang ergonomis.
+
 ## [0.7.0] - 2026-11-30
 
 ### Ditambahkan

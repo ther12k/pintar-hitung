@@ -12,8 +12,8 @@ import {
   getOverallMastery,
   getTopicMasteryPercent,
 } from '../domain/adaptiveEngine';
-import { LESSONS } from '../domain/curriculum';
-import type { DifficultyLevel, LessonId, StudentProgressState } from '../domain/types';
+import { CHAPTERS, LESSONS } from '../domain/curriculum';
+import type { ChapterId, DifficultyLevel, LessonId, StudentProgressState } from '../domain/types';
 
 interface ParentDashboardProps {
   progress: StudentProgressState;
@@ -43,7 +43,12 @@ export function ParentDashboard({
   onResetAllProgress,
 }: ParentDashboardProps) {
   const [confirmReset, setConfirmReset] = useState<boolean>(false);
+  const [chapterFilter, setChapterFilter] = useState<'all' | ChapterId>('all');
   const summary = getOverallMastery(progress);
+  const visibleLessons =
+    chapterFilter === 'all'
+      ? LESSONS
+      : LESSONS.filter((lesson) => lesson.chapter === chapterFilter);
 
   // Determine strongest and needs-attention topic for concise parent insight
   const sortedByMastery = [...LESSONS].sort(
@@ -64,8 +69,8 @@ export function ParentDashboard({
             Portal Perkembangan Orang Tua
           </h1>
           <p className="text-sm text-slate-600 max-w-2xl">
-            Pantau penguasaan materi Bab 1 (Bilangan Cacah sampai 1.000), penyesuaian tingkat
-            kesulitan adaptif, serta rekomendasi pendampingan belajar di rumah.
+            Pantau penguasaan materi Bab 1 (Bilangan Cacah sampai 1.000) & Bab 2 (Pola Gambar),
+            penyesuaian tingkat kesulitan adaptif, serta rekomendasi pendampingan belajar di rumah.
           </p>
         </div>
 
@@ -92,7 +97,7 @@ export function ParentDashboard({
       {/* 4-Column KPI Strip */}
       <section aria-label="Ringkasan capaian anak" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-1">
-          <p className="text-xs font-semibold text-slate-500">Penguasaan Bab 1</p>
+          <p className="text-xs font-semibold text-slate-500">Penguasaan Materi</p>
           <p className="font-mono text-3xl font-extrabold text-sky-700 tabular-nums">
             {summary.overallMasteryPercent}%
           </p>
@@ -153,7 +158,7 @@ export function ParentDashboard({
                 <strong>{strongestLesson.title}</strong> (
                 {getTopicMasteryPercent(progress.topics[strongestLesson.id])}%). Untuk sesi belajar
                 berikutnya, disarankan mendampingi materi <strong>{focusLesson.title}</strong> agar
-                penguasaan Bab 1 merata.
+                penguasaan Bab 1 dan Bab 2 merata.
               </p>
             )}
           </div>
@@ -162,20 +167,62 @@ export function ParentDashboard({
 
       {/* Per-Competency Breakdown & Adaptive Level Control */}
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-5 h-5 text-sky-700" />
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
-              Kompetensi & Tingkat Kesulitan Adaptif
-            </h2>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="w-5 h-5 text-sky-700" />
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+                Kompetensi & Tingkat Kesulitan Adaptif
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500">
+              Level otomatis naik setelah 3 benar berturut-turut tanpa bantuan, atau dapat diatur manual.
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            Level otomatis naik setelah 3 benar berturut-turut tanpa bantuan, atau dapat diatur manual.
-          </p>
+
+          <div
+            role="tablist"
+            aria-label="Filter bab kompetensi"
+            className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={chapterFilter === 'all'}
+              onClick={() => setChapterFilter('all')}
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors whitespace-nowrap shrink-0 ${
+                chapterFilter === 'all'
+                  ? 'bg-sky-600 border-sky-600 text-white'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              Semua ({LESSONS.length})
+            </button>
+            {CHAPTERS.map((ch) => {
+              const count = LESSONS.filter((l) => l.chapter === ch.id).length;
+              const isSelected = chapterFilter === ch.id;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setChapterFilter(ch.id)}
+                  className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors whitespace-nowrap shrink-0 ${
+                    isSelected
+                      ? 'bg-sky-600 border-sky-600 text-white'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {ch.code} ({count})
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {LESSONS.map((lesson) => {
+          {visibleLessons.map((lesson) => {
             const perf = progress.topics[lesson.id];
             const mastery = getTopicMasteryPercent(perf);
             const acc = perf.attempts > 0 ? Math.round((perf.correct / perf.attempts) * 100) : 0;

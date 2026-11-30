@@ -7,7 +7,7 @@ import {
   terbilangKapital,
   uraiNilaiTempat,
 } from './numberWords';
-import type { DifficultyLevel, LessonId, MathQuestion, StepHint } from './types';
+import type { ChapterId, DifficultyLevel, LessonId, MathQuestion, PatternSequenceItem, StepHint } from './types';
 
 interface NumberPoolByDifficulty {
   1: number[];
@@ -76,6 +76,26 @@ const POOLS: Record<LessonId, NumberPoolByDifficulty> = {
     1: [18, 25, 27, 35],
     2: [36, 43, 39, 28, 46],
     3: [44, 15, 125, 215],
+  },
+  'kalimat-matematika-hilang': {
+    1: [11, 14, 16, 13, 12],
+    2: [23, 18, 25, 19, 27],
+    3: [39, 34, 48, 29, 45],
+  },
+  'pola-warna-bentuk': {
+    1: [751, 752, 761, 821, 822],
+    2: [753, 762, 823, 824],
+    3: [754, 763, 825, 826],
+  },
+  'pola-membesar-mengecil': {
+    1: [771, 772, 781, 791],
+    2: [773, 782, 792, 793],
+    3: [774, 783, 794, 795],
+  },
+  'pola-bertambah-berkurang': {
+    1: [4, 5, 6, 9, 14, 3],
+    2: [13, 7, 10, 1, 12],
+    3: [9, 10, 16, 19, 8],
   },
 };
 
@@ -1516,102 +1536,1287 @@ export function generateQuestionForLesson(
     };
   }
 
-  // Lesson 12: pengurangan-meminjam (Hal. 55)
-  const borrowPairsByDiff: Record<
-    DifficultyLevel,
-    Array<{ a: number; b: number; story: string; mode: 'susun-panjang' | 'susun-pendek' }>
-  > = {
+  if (lessonId === 'pengurangan-meminjam') {
+    // Lesson 12: pengurangan-meminjam (Hal. 55)
+    const borrowPairsByDiff: Record<
+      DifficultyLevel,
+      Array<{ a: number; b: number; story: string; mode: 'susun-panjang' | 'susun-pendek' }>
+    > = {
+      1: [
+        { a: 56, b: 38, story: 'Gambar 1.9 & Tabel 1.8 (Hal. 55): Ibu menyediakan 56 lontong dan 38 terjual.', mode: 'susun-pendek' },
+        { a: 42, b: 17, story: 'Latihan meminjam 1 puluhan: 2 satuan belum cukup dikurangi 7.', mode: 'susun-pendek' },
+        { a: 53, b: 26, story: 'Latihan meminjam 1 puluhan pada pengurangan bersusun.', mode: 'susun-panjang' },
+        { a: 64, b: 29, story: 'Latihan meminjam 1 puluhan: 4 satuan meminjam 10 dari 6 puluhan.', mode: 'susun-pendek' },
+      ],
+      2: [
+        { a: 71, b: 35, story: 'Pengurangan dengan meminjam: 1 satuan menjadi 11 setelah meminjam.', mode: 'susun-pendek' },
+        { a: 82, b: 39, story: 'Pengurangan dengan meminjam: 82 − 39.', mode: 'susun-pendek' },
+        { a: 60, b: 24, story: 'Pengurangan angka 0 di satuan: pinjam 1 puluhan agar 0 menjadi 10.', mode: 'susun-pendek' },
+        { a: 80, b: 37, story: 'Pengurangan angka 0 di satuan: 80 − 37.', mode: 'susun-panjang' },
+        { a: 75, b: 47, story: 'Pengurangan dengan meminjam: 75 − 47.', mode: 'susun-pendek' },
+      ],
+      3: [
+        { a: 90, b: 46, story: 'Tantangan meminjam dari 9 puluhan: 90 − 46.', mode: 'susun-pendek' },
+        { a: 74, b: 59, story: 'Tantangan pengurangan selisih belasan: 74 − 59.', mode: 'susun-pendek' },
+        { a: 243, b: 118, story: 'Tantangan 3 angka dengan meminjam 1 puluhan!', mode: 'susun-pendek' },
+        { a: 362, b: 147, story: 'Tantangan 3 angka dengan meminjam 1 puluhan!', mode: 'susun-panjang' },
+      ],
+    };
+
+    const poolBorrow = borrowPairsByDiff[difficulty];
+    const filteredBorrow = poolBorrow.filter((p) => !excludeNumbers.includes(p.a - p.b));
+    const borrowPair = seededPick(filteredBorrow.length > 0 ? filteredBorrow : poolBorrow, seed);
+    const borrowDiffVal = borrowPair.a - borrowPair.b;
+    const aBInfo = uraiNilaiTempat(borrowPair.a);
+    const bBInfo = uraiNilaiTempat(borrowPair.b);
+    const resBInfo = uraiNilaiTempat(borrowDiffVal);
+    const borrowedUnits = aBInfo.satuan + 10;
+    const remainingTens = aBInfo.puluhan - 1;
+    const unitResult = borrowedUnits - bBInfo.satuan;
+    const tensResult = remainingTens - bBInfo.puluhan;
+    const useBorrowInput = seed % 2 === 1;
+
+    const borrowHints: StepHint[] = [
+      {
+        stepNumber: 1,
+        title: 'Cek Satuan & Pinjam 1 Puluhan',
+        explanation: `Karena ${aBInfo.satuan} < ${bBInfo.satuan}, pinjam 1 puluhan (= 10 satuan) dari ${aBInfo.puluhan} puluhan. Sekarang satuannya menjadi ${borrowedUnits} dan puluhannya tinggal ${remainingTens}.`,
+        focusPlace: 'satuan',
+      },
+      {
+        stepNumber: 2,
+        title: 'Kurangkan kolom Satuan',
+        explanation: `${borrowedUnits} − ${bBInfo.satuan} = ${unitResult} satuan. Tulis ${unitResult} di bawah satuan.`,
+        focusPlace: 'satuan',
+      },
+      {
+        stepNumber: 3,
+        title: 'Kurangkan Puluhan yang tersisa',
+        explanation:
+          borrowPair.a >= 100
+            ? `Puluhan: ${remainingTens} − ${bBInfo.puluhan} = ${tensResult}; ratusan: ${aBInfo.ratusan} − ${bBInfo.ratusan} = ${aBInfo.ratusan - bBInfo.ratusan}. Hasilnya ${resBInfo.formattedNumber}.`
+            : `Puluhan: ${remainingTens} − ${bBInfo.puluhan} = ${tensResult} puluhan. Jadi hasilnya ${resBInfo.formattedNumber}.`,
+        focusPlace: 'puluhan',
+      },
+    ];
+
+    const forgotBorrowTensTrap = borrowDiffVal + 10;
+    const reversedUnitsTrap = (aBInfo.puluhan - bBInfo.puluhan) * 10 + Math.abs(bBInfo.satuan - aBInfo.satuan);
+    const borrowDistractors = new Set<string>([
+      resBInfo.formattedNumber,
+      formatLambangBilangan(forgotBorrowTensTrap),
+      formatLambangBilangan(reversedUnitsTrap > 0 ? reversedUnitsTrap : borrowDiffVal + 2),
+      formatLambangBilangan(Math.max(1, borrowDiffVal - 10)),
+    ]);
+    for (const fallbackVal of [borrowDiffVal + 1, Math.max(1, borrowDiffVal - 1), borrowDiffVal + 11]) {
+      if (borrowDistractors.size >= 4) break;
+      borrowDistractors.add(formatLambangBilangan(fallbackVal));
+    }
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: useBorrowInput ? 'subtraction-input' : 'subtraction-compute',
+      prompt: `Hitunglah ${formatLambangBilangan(borrowPair.a)} − ${formatLambangBilangan(borrowPair.b)} dengan teknik meminjam!`,
+      contextNote: borrowPair.story,
+      targetNumber: borrowDiffVal,
+      subtractionVisual: {
+        a: borrowPair.a,
+        b: borrowPair.b,
+        mode: borrowPair.mode,
+        showBorrowHint: true,
+      },
+      options: useBorrowInput ? undefined : deterministicShuffle(Array.from(borrowDistractors).slice(0, 4), seed + 37),
+      correctAnswer: resBInfo.formattedNumber,
+      acceptedAnswers: [String(borrowDiffVal), resBInfo.formattedNumber],
+      hints: borrowHints,
+      successExplanation: `Hebat! Setelah meminjam 1 puluhan (${borrowedUnits} − ${bBInfo.satuan} = ${unitResult} dan ${remainingTens} − ${bBInfo.puluhan} = ${tensResult}), hasilnya ${resBInfo.formattedNumber}.`,
+    };
+  }
+
+  if (lessonId === 'kalimat-matematika-hilang') {
+    // Lesson 13: Hal. 58-59 Mengisi Nilai yang Belum Diketahui
+    if (difficulty === 3 && seed % 4 === 0) {
+      return {
+        id: `q-${lessonId}-${difficulty}-${seed}`,
+        lessonId,
+        difficulty,
+        kind: 'critical-thinking',
+        prompt: 'Bagaimana cara membuktikan bahwa 28 + 11 = 39 menggunakan penjumlahan bersusun panjang?',
+        contextNote: 'Ayo, Berpikir Kritis (Hal. 59 — Cerita Pensil Warna Kakak & Amir)',
+        targetNumber: 39,
+        missingValueVisual: {
+          left: 28,
+          right: 11,
+          result: 39,
+          operator: '+',
+          storyLabel: 'Pembuktian 28 + 11 = 39',
+          inverseExpression: '28 = 20 + 8 dan 11 = 10 + 1',
+        },
+        options: [
+          '(20 + 10) + (8 + 1) = 30 + 9 = 39',
+          '(20 + 8) + (10 + 1) = 28 + 1 = 29',
+          '(2 + 1) + (8 + 1) = 3 + 9 = 12',
+          '(30 + 10) + (9 + 1) = 40 + 10 = 50',
+        ],
+        correctAnswer: '(20 + 10) + (8 + 1) = 30 + 9 = 39',
+        hints: [
+          {
+            stepNumber: 1,
+            title: 'Uraikan kedua bilangan menjadi puluhan dan satuan',
+            explanation: '28 = 20 + 8 dan 11 = 10 + 1.',
+            focusPlace: 'all',
+          },
+          {
+            stepNumber: 2,
+            title: 'Kelompokkan puluhan dengan puluhan, satuan dengan satuan',
+            explanation: 'Puluhan: 20 + 10 = 30. Satuan: 8 + 1 = 9.',
+            focusPlace: 'puluhan',
+          },
+          {
+            stepNumber: 3,
+            title: 'Gabungkan hasilnya',
+            explanation: '30 + 9 = 39! Terbukti benar bahwa 28 + 11 = 39.',
+            focusPlace: 'all',
+          },
+        ],
+        successExplanation: 'Mantap! Dengan bersusun panjang: (20 + 10) + (8 + 1) = 30 + 9 = 39.',
+      };
+    }
+
+    type MissingCase = {
+      left: number | null;
+      right: number | null;
+      result: number;
+      operator: '+' | '-';
+      answer: number;
+      prompt: string;
+      story: string;
+      inverse: string;
+      step1: string;
+      step2: string;
+      step3: string;
+    };
+
+    const casesByDiff: Record<DifficultyLevel, MissingCase[]> = {
+      1: [
+        {
+          left: 28,
+          right: null,
+          result: 39,
+          operator: '+',
+          answer: 11,
+          prompt: 'Di loker ada 28 pensil warna. Setelah ditambah 1 kotak dari Amir, jumlahnya menjadi 39. Isi titik-titik pada 28 + ... = 39!',
+          story: 'Gambar 1.10 (Hal. 59): Pensil warna Kakak dan Amir.',
+          inverse: '39 − 28 = 11',
+          step1: 'Kita mencari angka tambahan agar 28 menjadi 39.',
+          step2: 'Gunakan kebalikan penjumlahan, yaitu pengurangan: 39 − 28.',
+          step3: 'Kurangi satuan (9 − 8 = 1) dan puluhan (3 − 2 = 1), hasilnya 11.',
+        },
+        {
+          left: 15,
+          right: null,
+          result: 29,
+          operator: '+',
+          answer: 14,
+          prompt: 'Lengkapi nilai yang belum diketahui pada kalimat matematika: 15 + ... = 29',
+          story: 'Kalimat Matematika Penjumlahan (Hal. 58–59)',
+          inverse: '29 − 15 = 14',
+          step1: 'Angka kedua belum diketahui dalam 15 + ... = 29.',
+          step2: 'Hitung dengan pengurangan balik: 29 − 15.',
+          step3: 'Satuan 9 − 5 = 4 dan puluhan 2 − 1 = 1, jadi jawabannya 14.',
+        },
+        {
+          left: null,
+          right: 22,
+          result: 38,
+          operator: '+',
+          answer: 16,
+          prompt: 'Lengkapi nilai yang belum diketahui pada kalimat matematika: ... + 22 = 38',
+          story: 'Kalimat Matematika Penjumlahan (Hal. 58–59)',
+          inverse: '38 − 22 = 16',
+          step1: 'Karena penjumlahan bersifat komutatif, kita bisa mengurangi hasil dengan 22.',
+          step2: 'Hitung 38 − 22 secara bersusun.',
+          step3: '8 − 2 = 6 dan 3 − 2 = 1, sehingga angka yang hilang adalah 16.',
+        },
+        {
+          left: 34,
+          right: null,
+          result: 47,
+          operator: '+',
+          answer: 13,
+          prompt: 'Di rak kelas ada 34 buku cerita. Setelah ditambah seikat buku baru, jumlahnya 47 buku. Berapa nilai ... pada 34 + ... = 47?',
+          story: 'Latihan Kalimat Matematika Hilang (Hal. 58–59)',
+          inverse: '47 − 34 = 13',
+          step1: 'Cari tambahan buku agar 34 menjadi 47.',
+          step2: 'Gunakan operasi kebalikan: 47 − 34.',
+          step3: '7 − 4 = 3 dan 4 − 3 = 1, sehingga hasilnya 13.',
+        },
+      ],
+      2: [
+        {
+          left: 45,
+          right: null,
+          result: 22,
+          operator: '-',
+          answer: 23,
+          prompt: 'Lengkapi nilai yang belum diketahui pada pengurangan: 45 − ... = 22',
+          story: 'Kalimat Matematika Pengurangan (Hal. 58)',
+          inverse: '45 − 22 = 23',
+          step1: '45 dikurangi berapa supaya bersisa 22?',
+          step2: 'Hitung selisihnya dengan 45 − 22.',
+          step3: '5 − 2 = 3 dan 4 − 2 = 2 -> 23. Cek: 45 − 23 = 22!',
+        },
+        {
+          left: 37,
+          right: null,
+          result: 55,
+          operator: '+',
+          answer: 18,
+          prompt: 'Isilah bilangan yang belum diketahui pada: 37 + ... = 55',
+          story: 'Penjumlahan dengan kebalikan pengurangan meminjam (Hal. 58–59)',
+          inverse: '55 − 37 = 18',
+          step1: 'Gunakan pengurangan balik: 55 − 37.',
+          step2: 'Pinjam 1 puluhan: 15 − 7 = 8 dan puluhan sisa 4 − 3 = 1.',
+          step3: 'Hasilnya 18! Cek: 37 + 18 = 55.',
+        },
+        {
+          left: null,
+          right: 26,
+          result: 51,
+          operator: '+',
+          answer: 25,
+          prompt: 'Tentukan angka yang tepat untuk mengisi kotak kosong: ... + 26 = 51',
+          story: 'Kalimat Matematika Penjumlahan (Hal. 58–59)',
+          inverse: '51 − 26 = 25',
+          step1: 'Kurangkan hasil (51) dengan bilangan yang diketahui (26).',
+          step2: 'Pada 51 − 26, pinjam 1 puluhan: 11 − 6 = 5 dan 4 − 2 = 2.',
+          step3: 'Jadi angka yang hilang adalah 25 (25 + 26 = 51).',
+        },
+        {
+          left: 68,
+          right: null,
+          result: 49,
+          operator: '-',
+          answer: 19,
+          prompt: 'Fatma memiliki 68 stiker. Setelah dibagikan ke teman, tersisa 49 stiker. Berapa stiker yang dibagikan (68 − ... = 49)?',
+          story: 'Soal Cerita Nilai Hilang Pengurangan (Hal. 58)',
+          inverse: '68 − 49 = 19',
+          step1: 'Cari berapa stiker yang berkurang dari 68 menjadi 49.',
+          step2: 'Hitung 68 − 49 dengan meminjam: 18 − 9 = 9 dan 5 − 4 = 1.',
+          step3: 'Ada 19 stiker yang dibagikan! Cek: 68 − 19 = 49.',
+        },
+      ],
+      3: [
+        {
+          left: null,
+          right: 18,
+          result: 34,
+          operator: '-',
+          answer: 52,
+          prompt: 'Tantangan! Bilangan berapakah yang jika dikurangi 18 hasilnya 34 (... − 18 = 34)?',
+          story: 'Tantangan Operasi Kebalikan Pengurangan (Hal. 58–59)',
+          inverse: '34 + 18 = 52',
+          step1: 'Angka awal harus LEBIH BESAR dari 34 karena sudah dikurangi 18.',
+          step2: 'Gunakan kebalikan pengurangan, yaitu penjumlahan: 34 + 18.',
+          step3: '4 + 8 = 12 (tulis 2, simpan 1), 1 + 3 + 1 = 5 -> 52! Cek: 52 − 18 = 34.',
+        },
+        {
+          left: null,
+          right: 27,
+          result: 48,
+          operator: '-',
+          answer: 75,
+          prompt: 'Ibu menjual 27 kue sehingga sisa kue tinggal 48 buah. Berapa kue mula-mula (... − 27 = 48)?',
+          story: 'Tantangan Cerita Nilai Hilang (Hal. 58–59)',
+          inverse: '48 + 27 = 75',
+          step1: 'Untuk mencari jumlah mula-mula sebelum dikurangi 27, jumlahkan sisa dan yang terjual.',
+          step2: 'Hitung 48 + 27: satuan 8 + 7 = 15 (tulis 5, simpan 1).',
+          step3: 'Puluhan 1 + 4 + 2 = 7, jadi mula-mula ada 75 kue!',
+        },
+        {
+          left: 46,
+          right: null,
+          result: 80,
+          operator: '+',
+          answer: 34,
+          prompt: 'Tentukan bilangan yang hilang pada: 46 + ... = 80',
+          story: 'Tantangan Bilangan Genap Puluhan (Hal. 58–59)',
+          inverse: '80 − 46 = 34',
+          step1: 'Gunakan pengurangan balik: 80 − 46.',
+          step2: 'Pinjam 1 puluhan dari 8 puluhan: 10 − 6 = 4, lalu 7 − 4 = 3.',
+          step3: 'Jawabannya 34! Cek: 46 + 34 = 80.',
+        },
+      ],
+    };
+
+    const poolCases = casesByDiff[difficulty];
+    const filteredCases = poolCases.filter((c) => !excludeNumbers.includes(c.answer));
+    const chosen = seededPick(filteredCases.length > 0 ? filteredCases : poolCases, seed);
+    const useInput = seed % 2 === 1;
+    const ansStr = formatLambangBilangan(chosen.answer);
+    const distractors = new Set<string>([
+      ansStr,
+      formatLambangBilangan(chosen.answer + 10),
+      formatLambangBilangan(Math.max(1, chosen.answer - 10)),
+      formatLambangBilangan(chosen.answer + 2),
+      formatLambangBilangan(Math.max(1, chosen.answer - 1)),
+    ]);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: useInput ? 'missing-value-input' : 'missing-value-choice',
+      prompt: chosen.prompt,
+      contextNote: chosen.story,
+      targetNumber: chosen.answer,
+      missingValueVisual: {
+        left: chosen.left,
+        right: chosen.right,
+        result: chosen.result,
+        operator: chosen.operator,
+        storyLabel: chosen.story,
+        inverseExpression: chosen.inverse,
+      },
+      options: useInput ? undefined : deterministicShuffle(Array.from(distractors).slice(0, 4), seed + 41),
+      correctAnswer: ansStr,
+      acceptedAnswers: [String(chosen.answer), ansStr],
+      hints: [
+        { stepNumber: 1, title: 'Pahami bagian yang dicari', explanation: chosen.step1, focusPlace: 'all' },
+        { stepNumber: 2, title: 'Gunakan operasi kebalikan', explanation: chosen.step2, focusPlace: 'puluhan' },
+        { stepNumber: 3, title: 'Hitung & buktikan jawabannya', explanation: chosen.step3, focusPlace: 'satuan' },
+      ],
+      successExplanation: `Cermat! ${chosen.inverse}, sehingga nilai yang tepat adalah ${ansStr}.`,
+    };
+  }
+
+  if (lessonId === 'pola-warna-bentuk') {
+    // Lesson 14: Hal. 75-76, 82 Pola Warna & Pola Bentuk
+    type SeqQuestion = {
+      idNum: number;
+      prompt: string;
+      context: string;
+      caption: string;
+      items: PatternSequenceItem[];
+      options: string[];
+      correctAnswer: string;
+      hints: [string, string, string];
+      success: string;
+    };
+
+    const seqByDiff: Record<DifficultyLevel, SeqQuestion[]> = {
+      1: [
+        {
+          idNum: 751,
+          prompt: 'Amati pola warna lingkaran berikut. Lingkaran warna apakah yang muncul selanjutnya?',
+          context: 'Gambar 2.1a Pola Warna (Hal. 75–76)',
+          caption: 'Biru, Merah, Kuning, Biru, Merah, Kuning, ...',
+          items: [
+            { shape: 'circle', color: 'blue', label: 'Biru' },
+            { shape: 'circle', color: 'red', label: 'Merah' },
+            { shape: 'circle', color: 'yellow', label: 'Kuning' },
+            { shape: 'circle', color: 'blue', label: 'Biru' },
+            { shape: 'circle', color: 'red', label: 'Merah' },
+            { shape: 'circle', color: 'yellow', label: 'Kuning' },
+          ],
+          options: ['Lingkaran Biru', 'Lingkaran Merah', 'Lingkaran Kuning', 'Lingkaran Hijau'],
+          correctAnswer: 'Lingkaran Biru',
+          hints: [
+            'Lihat urutan warnanya dari kiri: Biru, Merah, Kuning.',
+            'Setelah Kuning, pola kembali ke warna pertama yaitu Biru.',
+            'Jadi gambar setelah Kuning terakhir adalah Lingkaran Biru.',
+          ],
+          success: 'Hebat! Aturannya berulang Biru – Merah – Kuning, jadi berikutnya adalah Lingkaran Biru.',
+        },
+        {
+          idNum: 752,
+          prompt: 'Amati pola bentuk bintang berikut. Bentuk bintang apakah yang muncul selanjutnya?',
+          context: 'Gambar 2.1b Pola Bentuk (Hal. 75)',
+          caption: 'Segi-6 Oranye, Segi-6 Oranye, Segi-5 Merah Muda, ...',
+          items: [
+            { shape: 'star6', color: 'orange', label: 'Segi-6' },
+            { shape: 'star6', color: 'orange', label: 'Segi-6' },
+            { shape: 'star5', color: 'pink', label: 'Segi-5' },
+            { shape: 'star6', color: 'orange', label: 'Segi-6' },
+            { shape: 'star6', color: 'orange', label: 'Segi-6' },
+            { shape: 'star5', color: 'pink', label: 'Segi-5' },
+          ],
+          options: [
+            'Bintang segi-6 oranye',
+            'Bintang segi-5 merah muda',
+            'Lingkaran kuning',
+            'Segitiga biru',
+          ],
+          correctAnswer: 'Bintang segi-6 oranye',
+          hints: [
+            'Hitung inti polanya: dua Bintang segi-6 oranye, lalu satu Bintang segi-5 merah muda.',
+            'Pola terakhir berakhir pada Bintang segi-5 merah muda.',
+            'Maka pola dimulai kembali dari awal: Bintang segi-6 oranye!',
+          ],
+          success: 'Tepat! Pola bentuknya adalah A–A–B (Segi-6, Segi-6, Segi-5), jadi berikutnya Bintang segi-6 oranye.',
+        },
+        {
+          idNum: 761,
+          prompt: 'Lanjutkan pola gabungan bentuk dan warna pada Aktivitas Kelompok 2.1 berikut!',
+          context: 'Aktivitas Kelompok 2.1 (Hal. 76)',
+          caption: 'Segitiga biru, Segitiga merah muda, Lingkaran kuning, ...',
+          items: [
+            { shape: 'triangle', color: 'blue', label: 'Segitiga Biru' },
+            { shape: 'triangle', color: 'pink', label: 'Segitiga Pink' },
+            { shape: 'circle', color: 'yellow', label: 'Lingkaran Kuning' },
+            { shape: 'triangle', color: 'blue', label: 'Segitiga Biru' },
+            { shape: 'triangle', color: 'pink', label: 'Segitiga Pink' },
+            { shape: 'circle', color: 'yellow', label: 'Lingkaran Kuning' },
+          ],
+          options: ['Segitiga biru', 'Segitiga merah muda', 'Lingkaran kuning', 'Lingkaran biru'],
+          correctAnswer: 'Segitiga biru',
+          hints: [
+            'Kelompokkan per 3 gambar: (Segitiga biru, Segitiga merah muda, Lingkaran kuning).',
+            'Kelompok kedua berakhir di Lingkaran kuning.',
+            'Gambar berikutnya memulai kelompok ketiga: Segitiga biru!',
+          ],
+          success: 'Benar sekali! Setelah Lingkaran kuning, urutan kembali ke Segitiga biru.',
+        },
+        {
+          idNum: 822,
+          prompt: 'Amati deretan warna jajargenjang berikut. Warna apakah yang tepat untuk mengisi tanda tanya?',
+          context: 'Latihan 2.1 No. 1b (Hal. 82)',
+          caption: 'Merah, Ungu, Biru, Merah, Ungu, ...',
+          items: [
+            { shape: 'parallelogram', color: 'red', label: 'Merah' },
+            { shape: 'parallelogram', color: 'purple', label: 'Ungu' },
+            { shape: 'parallelogram', color: 'blue', label: 'Biru' },
+            { shape: 'parallelogram', color: 'red', label: 'Merah' },
+            { shape: 'parallelogram', color: 'purple', label: 'Ungu' },
+          ],
+          options: ['Jajargenjang Biru', 'Jajargenjang Merah', 'Jajargenjang Ungu', 'Jajargenjang Kuning'],
+          correctAnswer: 'Jajargenjang Biru',
+          hints: [
+            'Cek 3 warna pertama: Merah, Ungu, Biru.',
+            'Pada pengulangan kedua sudah muncul Merah lalu Ungu.',
+            'Warna yang melengkapi setelah Ungu adalah Jajargenjang Biru!',
+          ],
+          success: 'Mantap! Aturan warnanya Merah – Ungu – Biru, jadi berikutnya Jajargenjang Biru.',
+        },
+      ],
+      2: [
+        {
+          idNum: 821,
+          prompt: 'Tentukan bentuk bangun datar yang muncul selanjutnya pada pola Latihan 2.1 No. 1a!',
+          context: 'Latihan 2.1 No. 1a (Hal. 82)',
+          caption: 'Trapesium hijau, Segilima oranye, Segilima oranye, ...',
+          items: [
+            { shape: 'trapezoid', color: 'green', label: 'Trapesium' },
+            { shape: 'pentagon', color: 'orange', label: 'Segilima' },
+            { shape: 'pentagon', color: 'orange', label: 'Segilima' },
+            { shape: 'trapezoid', color: 'green', label: 'Trapesium' },
+            { shape: 'pentagon', color: 'orange', label: 'Segilima' },
+            { shape: 'pentagon', color: 'orange', label: 'Segilima' },
+          ],
+          options: ['Trapesium hijau', 'Segilima oranye', 'Segitiga hijau', 'Lingkaran oranye'],
+          correctAnswer: 'Trapesium hijau',
+          hints: [
+            'Perhatikan inti polanya: 1 Trapesium hijau diikuti 2 Segilima oranye.',
+            'Di bagian akhir sudah ada 2 Segilima oranye berurutan.',
+            'Maka bangun selanjutnya kembali ke Trapesium hijau.',
+          ],
+          success: 'Cermat! Setelah dua Segilima oranye, polanya kembali ke Trapesium hijau.',
+        },
+        {
+          idNum: 753,
+          prompt: 'Pada pola Biru – Merah – Kuning, jika gambar terakhir adalah Lingkaran Merah, warna apakah selanjutnya?',
+          context: 'Pengembangan Gambar 2.1a (Hal. 75–76)',
+          caption: 'Biru, Merah, Kuning, Biru, Merah, ...',
+          items: [
+            { shape: 'circle', color: 'blue', label: 'Biru' },
+            { shape: 'circle', color: 'red', label: 'Merah' },
+            { shape: 'circle', color: 'yellow', label: 'Kuning' },
+            { shape: 'circle', color: 'blue', label: 'Biru' },
+            { shape: 'circle', color: 'red', label: 'Merah' },
+          ],
+          options: ['Lingkaran Kuning', 'Lingkaran Biru', 'Lingkaran Merah', 'Lingkaran Ungu'],
+          correctAnswer: 'Lingkaran Kuning',
+          hints: [
+            'Perhatikan urutan inti: Biru -> Merah -> Kuning.',
+            'Lihat warna tepat sebelum tanda tanya: Merah.',
+            'Sesudah Merah selalu muncul Lingkaran Kuning!',
+          ],
+          success: 'Betul! Setelah warna Merah pada pola Biru – Merah – Kuning adalah Lingkaran Kuning.',
+        },
+        {
+          idNum: 762,
+          prompt: 'Pada pola Aktivitas 2.1 di bawah, bangun apakah yang berada tepat sesudah Segitiga biru?',
+          context: 'Aktivitas Kelompok 2.1 (Hal. 76)',
+          caption: 'Segitiga biru, Segitiga pink, Lingkaran kuning, Segitiga biru, ...',
+          items: [
+            { shape: 'triangle', color: 'blue', label: 'Segitiga Biru' },
+            { shape: 'triangle', color: 'pink', label: 'Segitiga Pink' },
+            { shape: 'circle', color: 'yellow', label: 'Lingkaran Kuning' },
+            { shape: 'triangle', color: 'blue', label: 'Segitiga Biru' },
+          ],
+          options: ['Segitiga merah muda', 'Lingkaran kuning', 'Segitiga biru', 'Trapesium hijau'],
+          correctAnswer: 'Segitiga merah muda',
+          hints: [
+            'Inti pola adalah: (1) Segitiga biru, (2) Segitiga merah muda, (3) Lingkaran kuning.',
+            'Gambar keempat adalah Segitiga biru (urutan ke-1).',
+            'Maka urutan ke-2 setelahnya adalah Segitiga merah muda.',
+          ],
+          success: 'Tepat! Sesudah Segitiga biru pada pola tersebut adalah Segitiga merah muda.',
+        },
+      ],
+      3: [
+        {
+          idNum: 754,
+          prompt: 'Pada pola warna Biru, Merah, Kuning (berulang terus), warna apakah yang muncul di urutan ke-8?',
+          context: 'Tantangan Penalaran Pola Warna (Hal. 75–76)',
+          caption: '1:Biru, 2:Merah, 3:Kuning, 4:Biru, 5:Merah, 6:Kuning, 7:?, 8:?',
+          items: [
+            { shape: 'circle', color: 'blue', label: '1' },
+            { shape: 'circle', color: 'red', label: '2' },
+            { shape: 'circle', color: 'yellow', label: '3' },
+            { shape: 'circle', color: 'blue', label: '4' },
+            { shape: 'circle', color: 'red', label: '5' },
+            { shape: 'circle', color: 'yellow', label: '6' },
+          ],
+          options: ['Lingkaran Merah', 'Lingkaran Biru', 'Lingkaran Kuning', 'Lingkaran Hijau'],
+          correctAnswer: 'Lingkaran Merah',
+          hints: [
+            'Urutan ke-6 adalah Kuning (akhir siklus ke-2).',
+            'Lanjutkan hitungannya: urutan ke-7 kembali ke Biru.',
+            'Maka urutan ke-8 setelah Biru adalah Lingkaran Merah!',
+          ],
+          success: 'Luar biasa! Urutan ke-7 = Biru dan urutan ke-8 = Lingkaran Merah.',
+        },
+        {
+          idNum: 825,
+          prompt: 'Pada pola Trapesium hijau, Segilima oranye, Segilima oranye (berulang), bangun apakah urutan ke-8?',
+          context: 'Tantangan Latihan 2.1 No. 1a (Hal. 82)',
+          caption: '1:Trap, 2:Segi5, 3:Segi5, 4:Trap, 5:Segi5, 6:Segi5, 7:?, 8:?',
+          items: [
+            { shape: 'trapezoid', color: 'green', label: '1' },
+            { shape: 'pentagon', color: 'orange', label: '2' },
+            { shape: 'pentagon', color: 'orange', label: '3' },
+            { shape: 'trapezoid', color: 'green', label: '4' },
+            { shape: 'pentagon', color: 'orange', label: '5' },
+            { shape: 'pentagon', color: 'orange', label: '6' },
+          ],
+          options: ['Segilima oranye', 'Trapesium hijau', 'Jajargenjang biru', 'Lingkaran kuning'],
+          correctAnswer: 'Segilima oranye',
+          hints: [
+            'Setiap 3 gambar berulang: ke-1 dan ke-4 adalah Trapesium hijau.',
+            'Berarti urutan ke-7 adalah Trapesium hijau.',
+            'Maka urutan ke-8 tepat setelah Trapesium adalah Segilima oranye!',
+          ],
+          success: 'Keren! Karena ke-7 Trapesium hijau, maka urutan ke-8 adalah Segilima oranye.',
+        },
+        {
+          idNum: 826,
+          prompt: 'Pola berulang 4 gambar: Segitiga biru, Lingkaran kuning, Trapesium hijau, Segilima oranye. Apa gambar ke-6?',
+          context: 'Tantangan Pola 4 Unsur (Bab 2)',
+          caption: '1:Segitiga, 2:Lingkaran, 3:Trapesium, 4:Segilima, 5:Segitiga, 6:?',
+          items: [
+            { shape: 'triangle', color: 'blue', label: '1' },
+            { shape: 'circle', color: 'yellow', label: '2' },
+            { shape: 'trapezoid', color: 'green', label: '3' },
+            { shape: 'pentagon', color: 'orange', label: '4' },
+            { shape: 'triangle', color: 'blue', label: '5' },
+          ],
+          options: ['Lingkaran kuning', 'Trapesium hijau', 'Segilima oranye', 'Segitiga biru'],
+          correctAnswer: 'Lingkaran kuning',
+          hints: [
+            'Inti pola berisi 4 bangun berbeda.',
+            'Urutan ke-5 mengulang bangun ke-1 (Segitiga biru).',
+            'Jadi urutan ke-6 mengulang bangun ke-2, yaitu Lingkaran kuning!',
+          ],
+          success: 'Hebat! Urutan ke-6 mengulang gambar ke-2 yaitu Lingkaran kuning.',
+        },
+      ],
+    };
+
+    const poolSeq = seqByDiff[difficulty];
+    const filteredSeq = poolSeq.filter((q) => !excludeNumbers.includes(q.idNum));
+    const chosen = seededPick(filteredSeq.length > 0 ? filteredSeq : poolSeq, seed);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: 'pattern-choice',
+      prompt: chosen.prompt,
+      contextNote: chosen.context,
+      targetNumber: chosen.idNum,
+      patternVisual: {
+        variant: 'sequence',
+        caption: chosen.caption,
+        items: chosen.items,
+        showMysteryEnd: true,
+      },
+      options: deterministicShuffle(chosen.options, seed + 43),
+      correctAnswer: chosen.correctAnswer,
+      hints: [
+        { stepNumber: 1, title: 'Temukan inti pola berulang', explanation: chosen.hints[0], focusPlace: 'all' },
+        { stepNumber: 2, title: 'Cek posisi terakhir yang diketahui', explanation: chosen.hints[1], focusPlace: 'all' },
+        { stepNumber: 3, title: 'Tentukan gambar selanjutnya', explanation: chosen.hints[2], focusPlace: 'all' },
+      ],
+      successExplanation: chosen.success,
+    };
+  }
+
+  if (lessonId === 'pola-membesar-mengecil') {
+    // Lesson 15: Hal. 77-79 Pola Gambar Membesar & Mengecil
+    type SizeQuestion = {
+      idNum: number;
+      prompt: string;
+      context: string;
+      caption: string;
+      items: PatternSequenceItem[];
+      showMysteryEnd?: boolean;
+      options: string[];
+      correctAnswer: string;
+      hints: [string, string, string];
+      success: string;
+    };
+
+    const sizeByDiff: Record<DifficultyLevel, SizeQuestion[]> = {
+      1: [
+        {
+          idNum: 771,
+          prompt: 'Amati ukuran kubus hijau dari kiri ke kanan. Termasuk jenis pola gambar apakah susunan ini?',
+          context: 'Aktivitas Mandiri 2.1 Pola Pertama (Hal. 77)',
+          caption: 'Kubus hijau dari ukuran kecil menuju besar',
+          items: [
+            { shape: 'cube', color: 'green', size: 1, label: '1' },
+            { shape: 'cube', color: 'green', size: 2, label: '2' },
+            { shape: 'cube', color: 'green', size: 3, label: '3' },
+            { shape: 'cube', color: 'green', size: 4, label: '4' },
+            { shape: 'cube', color: 'green', size: 5, label: '5' },
+          ],
+          options: [
+            'Pola gambar membesar',
+            'Pola gambar mengecil',
+            'Pola warna berulang',
+            'Pola ukuran tetap',
+          ],
+          correctAnswer: 'Pola gambar membesar',
+          hints: [
+            'Lihat kubus paling kiri (ukuran paling kecil).',
+            'Bandingkan ke arah kanan: setiap kubus bertambah besar.',
+            'Susunan dari kecil ke besar disebut pola gambar membesar.',
+          ],
+          success: 'Betul! Kubus hijau tersusun dari kecil ke besar sehingga disebut pola gambar membesar.',
+        },
+        {
+          idNum: 772,
+          prompt: 'Amati ukuran segitiga oranye dari kiri ke kanan. Termasuk jenis pola gambar apakah susunan ini?',
+          context: 'Aktivitas Mandiri 2.1 Pola Kedua (Hal. 77)',
+          caption: 'Segitiga oranye dari ukuran besar menuju kecil',
+          items: [
+            { shape: 'triangle', color: 'orange', size: 5, label: '1' },
+            { shape: 'triangle', color: 'orange', size: 4, label: '2' },
+            { shape: 'triangle', color: 'orange', size: 3, label: '3' },
+            { shape: 'triangle', color: 'orange', size: 2, label: '4' },
+            { shape: 'triangle', color: 'orange', size: 1, label: '5' },
+          ],
+          options: [
+            'Pola gambar mengecil',
+            'Pola gambar membesar',
+            'Pola warna selang-seling',
+            'Pola jumlah bertambah',
+          ],
+          correctAnswer: 'Pola gambar mengecil',
+          hints: [
+            'Lihat segitiga paling kiri (paling besar).',
+            'Semakin ke kanan, ukuran segitiganya semakin kecil.',
+            'Susunan dari besar ke kecil disebut pola gambar mengecil.',
+          ],
+          success: 'Tepat! Segitiga oranye tersusun dari besar ke kecil sehingga disebut pola gambar mengecil.',
+        },
+        {
+          idNum: 781,
+          prompt: 'Susunan 5 tabung ungu di bawah merupakan Contoh Soal 2.1. Bagaimanakah arah susunan ukurannya?',
+          context: 'Contoh Soal 2.1 (Hal. 78)',
+          caption: '5 tabung ungu disusun rapi dari kiri ke kanan',
+          items: [
+            { shape: 'cylinder', color: 'purple', size: 1, label: 'A' },
+            { shape: 'cylinder', color: 'purple', size: 2, label: 'B' },
+            { shape: 'cylinder', color: 'purple', size: 3, label: 'C' },
+            { shape: 'cylinder', color: 'purple', size: 4, label: 'D' },
+            { shape: 'cylinder', color: 'purple', size: 5, label: 'E' },
+          ],
+          options: [
+            'Pola susunan membesar (terkecil ke terbesar)',
+            'Pola susunan mengecil (terbesar ke terkecil)',
+            'Pola acak tanpa aturan',
+            'Semua tabung berukuran sama',
+          ],
+          correctAnswer: 'Pola susunan membesar (terkecil ke terbesar)',
+          hints: [
+            'Tabung A di paling kiri memiliki ukuran paling kecil.',
+            'Tabung B, C, D, hingga E makin tinggi dan lebar.',
+            'Jadi ini adalah pola susunan membesar (terkecil ke terbesar).',
+          ],
+          success: 'Mantap! Tabung ungu disusun dari yang terkecil ke terbesar (pola susunan membesar).',
+        },
+        {
+          idNum: 791,
+          prompt: 'Sekarang 5 tabung ungu dibalik susunannya seperti gambar di bawah. Disebut pola apakah susunan ini?',
+          context: 'Lanjutan Contoh Soal 2.1 (Hal. 79)',
+          caption: '5 tabung ungu dari paling besar menuju paling kecil',
+          items: [
+            { shape: 'cylinder', color: 'purple', size: 5, label: '1' },
+            { shape: 'cylinder', color: 'purple', size: 4, label: '2' },
+            { shape: 'cylinder', color: 'purple', size: 3, label: '3' },
+            { shape: 'cylinder', color: 'purple', size: 2, label: '4' },
+            { shape: 'cylinder', color: 'purple', size: 1, label: '5' },
+          ],
+          options: [
+            'Pola susunan mengecil',
+            'Pola susunan membesar',
+            'Pola bentuk bergantian',
+            'Pola bertambah +1',
+          ],
+          correctAnswer: 'Pola susunan mengecil',
+          hints: [
+            'Tabung 1 di paling kiri paling besar.',
+            'Semakin ke kanan, ukuran tabung makin kecil sampai tabung 5.',
+            'Susunan terbesar ke terkecil disebut pola susunan mengecil.',
+          ],
+          success: 'Hebat! Susunan dari tabung terbesar ke terkecil adalah pola susunan mengecil.',
+        },
+      ],
+      2: [
+        {
+          idNum: 773,
+          prompt: 'Diberikan 4 lingkaran biru yang membentuk pola membesar. Ukuran lingkaran ke-5 yang tepat adalah...',
+          context: 'Latihan Aktivitas Mandiri 2.1 (Hal. 77)',
+          caption: 'Lingkaran ukuran 1, 2, 3, 4, ...',
+          items: [
+            { shape: 'circle', color: 'sky', size: 1, label: '1' },
+            { shape: 'circle', color: 'sky', size: 2, label: '2' },
+            { shape: 'circle', color: 'sky', size: 3, label: '3' },
+            { shape: 'circle', color: 'sky', size: 4, label: '4' },
+          ],
+          showMysteryEnd: true,
+          options: [
+            'Lebih besar dari lingkaran ke-4',
+            'Lebih kecil dari lingkaran ke-1',
+            'Sama besar dengan lingkaran ke-2',
+            'Berubah menjadi segitiga kecil',
+          ],
+          correctAnswer: 'Lebih besar dari lingkaran ke-4',
+          hints: [
+            'Arah polanya dari kiri ke kanan adalah semakin besar (membesar).',
+            'Lingkaran ke-4 lebih besar daripada lingkaran ke-3.',
+            'Maka lingkaran ke-5 harus lebih besar lagi dari lingkaran ke-4!',
+          ],
+          success: 'Benar! Pada pola membesar, gambar ke-5 harus lebih besar dari gambar ke-4.',
+        },
+        {
+          idNum: 782,
+          prompt: 'Terdapat 4 tabung acak: (A) sedang, (B) paling besar, (C) paling kecil, (D) besar. Bagaimana urutan pola MEMBESAR?',
+          context: 'Contoh Soal 2.1 (Hal. 78)',
+          caption: 'Susun A (sedang), B (paling besar), C (paling kecil), D (besar)',
+          items: [
+            { shape: 'cylinder', color: 'purple', size: 2, label: 'A' },
+            { shape: 'cylinder', color: 'purple', size: 5, label: 'B' },
+            { shape: 'cylinder', color: 'purple', size: 1, label: 'C' },
+            { shape: 'cylinder', color: 'purple', size: 4, label: 'D' },
+          ],
+          options: ['C – A – D – B', 'B – D – A – C', 'A – C – D – B', 'C – D – A – B'],
+          correctAnswer: 'C – A – D – B',
+          hints: [
+            'Pola membesar dimulai dari yang paling kecil, yaitu C.',
+            'Setelah C (paling kecil), lanjut ke A (sedang), lalu D (besar).',
+            'Yang paling besar (B) diletakkan paling kanan: C – A – D – B.',
+          ],
+          success: 'Cermat! Urutan membesar dari terkecil ke terbesar adalah C – A – D – B.',
+        },
+        {
+          idNum: 792,
+          prompt: 'Dengan 4 tabung yang sama: (A) sedang, (B) paling besar, (C) paling kecil, (D) besar. Bagaimana urutan pola MENGECIL?',
+          context: 'Lanjutan Contoh Soal 2.1 (Hal. 79)',
+          caption: 'Susun A (sedang), B (paling besar), C (paling kecil), D (besar)',
+          items: [
+            { shape: 'cylinder', color: 'purple', size: 2, label: 'A' },
+            { shape: 'cylinder', color: 'purple', size: 5, label: 'B' },
+            { shape: 'cylinder', color: 'purple', size: 1, label: 'C' },
+            { shape: 'cylinder', color: 'purple', size: 4, label: 'D' },
+          ],
+          options: ['B – D – A – C', 'C – A – D – B', 'B – A – D – C', 'D – B – A – C'],
+          correctAnswer: 'B – D – A – C',
+          hints: [
+            'Pola mengecil dimulai dari yang paling besar di kiri, yaitu B.',
+            'Turun satu tingkat ke D (besar), lalu A (sedang).',
+            'Akhiri dengan yang paling kecil (C): B – D – A – C.',
+          ],
+          success: 'Hebat! Urutan mengecil dari terbesar ke terkecil adalah B – D – A – C.',
+        },
+      ],
+      3: [
+        {
+          idNum: 783,
+          prompt: 'Pada pola mengecil 5 kubus (ukuran 5, 4, ..., 2, 1), ukuran kubus apakah yang cocok untuk posisi ke-3?',
+          context: 'Tantangan Pola Ukuran (Hal. 77–79)',
+          caption: 'Kubus terbesar (5), besar (4), [?], kecil (2), terkecil (1)',
+          items: [
+            { shape: 'cube', color: 'green', size: 5, label: '1' },
+            { shape: 'cube', color: 'green', size: 4, label: '2' },
+            { shape: 'cube', color: 'green', size: 2, label: '4' },
+            { shape: 'cube', color: 'green', size: 1, label: '5' },
+          ],
+          options: [
+            'Kubus sedang (lebih kecil dari ke-2, lebih besar dari ke-4)',
+            'Kubus paling besar melebihi ke-1',
+            'Kubus paling kecil di bawah ke-5',
+            'Kubus sama besar dengan ke-1',
+          ],
+          correctAnswer: 'Kubus sedang (lebih kecil dari ke-2, lebih besar dari ke-4)',
+          hints: [
+            'Pola ini mengecil secara teratur dari kiri ke kanan.',
+            'Posisi ke-3 berada tepat di antara ukuran 4 dan ukuran 2.',
+            'Jadi ukurannya sedang: lebih kecil dari ke-2 dan lebih besar dari ke-4.',
+          ],
+          success: 'Tepat! Kubus posisi ke-3 berukuran sedang agar urutan mengecilnya tetap rapi.',
+        },
+        {
+          idNum: 794,
+          prompt: 'Manakah pernyataan yang PALING BENAR tentang perbedaan pola gambar membesar dan pola gambar mengecil?',
+          context: 'Refleksi Mandiri Hal. 77–78',
+          caption: 'Bandingkan susunan kiri ke kanan',
+          items: [
+            { shape: 'triangle', color: 'orange', size: 1, label: 'Kecil' },
+            { shape: 'triangle', color: 'orange', size: 3, label: 'Sedang' },
+            { shape: 'triangle', color: 'orange', size: 5, label: 'Besar' },
+          ],
+          options: [
+            'Membesar disusun dari kecil ke besar, sedangkan mengecil dari besar ke kecil',
+            'Membesar warnanya berubah, sedangkan mengecil bentuknya berubah',
+            'Membesar selalu berbentuk kubus, sedangkan mengecil selalu segitiga',
+            'Membesar dan mengecil tidak memiliki aturan urutan',
+          ],
+          correctAnswer: 'Membesar disusun dari kecil ke besar, sedangkan mengecil dari besar ke kecil',
+          hints: [
+            'Amati apa yang berubah pada gambar: ukurannya, bukan jenis bangunnya.',
+            'Membesar artinya makin ke kanan makin besar (kecil -> besar).',
+            'Mengecil artinya makin ke kanan makin kecil (besar -> kecil).',
+          ],
+          success: 'Luar biasa! Kamu memahami aturan utama pola gambar membesar dan mengecil.',
+        },
+      ],
+    };
+
+    const poolSize = sizeByDiff[difficulty];
+    const filteredSize = poolSize.filter((q) => !excludeNumbers.includes(q.idNum));
+    const chosen = seededPick(filteredSize.length > 0 ? filteredSize : poolSize, seed);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: 'pattern-choice',
+      prompt: chosen.prompt,
+      contextNote: chosen.context,
+      targetNumber: chosen.idNum,
+      patternVisual: {
+        variant: 'size',
+        caption: chosen.caption,
+        items: chosen.items,
+        showMysteryEnd: chosen.showMysteryEnd,
+      },
+      options: deterministicShuffle(chosen.options, seed + 47),
+      correctAnswer: chosen.correctAnswer,
+      hints: [
+        { stepNumber: 1, title: 'Amati ukuran paling kiri', explanation: chosen.hints[0], focusPlace: 'all' },
+        { stepNumber: 2, title: 'Ikuti perubahan ke arah kanan', explanation: chosen.hints[1], focusPlace: 'all' },
+        { stepNumber: 3, title: 'Simpulkan jenis/urutan polanya', explanation: chosen.hints[2], focusPlace: 'all' },
+      ],
+      successExplanation: chosen.success,
+    };
+  }
+
+  // Lesson 16: pola-bertambah-berkurang (Hal. 75, 79-83)
+  if (difficulty === 3 && seed % 3 === 0) {
+    // Ayo Berpikir Kritis Hal. 81: Kotak Oranye & Hijau
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: 'critical-thinking',
+      prompt:
+        'Amati pola persegi oranye & hijau berikut! Pada Gambar ke-4 (ukuran 4×4), berapakah banyak kotak oranye dan kotak hijau?',
+      contextNote: 'Ayo, Berpikir Kritis (Hal. 81 — Penalaran Kritis)',
+      targetNumber: 9,
+      patternVisual: {
+        variant: 'grid-growth',
+        caption: 'Gbr 1 (1 oranye, 0 hijau) · Gbr 2 (1 oranye, 3 hijau) · Gbr 3 (4 oranye, 5 hijau) · Gbr 4 = ?',
+        gridStages: [
+          { label: 'Gambar 1', size: 1, orangeCount: 1, greenCount: 0 },
+          { label: 'Gambar 2', size: 2, orangeCount: 1, greenCount: 3 },
+          { label: 'Gambar 3', size: 3, orangeCount: 4, greenCount: 5 },
+        ],
+      },
+      options: [
+        '9 kotak oranye dan 7 kotak hijau',
+        '7 kotak oranye dan 9 kotak hijau',
+        '6 kotak oranye dan 6 kotak hijau',
+        '8 kotak oranye dan 8 kotak hijau',
+      ],
+      correctAnswer: '9 kotak oranye dan 7 kotak hijau',
+      hints: [
+        {
+          stepNumber: 1,
+          title: 'Hitung pola kotak hijau di tepi luar',
+          explanation: 'Kotak hijau membentuk huruf L di pinggir: 0, 3, 5 -> setiap langkah bertambah +2, jadi Gambar 4 punya 5 + 2 = 7 kotak hijau.',
+          focusPlace: 'all',
+        },
+        {
+          stepNumber: 2,
+          title: 'Hitung pola kotak oranye di bagian dalam',
+          explanation: 'Pada Gambar 4 (4×4 = 16 kotak), sisanya adalah kotak oranye: 16 − 7 = 9 (persegi 3×3 di dalam)!',
+          focusPlace: 'all',
+        },
+        {
+          stepNumber: 3,
+          title: 'Cocokkan total kotaknya',
+          explanation: '9 kotak oranye + 7 kotak hijau = 16 kotak (persegi 4×4).',
+          focusPlace: 'all',
+        },
+      ],
+      successExplanation:
+        'Brilian! Gambar ke-4 berukuran 4×4 (16 kotak) dengan 9 kotak oranye di dalam (3×3) dan 7 kotak hijau di tepi.',
+    };
+  }
+
+  if (difficulty === 2 && seed % 4 === 3) {
+    // Asesmen 2.1 Hal. 83: Kotak 2x2 warna biru (4 -> 3 -> 2 -> 1)
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: 'pattern-choice',
+      prompt: 'Amati pola kotak berwarna biru pada Asesmen 2.1! Berapa bagian kotak biru yang seharusnya ada pada Kotak d?',
+      contextNote: 'Asesmen 2.1 (Hal. 83)',
+      targetNumber: 1,
+      patternVisual: {
+        variant: 'quadrant-boxes',
+        caption: 'Kotak a (4 biru) -> Kotak b (3 biru) -> Kotak c (2 biru) -> Kotak d (?)',
+        quadrants: [
+          { label: 'Kotak a', filled: 4 },
+          { label: 'Kotak b', filled: 3 },
+          { label: 'Kotak c', filled: 2 },
+          { label: 'Kotak d', filled: null },
+        ],
+      },
+      options: [
+        '1 bagian biru (berkurang 1 setiap kotak)',
+        '2 bagian biru (tetap sama)',
+        '3 bagian biru (bertambah 1)',
+        '4 bagian biru (penuh kembali)',
+      ],
+      correctAnswer: '1 bagian biru (berkurang 1 setiap kotak)',
+      hints: [
+        {
+          stepNumber: 1,
+          title: 'Hitung bagian berwarna biru di setiap kotak',
+          explanation: 'Kotak a = 4 biru, Kotak b = 3 biru, Kotak c = 2 biru.',
+          focusPlace: 'all',
+        },
+        {
+          stepNumber: 2,
+          title: 'Temukan aturan selisihnya',
+          explanation: '4 -> 3 -> 2 artinya setiap kotak berikutnya selalu berkurang 1 bagian biru (−1).',
+          focusPlace: 'all',
+        },
+        {
+          stepNumber: 3,
+          title: 'Hitung bagian biru pada Kotak d',
+          explanation: '2 − 1 = 1 bagian biru!',
+          focusPlace: 'all',
+        },
+      ],
+      successExplanation: 'Tepat! Pola Asesmen 2.1 berkurang 1 bagian biru tiap langkah (4 -> 3 -> 2 -> 1).',
+    };
+  }
+
+  type QuantityQuestion = {
+    answer: number;
+    prompt: string;
+    context: string;
+    caption: string;
+    icon: NonNullable<MathQuestion['patternVisual']>['groupIcon'];
+    groups: Array<{ count: number | null; label: string }>;
+    step1: string;
+    step2: string;
+    step3: string;
+    success: string;
+    allowInput?: boolean;
+  };
+
+  const qtyByDiff: Record<DifficultyLevel, QuantityQuestion[]> = {
     1: [
-      { a: 56, b: 38, story: 'Gambar 1.9 & Tabel 1.8 (Hal. 55): Ibu menyediakan 56 lontong dan 38 terjual.', mode: 'susun-pendek' },
-      { a: 42, b: 17, story: 'Latihan meminjam 1 puluhan: 2 satuan belum cukup dikurangi 7.', mode: 'susun-pendek' },
-      { a: 53, b: 26, story: 'Latihan meminjam 1 puluhan pada pengurangan bersusun.', mode: 'susun-panjang' },
-      { a: 64, b: 29, story: 'Latihan meminjam 1 puluhan: 4 satuan meminjam 10 dari 6 puluhan.', mode: 'susun-pendek' },
+      {
+        answer: 4,
+        prompt: 'Amati kelompok krayon di Jembatan Ilmu! Jika Kelompok 4 ditambah krayon kuning, berapa banyak krayon di Kelompok 4?',
+        context: 'Jembatan Ilmu Bab 2 (Hal. 75)',
+        caption: 'Kelompok 1 (1), Kelompok 2 (2), Kelompok 3 (3), Kelompok 4 (?)',
+        icon: 'crayon',
+        groups: [
+          { count: 1, label: 'Kel. 1' },
+          { count: 2, label: 'Kel. 2' },
+          { count: 3, label: 'Kel. 3' },
+          { count: null, label: 'Kel. 4' },
+        ],
+        step1: 'Hitung krayon tiap kelompok: 1, 2, 3.',
+        step2: 'Selisih setiap kelompok adalah bertambah +1 krayon.',
+        step3: '3 + 1 = 4 krayon pada Kelompok 4.',
+        success: 'Hebat! Polanya bertambah +1, jadi Kelompok 4 berisi 4 krayon.',
+      },
+      {
+        answer: 6,
+        prompt: 'Amati pola mobil oranye pada Aktivitas Mandiri 2.2! Berapa banyak mobil pada kelompok ke-3?',
+        context: 'Aktivitas Mandiri 2.2 No. 2a (Hal. 79)',
+        caption: 'Kelompok 1 (2 mobil), Kelompok 2 (4 mobil), Kelompok 3 (?)',
+        icon: 'car',
+        groups: [
+          { count: 2, label: 'Kel. 1' },
+          { count: 4, label: 'Kel. 2' },
+          { count: null, label: 'Kel. 3' },
+        ],
+        step1: 'Hitung selisih dari Kelompok 1 ke Kelompok 2: 4 − 2 = 2.',
+        step2: 'Artinya setiap kelompok bertambah +2 mobil.',
+        step3: '4 + 2 = 6 mobil pada Kelompok 3!',
+        success: 'Benar! Pola mobil bertambah +2 (2, 4, 6).',
+        allowInput: true,
+      },
+      {
+        answer: 9,
+        prompt: 'Amati pola bus biru pada Aktivitas Mandiri 2.2! Berapa banyak bus pada kelompok ke-3?',
+        context: 'Aktivitas Mandiri 2.2 No. 2b (Hal. 79)',
+        caption: 'Kelompok 1 (3 bus), Kelompok 2 (6 bus), Kelompok 3 (?)',
+        icon: 'bus',
+        groups: [
+          { count: 3, label: 'Kel. 1' },
+          { count: 6, label: 'Kel. 2' },
+          { count: null, label: 'Kel. 3' },
+        ],
+        step1: 'Hitung selisih dari 3 menjadi 6: 6 − 3 = 3.',
+        step2: 'Artinya setiap langkah bertambah +3 bus.',
+        step3: '6 + 3 = 9 bus pada Kelompok 3!',
+        success: 'Tepat sekali! Pola bus biru bertambah +3 (3, 6, 9).',
+        allowInput: true,
+      },
+      {
+        answer: 14,
+        prompt: 'Amati pola banyak topi pada Contoh Soal 2.2! Berapa banyak topi pada kelompok ke-5?',
+        context: 'Contoh Soal 2.2 No. 1 (Hal. 80)',
+        caption: '2, 5, 8, 11, ... (pola bertambah +3)',
+        icon: 'hat',
+        groups: [
+          { count: 2, label: 'Kel. 1' },
+          { count: 5, label: 'Kel. 2' },
+          { count: 8, label: 'Kel. 3' },
+          { count: 11, label: 'Kel. 4' },
+          { count: null, label: 'Kel. 5' },
+        ],
+        step1: 'Cari selisih antar kelompok: 5 − 2 = 3, 8 − 5 = 3, 11 − 8 = 3.',
+        step2: 'Aturan polanya selalu bertambah +3 topi.',
+        step3: 'Tambahkan 3 pada kelompok ke-4: 11 + 3 = 14 topi!',
+        success: 'Mantap! Karena selalu bertambah 3, kelompok ke-5 berisi 14 topi.',
+        allowInput: true,
+      },
+      {
+        answer: 3,
+        prompt: 'Amati pola telur pada Contoh Soal 2.2! Berapa banyak telur pada kelompok ke-5?',
+        context: 'Contoh Soal 2.2 No. 2 (Hal. 80–81)',
+        caption: '15, 12, 9, 6, ... (pola berkurang −3)',
+        icon: 'egg',
+        groups: [
+          { count: 15, label: 'Kel. 1' },
+          { count: 12, label: 'Kel. 2' },
+          { count: 9, label: 'Kel. 3' },
+          { count: 6, label: 'Kel. 4' },
+          { count: null, label: 'Kel. 5' },
+        ],
+        step1: 'Jumlah telur makin sedikit: 15, 12, 9, 6.',
+        step2: 'Selisih pengurangannya tetap: 15 − 12 = 3 (berkurang −3).',
+        step3: 'Kurangi 3 dari kelompok ke-4: 6 − 3 = 3 telur!',
+        success: 'Cermat! Pola telur berkurang 3 tiap kelompok, jadi kelompok ke-5 berisi 3 telur.',
+      },
     ],
     2: [
-      { a: 71, b: 35, story: 'Pengurangan dengan meminjam: 1 satuan menjadi 11 setelah meminjam.', mode: 'susun-pendek' },
-      { a: 82, b: 39, story: 'Pengurangan dengan meminjam: 82 − 39.', mode: 'susun-pendek' },
-      { a: 60, b: 24, story: 'Pengurangan angka 0 di satuan: pinjam 1 puluhan agar 0 menjadi 10.', mode: 'susun-pendek' },
-      { a: 80, b: 37, story: 'Pengurangan angka 0 di satuan: 80 − 37.', mode: 'susun-panjang' },
-      { a: 75, b: 47, story: 'Pengurangan dengan meminjam: 75 − 47.', mode: 'susun-pendek' },
+      {
+        answer: 13,
+        prompt: 'Amati pola jeruk pada Latihan 2.1 No. 2a! Berapa banyak jeruk pada kumpulan ke-5?',
+        context: 'Latihan 2.1 No. 2a (Hal. 82)',
+        caption: '1, 4, 7, 10, ... jeruk',
+        icon: 'orange',
+        groups: [
+          { count: 1, label: '1' },
+          { count: 4, label: '2' },
+          { count: 7, label: '3' },
+          { count: 10, label: '4' },
+          { count: null, label: '5' },
+        ],
+        step1: 'Hitung selisih penambahan jeruk: 4 − 1 = 3 dan 7 − 4 = 3.',
+        step2: 'Pola jeruk selalu bertambah +3 setiap kumpulan.',
+        step3: '10 + 3 = 13 jeruk!',
+        success: 'Hebat! Kumpulan ke-5 berisi 10 + 3 = 13 jeruk.',
+        allowInput: true,
+      },
+      {
+        answer: 7,
+        prompt: 'Amati pola bola pada Latihan 2.1 No. 2b! Berapa banyak bola yang tepat untuk mengisi kotak kosong ke-2?',
+        context: 'Latihan 2.1 No. 2b (Hal. 82)',
+        caption: '3, [?], 11, 15 bola',
+        icon: 'ball',
+        groups: [
+          { count: 3, label: '1' },
+          { count: null, label: '2' },
+          { count: 11, label: '3' },
+          { count: 15, label: '4' },
+        ],
+        step1: 'Cek selisih dua kotak yang berdekatan di kanan: 15 − 11 = 4.',
+        step2: 'Artinya pola bola selalu bertambah +4 setiap langkah.',
+        step3: 'Tambahkan 4 pada kotak pertama: 3 + 4 = 7 bola (cek: 7 + 4 = 11)!',
+        success: 'Pintar! Karena bertambah +4, kotak ke-2 berisi 7 bola (3, 7, 11, 15).',
+        allowInput: true,
+      },
+      {
+        answer: 10,
+        prompt: 'Pada pola mangga Latihan 2.1 No. 3 ([?], 9, 8, [?]), berapa banyak mangga pada kotak PERTAMA?',
+        context: 'Latihan 2.1 No. 3 (Hal. 82)',
+        caption: '[?], 9, 8, [?] mangga (pola berkurang −1)',
+        icon: 'mango',
+        groups: [
+          { count: null, label: 'Kotak 1' },
+          { count: 9, label: 'Kotak 2' },
+          { count: 8, label: 'Kotak 3' },
+          { count: 7, label: 'Kotak 4' },
+        ],
+        step1: 'Dari Kotak 2 (9) ke Kotak 3 (8), jumlah mangga berkurang −1.',
+        step2: 'Karena kotak ke-1 berada di SEBELAH KIRI 9, nilainya lebih banyak 1.',
+        step3: '9 + 1 = 10 mangga (urutan lengkap: 10, 9, 8, 7)!',
+        success: 'Tepat! Kotak pertama berisi 10 mangga sehingga polanya 10, 9, 8, 7.',
+      },
+      {
+        answer: 12,
+        prompt: 'Amati pola semangka (18, 16, 14, ...). Berapa banyak semangka pada kumpulan KE-4?',
+        context: 'Latihan 2.1 No. 4 (Hal. 83)',
+        caption: '(1) 18, (2) 16, (3) 14, (4) ?',
+        icon: 'watermelon',
+        groups: [
+          { count: 18, label: '(1)' },
+          { count: 16, label: '(2)' },
+          { count: 14, label: '(3)' },
+          { count: null, label: '(4)' },
+        ],
+        step1: 'Lihat selisihnya: 18 − 16 = 2 dan 16 − 14 = 2.',
+        step2: 'Pola semangka berkurang −2 pada setiap kumpulan.',
+        step3: 'Kumpulan ke-4 = 14 − 2 = 12 semangka!',
+        success: 'Benar! Kumpulan ke-4 berisi 12 semangka.',
+        allowInput: true,
+      },
     ],
     3: [
-      { a: 90, b: 46, story: 'Tantangan meminjam dari 9 puluhan: 90 − 46.', mode: 'susun-pendek' },
-      { a: 74, b: 59, story: 'Tantangan pengurangan selisih belasan: 74 − 59.', mode: 'susun-pendek' },
-      { a: 243, b: 118, story: 'Tantangan 3 angka dengan meminjam 1 puluhan!', mode: 'susun-pendek' },
-      { a: 362, b: 147, story: 'Tantangan 3 angka dengan meminjam 1 puluhan!', mode: 'susun-panjang' },
+      {
+        answer: 10,
+        prompt: 'Perhatikan pola semangka (18, 16, 14, ...). Berapakah banyak semangka pada kumpulan KELIMA?',
+        context: 'Latihan 2.1 No. 4 (Hal. 83 — Langkah 2 Tahap)',
+        caption: '(1) 18, (2) 16, (3) 14, (4) ..., (5) ?',
+        icon: 'watermelon',
+        groups: [
+          { count: 18, label: '(1)' },
+          { count: 16, label: '(2)' },
+          { count: 14, label: '(3)' },
+          { count: null, label: '(4)' },
+          { count: null, label: '(5)' },
+        ],
+        step1: 'Aturan polanya berkurang −2 setiap langkah (18, 16, 14).',
+        step2: 'Cari dulu kumpulan ke-4: 14 − 2 = 12 semangka.',
+        step3: 'Lalu kurangi 2 lagi untuk kumpulan ke-5: 12 − 2 = 10 semangka!',
+        success: 'Luar biasa! Kumpulan ke-4 = 12 dan kumpulan kelima = 10 semangka.',
+        allowInput: true,
+      },
+      {
+        answer: 16,
+        prompt: 'Sebuah pola gambar jeruk dimulai dari 1, 4, 7, 10, ... Berapakah banyak jeruk pada kumpulan KE-6?',
+        context: 'Pengembangan Latihan 2.1 No. 2a (Hal. 82)',
+        caption: '1, 4, 7, 10, (5) ..., (6) ?',
+        icon: 'orange',
+        groups: [
+          { count: 1, label: '(1)' },
+          { count: 4, label: '(2)' },
+          { count: 7, label: '(3)' },
+          { count: 10, label: '(4)' },
+          { count: null, label: '(5)' },
+          { count: null, label: '(6)' },
+        ],
+        step1: 'Polanya selalu bertambah +3 jeruk.',
+        step2: 'Kumpulan ke-5 adalah 10 + 3 = 13 jeruk.',
+        step3: 'Kumpulan ke-6 adalah 13 + 3 = 16 jeruk!',
+        success: 'Hebat! Kumpulan ke-5 = 13 dan kumpulan ke-6 = 16 jeruk.',
+        allowInput: true,
+      },
+      {
+        answer: 19,
+        prompt: 'Pola bola bertambah tetap: 3, 7, 11, 15, ... Berapakah banyak bola pada kumpulan KE-5?',
+        context: 'Pengembangan Latihan 2.1 No. 2b (Hal. 82)',
+        caption: '3, 7, 11, 15, ?',
+        icon: 'ball',
+        groups: [
+          { count: 3, label: '(1)' },
+          { count: 7, label: '(2)' },
+          { count: 11, label: '(3)' },
+          { count: 15, label: '(4)' },
+          { count: null, label: '(5)' },
+        ],
+        step1: 'Cek selisihnya: 7 − 3 = 4, 11 − 7 = 4, 15 − 11 = 4.',
+        step2: 'Aturan polanya selalu bertambah +4 bola.',
+        step3: '15 + 4 = 19 bola pada kumpulan ke-5!',
+        success: 'Cermat sekali! Karena bertambah +4, kumpulan ke-5 berisi 19 bola.',
+        allowInput: true,
+      },
     ],
   };
 
-  const poolBorrow = borrowPairsByDiff[difficulty];
-  const filteredBorrow = poolBorrow.filter((p) => !excludeNumbers.includes(p.a - p.b));
-  const borrowPair = seededPick(filteredBorrow.length > 0 ? filteredBorrow : poolBorrow, seed);
-  const borrowDiffVal = borrowPair.a - borrowPair.b;
-  const aBInfo = uraiNilaiTempat(borrowPair.a);
-  const bBInfo = uraiNilaiTempat(borrowPair.b);
-  const resBInfo = uraiNilaiTempat(borrowDiffVal);
-  const borrowedUnits = aBInfo.satuan + 10;
-  const remainingTens = aBInfo.puluhan - 1;
-  const unitResult = borrowedUnits - bBInfo.satuan;
-  const tensResult = remainingTens - bBInfo.puluhan;
-  const useBorrowInput = seed % 2 === 1;
-
-  const borrowHints: StepHint[] = [
-    {
-      stepNumber: 1,
-      title: 'Cek Satuan & Pinjam 1 Puluhan',
-      explanation: `Karena ${aBInfo.satuan} < ${bBInfo.satuan}, pinjam 1 puluhan (= 10 satuan) dari ${aBInfo.puluhan} puluhan. Sekarang satuannya menjadi ${borrowedUnits} dan puluhannya tinggal ${remainingTens}.`,
-      focusPlace: 'satuan',
-    },
-    {
-      stepNumber: 2,
-      title: 'Kurangkan kolom Satuan',
-      explanation: `${borrowedUnits} − ${bBInfo.satuan} = ${unitResult} satuan. Tulis ${unitResult} di bawah satuan.`,
-      focusPlace: 'satuan',
-    },
-    {
-      stepNumber: 3,
-      title: 'Kurangkan Puluhan yang tersisa',
-      explanation:
-        borrowPair.a >= 100
-          ? `Puluhan: ${remainingTens} − ${bBInfo.puluhan} = ${tensResult}; ratusan: ${aBInfo.ratusan} − ${bBInfo.ratusan} = ${aBInfo.ratusan - bBInfo.ratusan}. Hasilnya ${resBInfo.formattedNumber}.`
-          : `Puluhan: ${remainingTens} − ${bBInfo.puluhan} = ${tensResult} puluhan. Jadi hasilnya ${resBInfo.formattedNumber}.`,
-      focusPlace: 'puluhan',
-    },
-  ];
-
-  // Jebakan klasik lupa mengurangi puluhan setelah meminjam (misal 56-38 = 28) atau membalik 8-6 = 2 (22)
-  const forgotBorrowTensTrap = borrowDiffVal + 10;
-  const reversedUnitsTrap = (aBInfo.puluhan - bBInfo.puluhan) * 10 + Math.abs(bBInfo.satuan - aBInfo.satuan);
-  const borrowDistractors = new Set<string>([
-    resBInfo.formattedNumber,
-    formatLambangBilangan(forgotBorrowTensTrap),
-    formatLambangBilangan(reversedUnitsTrap > 0 ? reversedUnitsTrap : borrowDiffVal + 2),
-    formatLambangBilangan(Math.max(1, borrowDiffVal - 10)),
+  const poolQty = qtyByDiff[difficulty];
+  const filteredQty = poolQty.filter((q) => !excludeNumbers.includes(q.answer));
+  const chosenQty = seededPick(filteredQty.length > 0 ? filteredQty : poolQty, seed);
+  const usePatternInput = Boolean(chosenQty.allowInput) && seed % 2 === 1;
+  const qtyAnswerStr = formatLambangBilangan(chosenQty.answer);
+  const qtyDistractors = new Set<string>([
+    qtyAnswerStr,
+    formatLambangBilangan(chosenQty.answer + 2),
+    formatLambangBilangan(Math.max(1, chosenQty.answer - 2)),
+    formatLambangBilangan(chosenQty.answer + 3),
+    formatLambangBilangan(Math.max(1, chosenQty.answer - 1)),
   ]);
-  for (const fallbackVal of [borrowDiffVal + 1, Math.max(1, borrowDiffVal - 1), borrowDiffVal + 11]) {
-    if (borrowDistractors.size >= 4) break;
-    borrowDistractors.add(formatLambangBilangan(fallbackVal));
-  }
 
   return {
     id: `q-${lessonId}-${difficulty}-${seed}`,
     lessonId,
     difficulty,
-    kind: useBorrowInput ? 'subtraction-input' : 'subtraction-compute',
-    prompt: `Hitunglah ${formatLambangBilangan(borrowPair.a)} − ${formatLambangBilangan(borrowPair.b)} dengan teknik meminjam!`,
-    contextNote: borrowPair.story,
-    targetNumber: borrowDiffVal,
-    subtractionVisual: {
-      a: borrowPair.a,
-      b: borrowPair.b,
-      mode: borrowPair.mode,
-      showBorrowHint: true,
+    kind: usePatternInput ? 'pattern-number-input' : 'pattern-choice',
+    prompt: chosenQty.prompt,
+    contextNote: chosenQty.context,
+    targetNumber: chosenQty.answer,
+    patternVisual: {
+      variant: 'quantity-groups',
+      caption: chosenQty.caption,
+      groupIcon: chosenQty.icon,
+      groups: chosenQty.groups,
     },
-    options: useBorrowInput ? undefined : deterministicShuffle(Array.from(borrowDistractors).slice(0, 4), seed + 37),
-    correctAnswer: resBInfo.formattedNumber,
-    acceptedAnswers: [String(borrowDiffVal), resBInfo.formattedNumber],
-    hints: borrowHints,
-    successExplanation: `Hebat! Setelah meminjam 1 puluhan (${borrowedUnits} − ${bBInfo.satuan} = ${unitResult} dan ${remainingTens} − ${bBInfo.puluhan} = ${tensResult}), hasilnya ${resBInfo.formattedNumber}.`,
+    options: usePatternInput ? undefined : deterministicShuffle(Array.from(qtyDistractors).slice(0, 4), seed + 53),
+    correctAnswer: qtyAnswerStr,
+    acceptedAnswers: [String(chosenQty.answer), qtyAnswerStr],
+    hints: [
+      { stepNumber: 1, title: 'Hitung isi setiap kelompok', explanation: chosenQty.step1, focusPlace: 'all' },
+      { stepNumber: 2, title: 'Tentukan selisih tetapnya', explanation: chosenQty.step2, focusPlace: 'all' },
+      { stepNumber: 3, title: 'Hitung kelompok yang ditanyakan', explanation: chosenQty.step3, focusPlace: 'all' },
+    ],
+    successExplanation: chosenQty.success,
   };
 }
 
@@ -1635,21 +2840,33 @@ export function generatePracticeSet(
 export function generateChapterQuiz(
   topicDifficulties: Record<LessonId, DifficultyLevel>,
   baseSeed: number,
+  chapter: ChapterId = 'bab-1',
 ): MathQuestion[] {
-  const lessonOrder: LessonId[] = [
-    'kubus-nilai-tempat',
-    'membaca-bilangan',
-    'menulis-bilangan',
-    'bentuk-panjang',
-    'nilai-tempat-angka',
-    'membandingkan-bilangan',
-    'mengurutkan-bilangan',
-    'penjumlahan-tanpa-menyimpan',
-    'penjumlahan-menyimpan',
-    'sifat-penjumlahan',
-    'pengurangan-tanpa-meminjam',
-    'pengurangan-meminjam',
-  ];
+  const lessonOrder: LessonId[] =
+    chapter === 'bab-2'
+      ? [
+          'pola-warna-bentuk',
+          'pola-membesar-mengecil',
+          'pola-bertambah-berkurang',
+          'pola-warna-bentuk',
+          'pola-membesar-mengecil',
+          'pola-bertambah-berkurang',
+        ]
+      : [
+          'kubus-nilai-tempat',
+          'membaca-bilangan',
+          'menulis-bilangan',
+          'bentuk-panjang',
+          'nilai-tempat-angka',
+          'membandingkan-bilangan',
+          'mengurutkan-bilangan',
+          'penjumlahan-tanpa-menyimpan',
+          'penjumlahan-menyimpan',
+          'sifat-penjumlahan',
+          'pengurangan-tanpa-meminjam',
+          'pengurangan-meminjam',
+          'kalimat-matematika-hilang',
+        ];
   const questions: MathQuestion[] = [];
   const usedNumbers: number[] = [];
 
@@ -1685,7 +2902,9 @@ export function checkQuestionAnswer(question: MathQuestion, rawAnswer: string): 
     question.kind === 'expanded-form-build' ||
     question.kind === 'place-value-digit' ||
     question.kind === 'addition-input' ||
-    question.kind === 'subtraction-input'
+    question.kind === 'subtraction-input' ||
+    question.kind === 'missing-value-input' ||
+    question.kind === 'pattern-number-input'
   ) {
     const parsedUser = parseAngkaInput(trimmed);
     const parsedCorrect = parseAngkaInput(question.correctAnswer);

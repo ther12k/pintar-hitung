@@ -92,7 +92,7 @@ test('leaderboard ranks student dynamically based on live XP', () => {
 test('badge unlocks and overall mastery react to state updates', () => {
   const state = createInitialProgressState();
   assert.equal(state.xp, 0);
-  assert.equal(Object.keys(state.topics).length, 12);
+  assert.equal(Object.keys(state.topics).length, 16);
   assert.equal(state.topics['kubus-nilai-tempat'].lessonsCompleted, 0);
   assert.equal(getOverallMastery(state).completedLessonsCount, 0);
 
@@ -109,6 +109,10 @@ test('badge unlocks and overall mastery react to state updates', () => {
   state.topics['sifat-penjumlahan'].lessonsCompleted = 1;
   state.topics['pengurangan-tanpa-meminjam'].lessonsCompleted = 1;
   state.topics['pengurangan-meminjam'].lessonsCompleted = 1;
+  state.topics['kalimat-matematika-hilang'].lessonsCompleted = 1;
+  state.topics['pola-warna-bentuk'].lessonsCompleted = 1;
+  state.topics['pola-membesar-mengecil'].lessonsCompleted = 1;
+  state.topics['pola-bertambah-berkurang'].lessonsCompleted = 1;
   const badges = computeUnlockedBadges(state);
   assert.ok(badges.includes('runtunan-api'));
   assert.ok(badges.includes('master-seribu'));
@@ -121,13 +125,17 @@ test('badge unlocks and overall mastery react to state updates', () => {
   assert.ok(badges.includes('master-sifat-hitung'));
   assert.ok(badges.includes('pengurang-cermat'));
   assert.ok(badges.includes('ahli-meminjam'));
+  assert.ok(badges.includes('detektif-angka-hilang'));
+  assert.ok(badges.includes('seniman-pola-warna'));
+  assert.ok(badges.includes('ahli-ukuran-pola'));
+  assert.ok(badges.includes('jagoan-pola-jumlah'));
 
   const summary = getOverallMastery(state);
   assert.ok(summary.overallMasteryPercent > 0);
-  assert.equal(summary.completedLessonsCount, 9);
+  assert.equal(summary.completedLessonsCount, 13);
 });
 
-test('applyQuizRecordsToTopics updates accuracy, adaptive difficulty, and bestQuizScore', () => {
+test('applyQuizRecordsToTopics updates accuracy, adaptive difficulty, and bestQuizScore across Bab 1 & Bab 2', () => {
   const state = createInitialProgressState();
   const updated = applyQuizRecordsToTopics(
     state.topics,
@@ -143,6 +151,18 @@ test('applyQuizRecordsToTopics updates accuracy, adaptive difficulty, and bestQu
   assert.equal(updated['pengurangan-tanpa-meminjam'].correct, 3);
   assert.equal(updated['pengurangan-tanpa-meminjam'].difficulty, 2);
   assert.equal(updated['pengurangan-tanpa-meminjam'].bestQuizScore, 100);
+
+  const afterBab2Quiz = applyQuizRecordsToTopics(
+    updated,
+    [
+      { lessonId: 'pola-warna-bentuk', isCorrect: true, usedHint: false },
+      { lessonId: 'pola-bertambah-berkurang', isCorrect: true, usedHint: false },
+    ],
+    'bab-2',
+    100,
+  );
+  assert.equal(afterBab2Quiz['pola-warna-bentuk'].attempts, 1);
+  assert.equal(afterBab2Quiz['pola-bertambah-berkurang'].correct, 1);
   assert.equal(getLocalDateKey(new Date(2026, 10, 30)), '2026-11-30');
 });
 

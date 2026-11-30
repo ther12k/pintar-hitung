@@ -1,32 +1,54 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BADGES, LESSONS, ORDERED_TEXTBOOK_PAGES } from './curriculum';
+import { BADGES, CHAPTERS, LESSONS, ORDERED_TEXTBOOK_PAGES } from './curriculum';
 
-test('ORDERED_TEXTBOOK_PAGES arranges all 36 textbook pages in order 4..23 and 40..55', () => {
-  assert.equal(ORDERED_TEXTBOOK_PAGES.length, 36);
+test('ORDERED_TEXTBOOK_PAGES arranges all 47 textbook pages in ascending order (4..23, 40..55, 58..59, 75..83)', () => {
+  assert.equal(ORDERED_TEXTBOOK_PAGES.length, 47);
   const pageNumbers = ORDERED_TEXTBOOK_PAGES.map((p) => p.pageNumber);
   assert.deepEqual(pageNumbers, [
     ...Array.from({ length: 20 }, (_, i) => i + 4),
     ...Array.from({ length: 16 }, (_, i) => i + 40),
+    58,
+    59,
+    ...Array.from({ length: 9 }, (_, i) => i + 75),
   ]);
+
+  const page58 = ORDERED_TEXTBOOK_PAGES.find((p) => p.pageNumber === 58);
+  assert.equal(page58?.chapter, 'bab-1');
+  assert.equal(page58?.imageRotation, -90, 'Hal. 58 landscape photo must be marked -90deg upright');
+
+  const bab1Pages = ORDERED_TEXTBOOK_PAGES.filter((p) => p.chapter === 'bab-1');
+  const bab2Pages = ORDERED_TEXTBOOK_PAGES.filter((p) => p.chapter === 'bab-2');
+  assert.equal(bab1Pages.length, 38);
+  assert.equal(bab2Pages.length, 9);
 });
 
-test('LESSONS covers 12 sequential lessons with page ranges, update markers on 8..12, and 15 badges', () => {
-  assert.equal(LESSONS.length, 12);
+test('LESSONS covers 16 sequential lessons across Bab 1 (13) & Bab 2 (3), with update markers and 19 badges', () => {
+  assert.equal(CHAPTERS.length, 2);
+  assert.equal(LESSONS.length, 16);
   assert.deepEqual(
     LESSONS.map((l) => l.order),
-    Array.from({ length: 12 }, (_, i) => i + 1),
+    Array.from({ length: 16 }, (_, i) => i + 1),
   );
+  const bab1Lessons = LESSONS.filter((l) => l.chapter === 'bab-1');
+  const bab2Lessons = LESSONS.filter((l) => l.chapter === 'bab-2');
+  assert.equal(bab1Lessons.length, 13);
+  assert.equal(bab2Lessons.length, 3);
+
   for (const lesson of LESSONS) {
     assert.ok(lesson.pageRangeLabel.startsWith('Hal. '), `${lesson.code} must have a pageRangeLabel`);
-    if (lesson.order >= 8) {
+    if (lesson.order >= 8 && lesson.order <= 12) {
       assert.equal(lesson.updateStatus?.label, 'Diperbarui', `${lesson.code} must be marked Diperbarui`);
       assert.ok((lesson.updateStatus?.note.length ?? 0) > 10, `${lesson.code} update marker needs note`);
+    }
+    if (lesson.order >= 13) {
+      assert.equal(lesson.updateStatus?.label, 'Materi Baru', `${lesson.code} must be marked Materi Baru`);
+      assert.ok((lesson.updateStatus?.note.length ?? 0) > 10, `${lesson.code} new marker needs note`);
     }
   }
   const page53 = ORDERED_TEXTBOOK_PAGES.find((p) => p.pageNumber === 53);
   assert.ok(page53?.keyPoints[0].includes('paling mudah'), 'Hal. 53 must reflect exact Berpikir Kritis prompt');
-  assert.equal(BADGES.length, 15);
+  assert.equal(BADGES.length, 19);
 });
 
 test('every textbook page includes an Indonesian explanation, 3 key points, demo numbers, and valid lesson link', () => {
@@ -55,4 +77,5 @@ test('every textbook page includes an Indonesian explanation, 3 key points, demo
   );
   assert.equal(new Set(imagePaths).size, imagePaths.length, 'Every textbook photo must map to a unique page');
 });
+
 
