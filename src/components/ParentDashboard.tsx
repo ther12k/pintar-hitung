@@ -140,7 +140,7 @@ export function ParentDashboard({
             <h2 className="font-display text-lg font-bold text-slate-900">
               Ringkasan & Fokus Pendampingan
             </h2>
-            {summary.totalAttempts === 0 ? (
+            {summary.totalAttempts === 0 && progress.activityLog.length === 0 ? (
               <p className="text-sm text-slate-700 leading-relaxed">
                 {progress.profile.name} siap memulai petualangan dari awal pada{' '}
                 <strong>Bab 1 · Pelajaran 01 ({LESSONS[0].title})</strong>. Ajak anak bereksplorasi

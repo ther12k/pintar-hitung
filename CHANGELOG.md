@@ -2,6 +2,19 @@
 
 Semua perubahan penting pada proyek **PintarHitung — Tutor Matematika SD** dicatat di berkas ini.
 
+## [0.7.0] - 2026-11-30
+
+### Ditambahkan
+- **Penanda Pembaruan & Rentang Halaman Pelajaran (`HomeDashboard`, `LessonWorkspace`, `QuizCenter`)**: Menambahkan label rentang halaman buku (`Hal. 4–6` s.d. `Hal. 55`) pada seluruh 12 pelajaran serta penanda **Diperbarui** beserta catatan singkat pada **Pelajaran 08–12** agar pembaruan materi langsung terlihat jelas.
+- **Sinkronisasi Kuis ke Statistik Topik (`applyQuizRecordsToTopics`)**: Menyinkronkan jawaban kuis per pelajaran maupun Kuis Bab 1 ke akurasi, jumlah percobaan, dan penyesuaian kesulitan adaptif di Portal Orang Tua.
+- **Reset Otomatis Target Harian (`lastActiveDate`)**: Menghitung ulang `todayQuestionsSolved` ke `0` secara otomatis saat berganti hari kalender.
+- **Pengujian Unit & ADR-0008**: Menambahkan tes penanda pelajaran & kutipan Hal. 53 di `curriculum.test.ts`, tes `applyQuizRecordsToTopics` & `getLocalDateKey` di `adaptiveEngine.test.ts`, serta `docs/adr/0008-lesson-update-markers-and-review-fixes.md`.
+
+### Diperbaiki
+- **Visual Susun Pendek Hasil ≥ 100 (`QuestionCard`)**: Memperbaiki kolom ratusan pada penjumlahan dua bilangan 2 angka yang hasilnya ≥ 100 (seperti `28 + 79 = 107` dan `71 + 29 = 100`) agar digit ratusan tampil utuh.
+- **Visual Susun Panjang Pengurangan Meminjam 3 Angka (`QuestionCard`)**: Menampilkan uraian peminjaman puluhan (`300 + 50 + 12` pada `362 − 147`) saat panduan dibuka.
+- **Penyelarasan Teks Hal. 53 & Beranda**: Menyelaraskan kutipan *Ayo, Berpikir Kritis* Hal. 53 sesuai foto buku serta memperbarui deskripsi hero beranda dan pesan umpan balik jawaban salah agar mencakup penjumlahan dan pengurangan.
+
 ## [0.6.1] - 2026-11-30
 
 ### Diperbaiki

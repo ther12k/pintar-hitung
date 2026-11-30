@@ -11,12 +11,21 @@ test('ORDERED_TEXTBOOK_PAGES arranges all 36 textbook pages in order 4..23 and 4
   ]);
 });
 
-test('LESSONS covers 12 sequential lessons and BADGES includes 15 achievements', () => {
+test('LESSONS covers 12 sequential lessons with page ranges, update markers on 8..12, and 15 badges', () => {
   assert.equal(LESSONS.length, 12);
   assert.deepEqual(
     LESSONS.map((l) => l.order),
     Array.from({ length: 12 }, (_, i) => i + 1),
   );
+  for (const lesson of LESSONS) {
+    assert.ok(lesson.pageRangeLabel.startsWith('Hal. '), `${lesson.code} must have a pageRangeLabel`);
+    if (lesson.order >= 8) {
+      assert.equal(lesson.updateStatus?.label, 'Diperbarui', `${lesson.code} must be marked Diperbarui`);
+      assert.ok((lesson.updateStatus?.note.length ?? 0) > 10, `${lesson.code} update marker needs note`);
+    }
+  }
+  const page53 = ORDERED_TEXTBOOK_PAGES.find((p) => p.pageNumber === 53);
+  assert.ok(page53?.keyPoints[0].includes('paling mudah'), 'Hal. 53 must reflect exact Berpikir Kritis prompt');
   assert.equal(BADGES.length, 15);
 });
 

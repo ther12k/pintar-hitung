@@ -8,9 +8,11 @@ import { QuizCenter } from './components/QuizCenter';
 import { TopNav } from './components/TopNav';
 import {
   appendActivityLog,
+  applyQuizRecordsToTopics,
   calculateAnswerReward,
   computeUnlockedBadges,
   evaluateAdaptiveDifficulty,
+  getLocalDateKey,
 } from './domain/adaptiveEngine';
 import { detectCelebrationEvent, type CelebrationPayload } from './domain/celebration';
 import { getLessonById, LESSONS } from './domain/curriculum';
@@ -122,6 +124,7 @@ export default function App() {
       currentStreak: nextStreak,
       bestStreak: Math.max(progress.bestStreak, nextStreak),
       todayQuestionsSolved: progress.todayQuestionsSolved + 1,
+      lastActiveDate: getLocalDateKey(),
       topics: {
         ...progress.topics,
         [params.lessonId]: updatedTopic,
@@ -192,17 +195,15 @@ export default function App() {
     starsEarned: number;
     hintsUsed: number;
     difficulty: DifficultyLevel;
+    questionRecords: Array<{ lessonId: LessonId; isCorrect: boolean; usedHint: boolean }>;
   }) => {
     const prevBadges = progress.unlockedBadgeIds;
-    const updatedTopics = { ...progress.topics };
-    if (params.target !== 'bab-1') {
-      const existing = updatedTopics[params.target];
-      updatedTopics[params.target] = {
-        ...existing,
-        bestQuizScore: Math.max(existing.bestQuizScore, params.scorePercent),
-        lastPracticedAt: new Date().toISOString(),
-      };
-    }
+    const updatedTopics = applyQuizRecordsToTopics(
+      progress.topics,
+      params.questionRecords,
+      params.target,
+      params.scorePercent,
+    );
 
     const nextState: StudentProgressState = {
       ...progress,
@@ -210,6 +211,7 @@ export default function App() {
       weeklyXp: progress.weeklyXp + params.xpEarned,
       stars: progress.stars + params.starsEarned,
       todayQuestionsSolved: progress.todayQuestionsSolved + params.totalCount,
+      lastActiveDate: getLocalDateKey(),
       topics: updatedTopics,
       activityLog: appendActivityLog(progress.activityLog, {
         id: `kuis-${Date.now()}`,

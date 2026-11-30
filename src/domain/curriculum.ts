@@ -538,9 +538,9 @@ export const TEXTBOOK_PAGES = {
     title: 'Hal. 53 — Berpikir Kritis & Contoh Soal 1.8 (56 − 44 = 12)',
     sectionLabel: 'Cara Bersusun Panjang 56 − 44',
     explanation:
-      'Halaman 53 melanjutkan diskusi kesamaan ketiga cara pengurangan, mengajak siswa berpikir kritis jika satuan lebih kecil dari pengurangnya, lalu memberi Contoh Soal 1.8 menghitung 56 − 44 = 12.',
+      'Halaman 53 melanjutkan diskusi Aktivitas Kelompok 1.5 (Refleksi Kelompok & Ayo, Berpikir Kritis tentang cara pengurangan yang paling mudah menurut siswa), lalu menyajikan Contoh Soal 1.8 menghitung 56 − 44 = 12 dengan cara susun panjang.',
     keyPoints: [
-      'Susun panjang, susun pendek, dan cara samping sama-sama mengurangkan satuan dengan satuan dan puluhan dengan puluhan.',
+      'Ayo, Berpikir Kritis: "Cara operasi pengurangan apa yang menurutmu paling mudah? Mengapa demikian?" — siswa bebas memilih susun panjang, susun pendek, atau cara samping karena ketiganya menghasilkan nilai sama.',
       'Contoh Soal 1.8 (Susun Panjang): 56 = 50 + 6 dan 44 = 40 + 4.',
       'Hasilnya (50 − 40) + (6 − 4) = 10 + 2 = 12.',
     ],
@@ -621,6 +621,7 @@ export const LESSONS: LessonDefinition[] = [
     id: 'kubus-nilai-tempat',
     order: 1,
     code: 'Pelajaran 01',
+    pageRangeLabel: 'Hal. 4–6, 14–15',
     title: 'Kubus Satuan & Nilai Tempat',
     shortTitle: 'Kubus & Nilai Tempat',
     summary:
@@ -672,6 +673,7 @@ export const LESSONS: LessonDefinition[] = [
     id: 'membaca-bilangan',
     order: 2,
     code: 'Pelajaran 02',
+    pageRangeLabel: 'Hal. 5, 7–8',
     title: 'Membaca Bilangan Cacah',
     shortTitle: 'Membaca Bilangan',
     summary:
@@ -707,6 +709,7 @@ export const LESSONS: LessonDefinition[] = [
     id: 'menulis-bilangan',
     order: 3,
     code: 'Pelajaran 03',
+    pageRangeLabel: 'Hal. 8–10, 12–13',
     title: 'Menulis Lambang Bilangan',
     shortTitle: 'Menulis Bilangan',
     summary:
@@ -748,6 +751,7 @@ export const LESSONS: LessonDefinition[] = [
     id: 'bentuk-panjang',
     order: 4,
     code: 'Pelajaran 04',
+    pageRangeLabel: 'Hal. 11',
     title: 'Bentuk Pendek, Panjang & Tulisan',
     shortTitle: 'Bentuk Panjang',
     summary:
@@ -783,6 +787,7 @@ export const LESSONS: LessonDefinition[] = [
     id: 'nilai-tempat-angka',
     order: 5,
     code: 'Pelajaran 05',
+    pageRangeLabel: 'Hal. 16–20',
     title: 'Menentukan Nilai Tempat & Nilai Angka',
     shortTitle: 'Nilai Tempat',
     summary:
@@ -824,6 +829,7 @@ export const LESSONS: LessonDefinition[] = [
     id: 'membandingkan-bilangan',
     order: 6,
     code: 'Pelajaran 06',
+    pageRangeLabel: 'Hal. 21–23',
     title: 'Membandingkan Bilangan (<, >, =)',
     shortTitle: 'Membandingkan',
     summary:
@@ -859,6 +865,7 @@ export const LESSONS: LessonDefinition[] = [
     id: 'mengurutkan-bilangan',
     order: 7,
     code: 'Pelajaran 07',
+    pageRangeLabel: 'Hal. 19, 23',
     title: 'Mengurutkan Bilangan Cacah',
     shortTitle: 'Mengurutkan',
     summary:
@@ -894,6 +901,11 @@ export const LESSONS: LessonDefinition[] = [
     id: 'penjumlahan-tanpa-menyimpan',
     order: 8,
     code: 'Pelajaran 08',
+    pageRangeLabel: 'Hal. 40, 48–49',
+    updateStatus: {
+      label: 'Diperbarui',
+      note: 'Materi & foto buku Hal. 40, 48–49 telah terverifikasi',
+    },
     title: 'Penjumlahan Bersusun Tanpa Menyimpan',
     shortTitle: 'Tambah Tanpa Simpan',
     summary:
@@ -929,6 +941,11 @@ export const LESSONS: LessonDefinition[] = [
     id: 'penjumlahan-menyimpan',
     order: 9,
     code: 'Pelajaran 09',
+    pageRangeLabel: 'Hal. 40–45',
+    updateStatus: {
+      label: 'Diperbarui',
+      note: 'Foto Hal. 41 & tampilan susun pendek hasil ≥ 100 diperbaiki',
+    },
     title: 'Penjumlahan dengan Menyimpan',
     shortTitle: 'Tambah Menyimpan',
     summary:
@@ -971,6 +988,11 @@ export const LESSONS: LessonDefinition[] = [
     id: 'sifat-penjumlahan',
     order: 10,
     code: 'Pelajaran 10',
+    pageRangeLabel: 'Hal. 45–49',
+    updateStatus: {
+      label: 'Diperbarui',
+      note: 'Foto Hal. 47 & 49 (Contoh 1.7 & Asesmen 1.5) telah diselaraskan',
+    },
     title: 'Sifat Operasi Hitung Penjumlahan',
     shortTitle: 'Sifat Penjumlahan',
     summary:
@@ -1012,6 +1034,11 @@ export const LESSONS: LessonDefinition[] = [
     id: 'pengurangan-tanpa-meminjam',
     order: 11,
     code: 'Pelajaran 11',
+    pageRangeLabel: 'Hal. 50–54',
+    updateStatus: {
+      label: 'Diperbarui',
+      note: 'Diselaraskan penuh dengan Hal. 50–54 (Aktivitas 1.5, Berpikir Kritis & Latihan 1.11)',
+    },
     title: 'Pengurangan Bersusun Tanpa Meminjam',
     shortTitle: 'Kurang Tanpa Pinjam',
     summary:
@@ -1053,6 +1080,11 @@ export const LESSONS: LessonDefinition[] = [
     id: 'pengurangan-meminjam',
     order: 12,
     code: 'Pelajaran 12',
+    pageRangeLabel: 'Hal. 55',
+    updateStatus: {
+      label: 'Diperbarui',
+      note: 'Diselaraskan dengan Hal. 55 (Gambar 1.9 & Tabel 1.8 Lontong Ibu Hana)',
+    },
     title: 'Pengurangan dengan Meminjam',
     shortTitle: 'Kurang Meminjam',
     summary:

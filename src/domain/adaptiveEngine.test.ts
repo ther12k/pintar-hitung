@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  applyQuizRecordsToTopics,
   buildRankedLeaderboard,
   calculateAnswerReward,
   calculateQuizSummaryReward,
   computeUnlockedBadges,
   createInitialProgressState,
   evaluateAdaptiveDifficulty,
+  getLocalDateKey,
   getOverallMastery,
 } from './adaptiveEngine';
 import type { TopicPerformance } from './types';
@@ -124,3 +126,23 @@ test('badge unlocks and overall mastery react to state updates', () => {
   assert.ok(summary.overallMasteryPercent > 0);
   assert.equal(summary.completedLessonsCount, 9);
 });
+
+test('applyQuizRecordsToTopics updates accuracy, adaptive difficulty, and bestQuizScore', () => {
+  const state = createInitialProgressState();
+  const updated = applyQuizRecordsToTopics(
+    state.topics,
+    [
+      { lessonId: 'pengurangan-tanpa-meminjam', isCorrect: true, usedHint: false },
+      { lessonId: 'pengurangan-tanpa-meminjam', isCorrect: true, usedHint: false },
+      { lessonId: 'pengurangan-tanpa-meminjam', isCorrect: true, usedHint: false },
+    ],
+    'pengurangan-tanpa-meminjam',
+    100,
+  );
+  assert.equal(updated['pengurangan-tanpa-meminjam'].attempts, 3);
+  assert.equal(updated['pengurangan-tanpa-meminjam'].correct, 3);
+  assert.equal(updated['pengurangan-tanpa-meminjam'].difficulty, 2);
+  assert.equal(updated['pengurangan-tanpa-meminjam'].bestQuizScore, 100);
+  assert.equal(getLocalDateKey(new Date(2026, 10, 30)), '2026-11-30');
+});
+

@@ -275,7 +275,8 @@ export function QuestionCard({
         const { a, b, mode, propertyLabel, showCarryHint } = question.additionVisual;
         const aInfo = uraiNilaiTempat(a);
         const bInfo = uraiNilaiTempat(b);
-        const isThreeDigit = a >= 100 || b >= 100;
+        const isThreeDigit = a >= 100 || b >= 100 || a + b >= 100;
+        const isOperandThreeDigit = a >= 100 || b >= 100;
 
         if (mode === 'sifat') {
           return (
@@ -301,7 +302,7 @@ export function QuestionCard({
                 <div className="flex items-center justify-between gap-2">
                   <span>{formatLambangBilangan(a)} =</span>
                   <span className="text-sky-800">
-                    {isThreeDigit
+                    {isOperandThreeDigit
                       ? `${aInfo.ratusanValue} + ${aInfo.puluhanValue} + ${aInfo.satuanValue}`
                       : `${aInfo.puluhanValue} + ${aInfo.satuanValue}`}
                   </span>
@@ -309,7 +310,7 @@ export function QuestionCard({
                 <div className="flex items-center justify-between gap-2 border-b-2 border-slate-300 pb-2">
                   <span>{formatLambangBilangan(b)} =</span>
                   <span className="text-emerald-800">
-                    {isThreeDigit
+                    {isOperandThreeDigit
                       ? `${bInfo.ratusanValue} + ${bInfo.puluhanValue} + ${bInfo.satuanValue}`
                       : `${bInfo.puluhanValue} + ${bInfo.satuanValue}`}
                   </span>
@@ -351,13 +352,13 @@ export function QuestionCard({
 
               <div className={`grid gap-2 text-center text-2xl font-extrabold text-slate-900 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
                 <span aria-hidden="true" />
-                {isThreeDigit && <span>{aInfo.ratusan}</span>}
+                {isThreeDigit && <span>{a >= 100 ? aInfo.ratusan : ''}</span>}
                 <span>{aInfo.puluhan}</span>
                 <span>{aInfo.satuan}</span>
               </div>
               <div className={`grid gap-2 text-center text-2xl font-extrabold text-slate-900 border-b-2 border-slate-400 pb-1.5 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
                 <span className="text-sky-700">+</span>
-                {isThreeDigit && <span>{bInfo.ratusan}</span>}
+                {isThreeDigit && <span>{b >= 100 ? bInfo.ratusan : ''}</span>}
                 <span>{bInfo.puluhan}</span>
                 <span>{bInfo.satuan}</span>
               </div>
@@ -413,7 +414,9 @@ export function QuestionCard({
                   <span>{formatLambangBilangan(a)} =</span>
                   <span className="text-sky-800">
                     {isThreeDigit
-                      ? `${aInfo.ratusanValue} + ${aInfo.puluhanValue} + ${aInfo.satuanValue}`
+                      ? showBorrowHint && (revealedHints >= 1 || status === 'correct')
+                        ? `${aInfo.ratusanValue} + ${aInfo.puluhanValue - 10} + ${aInfo.satuanValue + 10}`
+                        : `${aInfo.ratusanValue} + ${aInfo.puluhanValue} + ${aInfo.satuanValue}`
                       : showBorrowHint && (revealedHints >= 1 || status === 'correct')
                         ? `${aInfo.puluhanValue - 10} + ${aInfo.satuanValue + 10}`
                         : `${aInfo.puluhanValue} + ${aInfo.satuanValue}`}
@@ -889,7 +892,7 @@ export function QuestionCard({
               Belum tepat, yuk coba lagi!
             </p>
             <p className="text-sm text-rose-800">
-              Perhatikan Panduan Langkah di atas untuk mengecek angka Ratusan, Puluhan, dan Satuannya.
+              Perhatikan Panduan Langkah di atas untuk mengecek kembali cara penyelesaiannya.
             </p>
           </div>
         </motion.div>

@@ -148,6 +148,38 @@ export function calculateQuizSummaryReward(
   return { scorePercent, starsEarned, xpEarned };
 }
 
+export function getLocalDateKey(now: Date = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function applyQuizRecordsToTopics(
+  topics: Record<LessonId, TopicPerformance>,
+  records: Array<{ lessonId: LessonId; isCorrect: boolean; usedHint: boolean }>,
+  target: LessonId | 'bab-1',
+  scorePercent: number,
+): Record<LessonId, TopicPerformance> {
+  const nextTopics: Record<LessonId, TopicPerformance> = { ...topics };
+  for (const rec of records) {
+    const current = nextTopics[rec.lessonId];
+    if (!current) continue;
+    const { updatedTopic } = evaluateAdaptiveDifficulty(current, rec.isCorrect, rec.usedHint);
+    nextTopics[rec.lessonId] = updatedTopic;
+  }
+
+  if (target !== 'bab-1' && nextTopics[target]) {
+    nextTopics[target] = {
+      ...nextTopics[target],
+      bestQuizScore: Math.max(nextTopics[target].bestQuizScore, scorePercent),
+      lastPracticedAt: new Date().toISOString(),
+    };
+  }
+
+  return nextTopics;
+}
+
 export function computeUnlockedBadges(state: StudentProgressState): string[] {
   const unlocked = new Set<string>(state.unlockedBadgeIds);
 
@@ -342,6 +374,7 @@ export function createInitialProgressState(): StudentProgressState {
     currentStreak: 0,
     bestStreak: 0,
     todayQuestionsSolved: 0,
+    lastActiveDate: getLocalDateKey(),
     unlockedBadgeIds: [],
     topics: {
       'kubus-nilai-tempat': {

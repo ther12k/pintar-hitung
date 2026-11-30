@@ -193,8 +193,21 @@ export function LessonWorkspace({
             Kembali
           </button>
           <div>
-            <p className="text-xs font-semibold text-sky-700">
-              {lesson.code} · Adaptif: {DIFFICULTY_LABELS[topicPerf.difficulty].short}
+            <p className="text-xs font-semibold text-sky-700 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span>{lesson.code}</span>
+              <span aria-hidden="true">·</span>
+              <span>{lesson.pageRangeLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span>Adaptif: {DIFFICULTY_LABELS[topicPerf.difficulty].short}</span>
+              {lesson.updateStatus && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 text-amber-700 font-bold">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                    {lesson.updateStatus.label}
+                  </span>
+                </>
+              )}
             </p>
             <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
               {lesson.title}

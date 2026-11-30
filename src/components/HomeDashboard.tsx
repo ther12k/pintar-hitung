@@ -53,7 +53,10 @@ export function HomeDashboard({
   const activeTip = DAILY_LEARNING_TIPS[tipIndex] ?? DAILY_LEARNING_TIPS[0];
   const rank = getStudentRankTitle(progress.xp);
   const mastery = getOverallMastery(progress);
-  const isFreshStart = mastery.totalAttempts === 0 && mastery.completedLessonsCount === 0;
+  const isFreshStart =
+    mastery.totalAttempts === 0 &&
+    mastery.completedLessonsCount === 0 &&
+    progress.activityLog.length === 0;
   const dailyPercent = Math.min(
     100,
     Math.round((progress.todayQuestionsSolved / Math.max(1, progress.profile.dailyGoalQuestions)) * 100),
@@ -156,8 +159,8 @@ export function HomeDashboard({
             </h1>
 
             <p className="text-base text-slate-600 leading-relaxed max-w-2xl">
-              Belajar membaca, menulis, dan mengurai bilangan tiga angka dengan kubus satuan warna-warni,
-              panduan langkah demi langkah, serta soal yang menyesuaikan kemampuanmu.
+              Belajar membaca, menulis, membandingkan, menjumlahkan, hingga mengurangkan bilangan cacah
+              dengan kubus satuan, panduan langkah demi langkah, dan soal adaptif sesuai kemampuanmu.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -409,19 +412,32 @@ export function HomeDashboard({
                 <div className="space-y-3">
                   {/* Quiet unboxed metadata line */}
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <span className="font-bold text-sky-700">{lesson.code}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-medium text-slate-600">{lesson.pageRangeLabel}</span>
                       <span aria-hidden="true">·</span>
                       <span>{lesson.estimatedMinutes} menit</span>
                       <span aria-hidden="true">·</span>
                       <span>Adaptif: {diffInfo.short}</span>
                     </div>
-                    {isCompleted && (
-                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                        <CheckCircle2 className="w-4 h-4" />
-                        Selesai
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2.5">
+                      {lesson.updateStatus && (
+                        <span
+                          title={lesson.updateStatus.note}
+                          className="inline-flex items-center gap-1 font-bold text-amber-700"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                          {lesson.updateStatus.label}
+                        </span>
+                      )}
+                      {isCompleted && (
+                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                          <CheckCircle2 className="w-4 h-4" />
+                          Selesai
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <h3 className="font-display text-xl font-bold text-slate-900 leading-snug">
@@ -429,6 +445,11 @@ export function HomeDashboard({
                   </h3>
 
                   <p className="text-sm text-slate-600 leading-relaxed">{lesson.summary}</p>
+                  {lesson.updateStatus && (
+                    <p className="text-xs font-medium text-amber-900 bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-1.5 leading-snug">
+                      Pembaruan: {lesson.updateStatus.note}
+                    </p>
+                  )}
 
                   {/* Mastery Progress Bar */}
                   <div className="space-y-1.5 pt-1">

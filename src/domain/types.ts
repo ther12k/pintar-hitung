@@ -64,10 +64,17 @@ export interface LessonConceptSlide {
   interactiveDemoNumber?: number;
 }
 
+export interface LessonUpdateMarker {
+  label: 'Diperbarui' | 'Materi Baru';
+  note: string;
+}
+
 export interface LessonDefinition {
   id: LessonId;
   order: number;
   code: string;
+  pageRangeLabel: string;
+  updateStatus?: LessonUpdateMarker;
   title: string;
   shortTitle: string;
   summary: string;
@@ -217,6 +224,7 @@ export interface StudentProgressState {
   currentStreak: number;
   bestStreak: number;
   todayQuestionsSolved: number;
+  lastActiveDate?: string;
   unlockedBadgeIds: string[];
   topics: Record<LessonId, TopicPerformance>;
   activityLog: ActivityLogEntry[];

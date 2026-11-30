@@ -39,6 +39,7 @@ interface QuizCenterProps {
     starsEarned: number;
     hintsUsed: number;
     difficulty: DifficultyLevel;
+    questionRecords: Array<{ lessonId: LessonId; isCorrect: boolean; usedHint: boolean }>;
   }) => void;
   onOpenLeaderboard: () => void;
 }
@@ -130,6 +131,11 @@ export function QuizCenter({
           starsEarned: summary.starsEarned,
           hintsUsed,
           difficulty: quizDifficulty,
+          questionRecords: records.map((r) => ({
+            lessonId: r.question.lessonId,
+            isCorrect: r.isCorrect,
+            usedHint: r.usedHint,
+          })),
         });
       }
       setQuizResult({
@@ -369,12 +375,23 @@ export function QuizCenter({
                 className="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
-                  <p className="text-xs text-slate-500">
-                    <span className="font-bold text-sky-700">{lesson.code}</span> · Tingkat{' '}
-                    {diffInfo.short}
+                  <p className="text-xs text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <span className="font-bold text-sky-700">{lesson.code}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{lesson.pageRangeLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Tingkat {diffInfo.short}</span>
+                    {lesson.updateStatus && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-bold text-amber-700">
+                          {lesson.updateStatus.label}
+                        </span>
+                      </>
+                    )}
                     {perf.bestQuizScore > 0 && (
                       <>
-                        {' · '}
+                        <span aria-hidden="true">·</span>
                         <span className="font-bold text-emerald-700 tabular-nums">
                           Nilai Terbaik {perf.bestQuizScore}%
                         </span>

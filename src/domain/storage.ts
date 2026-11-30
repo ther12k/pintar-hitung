@@ -1,9 +1,9 @@
-import { createInitialProgressState } from './adaptiveEngine';
+import { createInitialProgressState, getLocalDateKey } from './adaptiveEngine';
 import type { StudentProgressState } from './types';
 
 const STORAGE_KEY = 'pintarhitung_sd3_progress_v2';
 
-export function loadProgressState(): StudentProgressState {
+export function loadProgressState(now: Date = new Date()): StudentProgressState {
   if (typeof window === 'undefined') {
     return createInitialProgressState();
   }
@@ -29,9 +29,14 @@ export function loadProgressState(): StudentProgressState {
       }
     }
 
+    const todayKey = getLocalDateKey(now);
+    const isSameDay = !parsed.lastActiveDate || parsed.lastActiveDate === todayKey;
+
     return {
       ...fallback,
       ...parsed,
+      todayQuestionsSolved: isSameDay ? (parsed.todayQuestionsSolved ?? 0) : 0,
+      lastActiveDate: todayKey,
       profile: {
         ...fallback.profile,
         ...parsed.profile,
