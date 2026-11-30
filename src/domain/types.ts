@@ -1,0 +1,181 @@
+export type SubjectId = 'matematika' | 'bahasa-indonesia' | 'ipas' | 'seni-budaya';
+
+export type LessonId =
+  | 'kubus-nilai-tempat'
+  | 'membaca-bilangan'
+  | 'menulis-bilangan'
+  | 'bentuk-panjang';
+
+export type DifficultyLevel = 1 | 2 | 3;
+
+export type AppView = 'belajar' | 'pelajaran' | 'kuis' | 'peringkat' | 'orang-tua';
+
+export interface SubjectInfo {
+  id: SubjectId;
+  name: string;
+  gradeLabel: string;
+  description: string;
+  available: boolean;
+  chapterTitle: string;
+  lessonCount: number;
+}
+
+export interface PlaceValueBreakdown {
+  value: number;
+  ribuan: number;
+  ratusan: number;
+  puluhan: number;
+  satuan: number;
+  ratusanValue: number;
+  puluhanValue: number;
+  satuanValue: number;
+  ribuanValue: number;
+  expandedForm: string;
+  wordForm: string;
+  formattedNumber: string;
+}
+
+export interface TextbookPageRef {
+  pageNumber: number;
+  title: string;
+  sectionLabel: string;
+  imagePath: string;
+  explanation: string;
+  keyPoints: string[];
+  demoNumbers: number[];
+  relatedLessonId: LessonId;
+}
+
+export interface LessonConceptSlide {
+  id: string;
+  title: string;
+  storyTitle?: string;
+  storyBody: string;
+  highlightNumbers?: number[];
+  keyTakeaway: string;
+  interactiveDemoNumber?: number;
+}
+
+export interface LessonDefinition {
+  id: LessonId;
+  order: number;
+  code: string;
+  title: string;
+  shortTitle: string;
+  summary: string;
+  estimatedMinutes: number;
+  textbookPages: TextbookPageRef[];
+  slides: LessonConceptSlide[];
+  parentHomeTip: string;
+}
+
+export type QuestionKind =
+  | 'cube-count'
+  | 'read-number-choice'
+  | 'write-number-digits'
+  | 'expanded-form-choice'
+  | 'expanded-form-build'
+  | 'place-value-spot'
+  | 'critical-thinking';
+
+export interface StepHint {
+  stepNumber: number;
+  title: string;
+  explanation: string;
+  focusPlace?: 'ribuan' | 'ratusan' | 'puluhan' | 'satuan' | 'all';
+}
+
+export interface MathQuestion {
+  id: string;
+  lessonId: LessonId;
+  difficulty: DifficultyLevel;
+  kind: QuestionKind;
+  prompt: string;
+  contextNote?: string;
+  targetNumber: number;
+  cubeVisual?: {
+    ratusan: number;
+    puluhan: number;
+    satuan: number;
+  };
+  options?: string[];
+  correctAnswer: string;
+  acceptedAnswers?: string[];
+  hints: StepHint[];
+  successExplanation: string;
+}
+
+export interface TopicPerformance {
+  lessonId: LessonId;
+  difficulty: DifficultyLevel;
+  attempts: number;
+  correct: number;
+  consecutiveCorrect: number;
+  consecutiveWrong: number;
+  hintsUsed: number;
+  lessonsCompleted: number;
+  bestQuizScore: number; // 0..100
+  lastPracticedAt: string | null;
+}
+
+export interface ActivityLogEntry {
+  id: string;
+  timestamp: string;
+  type: 'latihan' | 'kuis';
+  lessonId: LessonId | 'bab-1';
+  title: string;
+  scorePercent: number;
+  correctCount: number;
+  totalCount: number;
+  xpEarned: number;
+  starsEarned: number;
+  difficulty: DifficultyLevel;
+  hintsUsed: number;
+}
+
+export interface BadgeDefinition {
+  id: string;
+  title: string;
+  description: string;
+  iconName: 'cube' | 'book' | 'pencil' | 'layers' | 'trophy' | 'flame' | 'star';
+  accent: 'sky' | 'emerald' | 'amber' | 'rose' | 'indigo';
+}
+
+export interface StudentProfile {
+  name: string;
+  className: string;
+  avatarColor: 'sky' | 'emerald' | 'amber' | 'rose' | 'indigo';
+  dailyGoalQuestions: number;
+}
+
+export interface StudentProgressState {
+  profile: StudentProfile;
+  xp: number;
+  weeklyXp: number;
+  stars: number;
+  currentStreak: number;
+  bestStreak: number;
+  todayQuestionsSolved: number;
+  unlockedBadgeIds: string[];
+  topics: Record<LessonId, TopicPerformance>;
+  activityLog: ActivityLogEntry[];
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  name: string;
+  className: string;
+  avatarColor: StudentProfile['avatarColor'];
+  xp: number;
+  weeklyXp: number;
+  stars: number;
+  streak: number;
+  isCurrentUser?: boolean;
+}
+
+export interface AdaptiveAdjustment {
+  previousDifficulty: DifficultyLevel;
+  nextDifficulty: DifficultyLevel;
+  changed: 'up' | 'down' | 'same';
+  reasonId: string;
+}

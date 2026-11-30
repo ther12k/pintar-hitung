@@ -1,0 +1,8 @@
+{
+  "name": "PintarHitung — Tutor Matematika SD",
+  "description": "Tutor belajar matematika interaktif untuk siswa SD kelas 3 materi Bilangan Cacah sampai 1.000 dengan kubus satuan visual, panduan langkah demi langkah, tingkat kesulitan adaptif, kuis, papan peringkat, dan laporan perkembangan untuk orang tua.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

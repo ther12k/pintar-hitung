@@ -1,0 +1,402 @@
+import type {
+  ActivityLogEntry,
+  AdaptiveAdjustment,
+  DifficultyLevel,
+  LeaderboardEntry,
+  LessonId,
+  StudentProgressState,
+  TopicPerformance,
+} from './types';
+
+export const DIFFICULTY_LABELS: Record<
+  DifficultyLevel,
+  { name: string; short: string; description: string }
+> = {
+  1: {
+    name: 'Level 1 · Dasar',
+    short: 'Dasar',
+    description: 'Bilangan 3 angka reguler untuk membangun percaya diri.',
+  },
+  2: {
+    name: 'Level 2 · Menengah',
+    short: 'Menengah',
+    description: 'Bilangan dengan belasan (11–19) dan angka 0 di satuan.',
+  },
+  3: {
+    name: 'Level 3 · Tantangan',
+    short: 'Tantangan',
+    description: 'Angka 0 di tengah (seperti 309, 707), 1.000, dan berpikir kritis.',
+  },
+};
+
+export function getStudentRankTitle(xp: number): {
+  level: number;
+  title: string;
+  nextLevelXp: number;
+  progressPercent: number;
+} {
+  const tiers = [
+    { min: 0, max: 150, level: 1, title: 'Penjelajah Angka' },
+    { min: 150, max: 350, level: 2, title: 'Sahabat Kubus Satuan' },
+    { min: 350, max: 600, level: 3, title: 'Jagoan Ratusan' },
+    { min: 600, max: 950, level: 4, title: 'Kapten Nilai Tempat' },
+    { min: 950, max: 1500, level: 5, title: 'Master Bilangan 1.000' },
+  ];
+
+  for (const tier of tiers) {
+    if (xp < tier.max) {
+      const span = tier.max - tier.min;
+      const pct = Math.min(100, Math.max(0, Math.round(((xp - tier.min) / span) * 100)));
+      return {
+        level: tier.level,
+        title: tier.title,
+        nextLevelXp: tier.max,
+        progressPercent: pct,
+      };
+    }
+  }
+
+  return {
+    level: 5,
+    title: 'Master Bilangan 1.000',
+    nextLevelXp: 1500,
+    progressPercent: 100,
+  };
+}
+
+/**
+ * Mesin adaptif murni: menentukan apakah tingkat kesulitan naik, tetap, atau turun
+ * berdasarkan performa terbaru siswa (runtunan benar/salah dan penggunaan petunjuk).
+ */
+export function evaluateAdaptiveDifficulty(
+  topic: TopicPerformance,
+  isCorrect: boolean,
+  usedHint: boolean,
+): { updatedTopic: TopicPerformance; adjustment: AdaptiveAdjustment } {
+  const prevDiff = topic.difficulty;
+  const nextAttempts = topic.attempts + 1;
+  const nextCorrect = topic.correct + (isCorrect ? 1 : 0);
+  const nextHints = topic.hintsUsed + (usedHint ? 1 : 0);
+
+  // Jawaban benar tanpa petunjuk dihitung menuju promosi level
+  const nextConsecutiveCorrect = isCorrect ? (usedHint ? topic.consecutiveCorrect : topic.consecutiveCorrect + 1) : 0;
+  const nextConsecutiveWrong = isCorrect ? 0 : topic.consecutiveWrong + 1;
+
+  let nextDiff: DifficultyLevel = prevDiff;
+  let changed: AdaptiveAdjustment['changed'] = 'same';
+  let reasonId = 'Tingkat kesulitan tetap sesuai kemampuan saat ini.';
+
+  if (nextConsecutiveCorrect >= 3 && prevDiff < 3) {
+    nextDiff = (prevDiff + 1) as DifficultyLevel;
+    changed = 'up';
+    reasonId = `Hebat! 3 jawaban benar berturut-turut tanpa bantuan. Tantangan naik ke ${DIFFICULTY_LABELS[nextDiff].short}!`;
+  } else if (nextConsecutiveWrong >= 2 && prevDiff > 1) {
+    nextDiff = (prevDiff - 1) as DifficultyLevel;
+    changed = 'down';
+    reasonId = `Ayo mantapkan dasarnya dulu! Soal disesuaikan ke tingkat ${DIFFICULTY_LABELS[nextDiff].short} dengan panduan lebih jelas.`;
+  }
+
+  const updatedTopic: TopicPerformance = {
+    ...topic,
+    difficulty: nextDiff,
+    attempts: nextAttempts,
+    correct: nextCorrect,
+    consecutiveCorrect: changed === 'up' ? 0 : nextConsecutiveCorrect,
+    consecutiveWrong: changed === 'down' ? 0 : nextConsecutiveWrong,
+    hintsUsed: nextHints,
+    lastPracticedAt: new Date().toISOString(),
+  };
+
+  return {
+    updatedTopic,
+    adjustment: {
+      previousDifficulty: prevDiff,
+      nextDifficulty: nextDiff,
+      changed,
+      reasonId,
+    },
+  };
+}
+
+export function calculateAnswerReward(
+  difficulty: DifficultyLevel,
+  isCorrect: boolean,
+  usedHint: boolean,
+  currentStreak: number,
+): { xp: number; stars: number } {
+  if (!isCorrect) {
+    return { xp: 0, stars: 0 };
+  }
+  const baseXp = difficulty === 1 ? 15 : difficulty === 2 ? 22 : 30;
+  const hintPenalty = usedHint ? 5 : 0;
+  const streakBonus = currentStreak >= 3 ? 5 : 0;
+  const xp = Math.max(10, baseXp - hintPenalty + streakBonus);
+  const stars = usedHint ? 1 : difficulty === 3 ? 3 : 2;
+  return { xp, stars };
+}
+
+export function calculateQuizSummaryReward(
+  correctCount: number,
+  totalCount: number,
+  difficulty: DifficultyLevel,
+): { scorePercent: number; starsEarned: number; xpEarned: number } {
+  const safeTotal = Math.max(1, totalCount);
+  const scorePercent = Math.round((correctCount / safeTotal) * 100);
+  const starsEarned = scorePercent >= 90 ? 3 : scorePercent >= 70 ? 2 : scorePercent >= 40 ? 1 : 0;
+  const multiplier = difficulty === 1 ? 1 : difficulty === 2 ? 1.25 : 1.5;
+  const xpEarned = Math.round(correctCount * 20 * multiplier + (scorePercent === 100 ? 40 : 0));
+  return { scorePercent, starsEarned, xpEarned };
+}
+
+export function computeUnlockedBadges(state: StudentProgressState): string[] {
+  const unlocked = new Set<string>(state.unlockedBadgeIds);
+
+  if (state.topics['kubus-nilai-tempat'].lessonsCompleted >= 1) {
+    unlocked.add('penghitung-kubus');
+  }
+  if (state.topics['membaca-bilangan'].lessonsCompleted >= 1) {
+    unlocked.add('pembaca-hebat');
+  }
+  if (state.topics['menulis-bilangan'].lessonsCompleted >= 1) {
+    unlocked.add('penulis-cermat');
+  }
+  if (state.topics['bentuk-panjang'].lessonsCompleted >= 1) {
+    unlocked.add('ahli-bentuk-panjang');
+  }
+  if (state.bestStreak >= 5 || state.currentStreak >= 5) {
+    unlocked.add('runtunan-api');
+  }
+
+  const anyHighQuiz =
+    Object.values(state.topics).some((t) => t.bestQuizScore >= 80) ||
+    state.activityLog.some((a) => a.type === 'kuis' && a.scorePercent >= 80);
+  if (anyHighQuiz) {
+    unlocked.add('juara-kuis');
+  }
+
+  const reachedChallenge = Object.values(state.topics).some((t) => t.difficulty === 3);
+  if (reachedChallenge) {
+    unlocked.add('master-seribu');
+  }
+
+  return Array.from(unlocked);
+}
+
+export function getTopicMasteryPercent(topic: TopicPerformance): number {
+  if (topic.attempts === 0 && topic.bestQuizScore === 0) return 0;
+  const practiceAccuracy = topic.attempts > 0 ? (topic.correct / topic.attempts) * 100 : 0;
+  const completionBoost = topic.lessonsCompleted > 0 ? 20 : 0;
+  const quizWeight = topic.bestQuizScore > 0 ? topic.bestQuizScore * 0.45 : practiceAccuracy * 0.45;
+  const raw = practiceAccuracy * 0.4 + quizWeight + completionBoost;
+  return Math.min(100, Math.round(raw));
+}
+
+export function getOverallMastery(state: StudentProgressState): {
+  overallMasteryPercent: number;
+  totalAttempts: number;
+  totalCorrect: number;
+  accuracyPercent: number;
+  completedLessonsCount: number;
+} {
+  const topics = Object.values(state.topics);
+  const totalAttempts = topics.reduce((sum, t) => sum + t.attempts, 0);
+  const totalCorrect = topics.reduce((sum, t) => sum + t.correct, 0);
+  const accuracyPercent = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+  const completedLessonsCount = topics.filter((t) => t.lessonsCompleted > 0).length;
+  const overallMasteryPercent = Math.round(
+    topics.reduce((sum, t) => sum + getTopicMasteryPercent(t), 0) / topics.length,
+  );
+
+  return {
+    overallMasteryPercent,
+    totalAttempts,
+    totalCorrect,
+    accuracyPercent,
+    completedLessonsCount,
+  };
+}
+
+export const CLASSMATE_LEADERBOARD: LeaderboardEntry[] = [
+  {
+    id: 'dayu',
+    name: 'Dayu Lestari',
+    className: 'Kelas 3A',
+    avatarColor: 'emerald',
+    xp: 640,
+    weeklyXp: 245,
+    stars: 42,
+    streak: 7,
+  },
+  {
+    id: 'amir',
+    name: 'Amir Pratama',
+    className: 'Kelas 3A',
+    avatarColor: 'amber',
+    xp: 510,
+    weeklyXp: 190,
+    stars: 35,
+    streak: 5,
+  },
+  {
+    id: 'siti',
+    name: 'Siti Rahma',
+    className: 'Kelas 3B',
+    avatarColor: 'indigo',
+    xp: 430,
+    weeklyXp: 165,
+    stars: 30,
+    streak: 4,
+  },
+  {
+    id: 'beni',
+    name: 'Beni Wijaya',
+    className: 'Kelas 3A',
+    avatarColor: 'rose',
+    xp: 315,
+    weeklyXp: 120,
+    stars: 22,
+    streak: 3,
+  },
+  {
+    id: 'lani',
+    name: 'Lani Kartika',
+    className: 'Kelas 3B',
+    avatarColor: 'sky',
+    xp: 220,
+    weeklyXp: 95,
+    stars: 16,
+    streak: 2,
+  },
+  {
+    id: 'edo',
+    name: 'Edo Saputra',
+    className: 'Kelas 3A',
+    avatarColor: 'emerald',
+    xp: 145,
+    weeklyXp: 65,
+    stars: 11,
+    streak: 1,
+  },
+];
+
+export function buildRankedLeaderboard(
+  state: StudentProgressState,
+  timeframe: 'weekly' | 'all-time',
+): LeaderboardEntry[] {
+  const userEntry: LeaderboardEntry = {
+    id: 'current-student',
+    name: state.profile.name,
+    className: state.profile.className,
+    avatarColor: state.profile.avatarColor,
+    xp: state.xp,
+    weeklyXp: state.weeklyXp,
+    stars: state.stars,
+    streak: state.bestStreak,
+    isCurrentUser: true,
+  };
+
+  const combined = [...CLASSMATE_LEADERBOARD, userEntry];
+  return combined.sort((a, b) => {
+    const scoreA = timeframe === 'weekly' ? a.weeklyXp : a.xp;
+    const scoreB = timeframe === 'weekly' ? b.weeklyXp : b.xp;
+    if (scoreB !== scoreA) return scoreB - scoreA;
+    return b.stars - a.stars;
+  });
+}
+
+export function createInitialProgressState(): StudentProgressState {
+  const now = new Date();
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+
+  const initial: StudentProgressState = {
+    profile: {
+      name: 'Rafi',
+      className: 'Kelas 3A',
+      avatarColor: 'sky',
+      dailyGoalQuestions: 10,
+    },
+    xp: 260,
+    weeklyXp: 130,
+    stars: 19,
+    currentStreak: 2,
+    bestStreak: 4,
+    todayQuestionsSolved: 3,
+    unlockedBadgeIds: ['penghitung-kubus'],
+    topics: {
+      'kubus-nilai-tempat': {
+        lessonId: 'kubus-nilai-tempat',
+        difficulty: 2,
+        attempts: 6,
+        correct: 5,
+        consecutiveCorrect: 2,
+        consecutiveWrong: 0,
+        hintsUsed: 1,
+        lessonsCompleted: 1,
+        bestQuizScore: 80,
+        lastPracticedAt: yesterday,
+      },
+      'membaca-bilangan': {
+        lessonId: 'membaca-bilangan',
+        difficulty: 1,
+        attempts: 4,
+        correct: 3,
+        consecutiveCorrect: 1,
+        consecutiveWrong: 0,
+        hintsUsed: 1,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: yesterday,
+      },
+      'menulis-bilangan': {
+        lessonId: 'menulis-bilangan',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'bentuk-panjang': {
+        lessonId: 'bentuk-panjang',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+    },
+    activityLog: [
+      {
+        id: 'seed-1',
+        timestamp: yesterday,
+        type: 'kuis',
+        lessonId: 'kubus-nilai-tempat',
+        title: 'Kuis Pelajaran 01: Kubus Satuan & Nilai Tempat',
+        scorePercent: 80,
+        correctCount: 4,
+        totalCount: 5,
+        xpEarned: 100,
+        starsEarned: 2,
+        difficulty: 1,
+        hintsUsed: 1,
+      },
+    ],
+  };
+
+  initial.unlockedBadgeIds = computeUnlockedBadges(initial);
+  return initial;
+}
+
+export function appendActivityLog(
+  log: ActivityLogEntry[],
+  entry: ActivityLogEntry,
+): ActivityLogEntry[] {
+  return [entry, ...log].slice(0, 20);
+}

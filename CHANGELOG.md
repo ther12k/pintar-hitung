@@ -1,0 +1,34 @@
+# Changelog
+
+Semua perubahan penting pada proyek **PintarHitung — Tutor Matematika SD** dicatat di berkas ini.
+
+## [0.2.0] - 2026-11-30
+
+### Ditambahkan
+- **Penjelasan Buku Per Halaman Berurutan (`Hal. 4 – 11`)**: Menambahkan komponen `TextbookPageGuide` dan struktur data `ORDERED_TEXTBOOK_PAGES` yang menyajikan foto halaman asli, penjelasan bahasa Indonesia ramah anak, 3 poin inti, audio pengucapan, serta contoh bilangan interaktif untuk setiap halaman dari Hal. 4 sampai Hal. 11.
+- **Laci Referensi Buku Diperkaya (`LessonWorkspace`)**: Menampilkan penjelasan dan poin inti halaman berdampingan dengan foto buku saat siswa membuka referensi halaman di dalam pelajaran.
+- **Pengujian Unit Urutan Halaman (`src/domain/curriculum.test.ts`)**: Memastikan kedelapan halaman tersusun tepat `4..11` dengan penjelasan, poin inti, contoh bilangan, dan tautan aset lengkap.
+- **ADR-0002**: Menambahkan `docs/adr/0002-page-by-page-textbook-guide.md`.
+
+## [0.1.0] - 2026-11-30
+
+### Ditambahkan
+- **Kurikulum Matematika SD Kelas III (Bahasa Indonesia)** untuk Bab 1 *Bilangan Cacah Sampai dengan 1.000* berdasarkan 8 halaman buku teks:
+  - Pelajaran 01: Kubus Satuan & Nilai Tempat (Jembatan Ilmu 75 m & 150 m, Perpustakaan Dayu, Aktivitas 1.1 hingga 1.000).
+  - Pelajaran 02: Membaca Bilangan Cacah (Tabel 1.1, aturan khusus seratus/belasan/nol, dan Latihan 1.1).
+  - Pelajaran 03: Menulis Lambang Bilangan (Peternakan Bebek Kakek Amir, Aktivitas 1.2, Tabel 1.2, papan angka sentuh tablet).
+  - Pelajaran 04: Bentuk Pendek, Panjang & Tulisan (Smart MATIKA Hal. 11 & soal berpikir kritis).
+- **Lab Kubus Satuan Interaktif (`BaseTenBlocks`)**: Manipulatif visual ratusan, puluhan, dan satuan dengan tombol sentuh tablet, uraian langsung, serta tombol baca suara bahasa Indonesia (`id-ID`).
+- **Panduan Langkah demi Langkah (`QuestionCard`)**: Petunjuk 3 tahap progresif yang terbuka otomatis saat jawaban keliru atau saat diminta siswa, menyorot nilai tempat terkait.
+- **Mesin Kesulitan Adaptif (`adaptiveEngine`)**: Penyesuaian otomatis 3 tingkat (*Dasar*, *Menengah*, *Tantangan*) berdasarkan performa siswa secara real-time.
+- **Gamifikasi & Papan Peringkat (`LeaderboardView`)**: Sistem XP, Bintang, Runtunan Benar, Gelar Level, 7 Lencana pencapaian, penyuntingan profil siswa, dan papan peringkat kelas (Minggu Ini & Semua Waktu).
+- **Kuis Setelah Pelajaran & Kuis Bab 1 (`QuizCenter`)**: Evaluasi 5 soal per pelajaran dan 8 soal tantangan Bab 1 dengan ulasan jawaban lengkap.
+- **Portal Orang Tua (`ParentDashboard`)**: Ringkasan penguasaan materi, akurasi, pengaturan target harian, penyesuaian level manual, saran pendampingan di rumah, dan riwayat aktivitas tersimpan di `localStorage`.
+- **Kerangka Unit Test (`src/domain/*.test.ts`)**: 14 pengujian otomatis berbasis `node:test` dan `tsx` (`npm test`).
+- **Dokumentasi Arsitektur**: Menambahkan `docs/adr/0001-architecture-and-adaptive-tutor.md`.
+
+### Disempurnakan
+- Tata letak panel kontrol `+`/`−` pada `BaseTenBlocks` dirapikan ke baris bawah tiap nampan nilai tempat agar label ratusan/puluhan/satuan tetap terbaca dalam satu baris di layar desktop dan tablet.
+- Menambahkan pratinjau langsung **Kotak Nilai Tempat** (*Ribuan / Ratusan / Puluhan / Satuan*) pada soal menulis lambang bilangan sesuai Aktivitas Kelompok 1.2 (Hal. 9).
+- Menambahkan `aria-label` spesifik pada setiap tombol pelajaran, kuis, dan pengatur level adaptif, serta memperbaiki pembungkusan teks pada kartu mata pelajaran di layar seluler.
+

@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  buildRankedLeaderboard,
+  calculateAnswerReward,
+  calculateQuizSummaryReward,
+  computeUnlockedBadges,
+  createInitialProgressState,
+  evaluateAdaptiveDifficulty,
+  getOverallMastery,
+} from './adaptiveEngine';
+import type { TopicPerformance } from './types';
+
+function makeTopic(overrides: Partial<TopicPerformance> = {}): TopicPerformance {
+  return {
+    lessonId: 'membaca-bilangan',
+    difficulty: 1,
+    attempts: 0,
+    correct: 0,
+    consecutiveCorrect: 0,
+    consecutiveWrong: 0,
+    hintsUsed: 0,
+    lessonsCompleted: 0,
+    bestQuizScore: 0,
+    lastPracticedAt: null,
+    ...overrides,
+  };
+}
+
+test('adaptive engine promotes difficulty after 3 consecutive unassisted correct answers', () => {
+  let topic = makeTopic({ difficulty: 1 });
+  let res = evaluateAdaptiveDifficulty(topic, true, false);
+  assert.equal(res.adjustment.changed, 'same');
+  assert.equal(res.updatedTopic.consecutiveCorrect, 1);
+
+  res = evaluateAdaptiveDifficulty(res.updatedTopic, true, false);
+  assert.equal(res.adjustment.changed, 'same');
+  assert.equal(res.updatedTopic.consecutiveCorrect, 2);
+
+  res = evaluateAdaptiveDifficulty(res.updatedTopic, true, false);
+  assert.equal(res.adjustment.changed, 'up');
+  assert.equal(res.updatedTopic.difficulty, 2);
+  assert.equal(res.updatedTopic.consecutiveCorrect, 0);
+});
+
+test('adaptive engine does not promote when hints were used on the answer', () => {
+  const topic = makeTopic({ difficulty: 1, consecutiveCorrect: 2 });
+  const res = evaluateAdaptiveDifficulty(topic, true, true);
+  assert.equal(res.adjustment.changed, 'same');
+  assert.equal(res.updatedTopic.difficulty, 1);
+  assert.equal(res.updatedTopic.hintsUsed, 1);
+});
+
+test('adaptive engine steps down difficulty after 2 consecutive wrong answers above level 1', () => {
+  let topic = makeTopic({ difficulty: 3 });
+  let res = evaluateAdaptiveDifficulty(topic, false, false);
+  assert.equal(res.adjustment.changed, 'same');
+  assert.equal(res.updatedTopic.consecutiveWrong, 1);
+
+  res = evaluateAdaptiveDifficulty(res.updatedTopic, false, false);
+  assert.equal(res.adjustment.changed, 'down');
+  assert.equal(res.updatedTopic.difficulty, 2);
+  assert.equal(res.updatedTopic.consecutiveWrong, 0);
+});
+
+test('reward and quiz summary calculators compute accurate XP and stars', () => {
+  assert.deepEqual(calculateAnswerReward(1, false, false, 0), { xp: 0, stars: 0 });
+  assert.deepEqual(calculateAnswerReward(2, true, false, 3), { xp: 27, stars: 2 });
+  assert.deepEqual(calculateAnswerReward(3, true, true, 0), { xp: 25, stars: 1 });
+
+  const perfectQuiz = calculateQuizSummaryReward(5, 5, 2);
+  assert.equal(perfectQuiz.scorePercent, 100);
+  assert.equal(perfectQuiz.starsEarned, 3);
+  assert.equal(perfectQuiz.xpEarned, 165);
+});
+
+test('leaderboard ranks student dynamically based on live XP', () => {
+  const state = createInitialProgressState();
+  state.xp = 900;
+  state.weeklyXp = 500;
+  const rankedAll = buildRankedLeaderboard(state, 'all-time');
+  assert.equal(rankedAll[0].isCurrentUser, true);
+  assert.equal(rankedAll[0].name, state.profile.name);
+
+  const rankedWeekly = buildRankedLeaderboard(state, 'weekly');
+  assert.equal(rankedWeekly[0].isCurrentUser, true);
+});
+
+test('badge unlocks and overall mastery react to state updates', () => {
+  const state = createInitialProgressState();
+  state.bestStreak = 6;
+  state.topics['bentuk-panjang'].difficulty = 3;
+  state.topics['bentuk-panjang'].lessonsCompleted = 1;
+  const badges = computeUnlockedBadges(state);
+  assert.ok(badges.includes('runtunan-api'));
+  assert.ok(badges.includes('master-seribu'));
+  assert.ok(badges.includes('ahli-bentuk-panjang'));
+
+  const summary = getOverallMastery(state);
+  assert.ok(summary.overallMasteryPercent > 0);
+  assert.equal(summary.completedLessonsCount, 2);
+});

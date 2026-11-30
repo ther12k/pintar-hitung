@@ -1,0 +1,410 @@
+import { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  RotateCcw,
+  Sparkles,
+  Star,
+  Trophy,
+  XCircle,
+} from 'lucide-react';
+import { motion } from 'motion/react';
+import {
+  calculateQuizSummaryReward,
+  DIFFICULTY_LABELS,
+} from '../domain/adaptiveEngine';
+import { getLessonById, LESSONS } from '../domain/curriculum';
+import { generateChapterQuiz, generatePracticeSet } from '../domain/questionGenerator';
+import type {
+  DifficultyLevel,
+  LessonId,
+  MathQuestion,
+  StudentProgressState,
+} from '../domain/types';
+import { QuestionCard } from './QuestionCard';
+
+interface QuizCenterProps {
+  progress: StudentProgressState;
+  initialTarget: LessonId | 'bab-1' | null;
+  onClearInitialTarget: () => void;
+  onCompleteQuiz: (params: {
+    target: LessonId | 'bab-1';
+    title: string;
+    correctCount: number;
+    totalCount: number;
+    scorePercent: number;
+    xpEarned: number;
+    starsEarned: number;
+    hintsUsed: number;
+    difficulty: DifficultyLevel;
+  }) => void;
+  onOpenLeaderboard: () => void;
+}
+
+interface QuizAnswerRecord {
+  question: MathQuestion;
+  isCorrect: boolean;
+  usedHint: boolean;
+  answer: string;
+}
+
+export function QuizCenter({
+  progress,
+  initialTarget,
+  onClearInitialTarget,
+  onCompleteQuiz,
+  onOpenLeaderboard,
+}: QuizCenterProps) {
+  const [activeTarget, setActiveTarget] = useState<LessonId | 'bab-1' | null>(null);
+  const [questions, setQuestions] = useState<MathQuestion[]>([]);
+  const [currentIdx, setCurrentIdx] = useState<number>(0);
+  const [records, setRecords] = useState<QuizAnswerRecord[]>([]);
+  const [quizDifficulty, setQuizDifficulty] = useState<DifficultyLevel>(1);
+  const [quizResult, setQuizResult] = useState<{
+    scorePercent: number;
+    starsEarned: number;
+    xpEarned: number;
+    title: string;
+  } | null>(null);
+
+  const launchQuiz = (target: LessonId | 'bab-1') => {
+    const seed = Math.floor(Date.now() / 1000) % 10000;
+    if (target === 'bab-1') {
+      const diffs: Record<LessonId, DifficultyLevel> = {
+        'kubus-nilai-tempat': progress.topics['kubus-nilai-tempat'].difficulty,
+        'membaca-bilangan': progress.topics['membaca-bilangan'].difficulty,
+        'menulis-bilangan': progress.topics['menulis-bilangan'].difficulty,
+        'bentuk-panjang': progress.topics['bentuk-panjang'].difficulty,
+      };
+      const avgDiff = Math.round(
+        (diffs['kubus-nilai-tempat'] +
+          diffs['membaca-bilangan'] +
+          diffs['menulis-bilangan'] +
+          diffs['bentuk-panjang']) /
+          4,
+      ) as DifficultyLevel;
+      setQuestions(generateChapterQuiz(diffs, seed));
+      setQuizDifficulty(avgDiff);
+    } else {
+      const diff = progress.topics[target].difficulty;
+      setQuestions(generatePracticeSet(target, diff, 5, seed));
+      setQuizDifficulty(diff);
+    }
+    setActiveTarget(target);
+    setCurrentIdx(0);
+    setRecords([]);
+    setQuizResult(null);
+  };
+
+  useEffect(() => {
+    if (initialTarget) {
+      launchQuiz(initialTarget);
+      onClearInitialTarget();
+    }
+  }, [initialTarget]);
+
+  const activeTitle =
+    activeTarget === 'bab-1'
+      ? 'Kuis Tantangan Bab 1: Bilangan Cacah 1.000'
+      : activeTarget
+        ? `Kuis ${getLessonById(activeTarget).code}: ${getLessonById(activeTarget).shortTitle}`
+        : '';
+
+  const handleAnswered = (result: { isCorrect: boolean; usedHint: boolean; answer: string }) => {
+    const currentQ = questions[currentIdx];
+    if (!currentQ) return;
+    setRecords((prev) => [...prev, { question: currentQ, ...result }]);
+  };
+
+  const handleNext = () => {
+    const nextIdx = currentIdx + 1;
+    if (nextIdx >= questions.length) {
+      const correctCount = records.filter((r) => r.isCorrect).length;
+      const hintsUsed = records.filter((r) => r.usedHint).length;
+      const summary = calculateQuizSummaryReward(correctCount, questions.length, quizDifficulty);
+      if (activeTarget) {
+        onCompleteQuiz({
+          target: activeTarget,
+          title: activeTitle,
+          correctCount,
+          totalCount: questions.length,
+          scorePercent: summary.scorePercent,
+          xpEarned: summary.xpEarned,
+          starsEarned: summary.starsEarned,
+          hintsUsed,
+          difficulty: quizDifficulty,
+        });
+      }
+      setQuizResult({
+        ...summary,
+        title: activeTitle,
+      });
+      return;
+    }
+    setCurrentIdx(nextIdx);
+  };
+
+  // Screen A: Quiz Result Summary
+  if (quizResult && activeTarget) {
+    const correctCount = records.filter((r) => r.isCorrect).length;
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-3xl mx-auto space-y-6"
+      >
+        <div className="rounded-3xl bg-white border border-slate-200 p-7 sm:p-9 text-center space-y-6 shadow-xs">
+          {/* Earned Stars */}
+          <div className="flex items-center justify-center gap-3" aria-label={`Meraih ${quizResult.starsEarned} dari 3 bintang`}>
+            {[1, 2, 3].map((n) => (
+              <Star
+                key={n}
+                className={`w-11 h-11 transition-transform ${
+                  n <= quizResult.starsEarned
+                    ? 'text-amber-500 fill-amber-400 scale-110'
+                    : 'text-slate-200 fill-slate-100'
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="text-sm font-bold text-sky-700">{quizResult.title}</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">
+              {quizResult.scorePercent >= 80
+                ? `Luar Biasa, ${progress.profile.name}!`
+                : quizResult.scorePercent >= 60
+                  ? `Bagus Sekali, ${progress.profile.name}!`
+                  : 'Terus Semangat Berlatih!'}
+            </h1>
+            <p className="text-sm text-slate-600">
+              Skor kamu langsung tercatat di Papan Peringkat dan Portal Orang Tua.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 max-w-lg mx-auto">
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+              <p className="font-mono text-3xl font-extrabold text-slate-900 tabular-nums">
+                {quizResult.scorePercent}%
+              </p>
+              <p className="text-xs text-slate-500 mt-1">Nilai Kuis</p>
+            </div>
+            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+              <p className="font-mono text-3xl font-extrabold text-emerald-700 tabular-nums">
+                {correctCount}/{questions.length}
+              </p>
+              <p className="text-xs text-emerald-800 mt-1">Benar</p>
+            </div>
+            <div className="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+              <p className="font-mono text-3xl font-extrabold text-sky-700 tabular-nums">
+                +{quizResult.xpEarned}
+              </p>
+              <p className="text-xs text-sky-800 mt-1">XP Poin</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onOpenLeaderboard}
+              className="min-h-[50px] px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <Trophy className="w-4 h-4" />
+              Cek Papan Peringkat
+            </button>
+            <button
+              type="button"
+              onClick={() => launchQuiz(activeTarget)}
+              className="min-h-[50px] px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Ulangi Kuis
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTarget(null);
+                setQuizResult(null);
+              }}
+              className="min-h-[50px] px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold transition-colors whitespace-nowrap"
+            >
+              Pilih Kuis Lain
+            </button>
+          </div>
+        </div>
+
+        {/* Review Breakdown */}
+        <div className="rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
+          <h2 className="font-display text-lg font-bold text-slate-900">Ringkasan Jawaban Kuis</h2>
+          <ul className="divide-y divide-slate-100">
+            {records.map((rec, idx) => (
+              <li key={rec.question.id} className="py-3 flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  {rec.isCorrect ? (
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  ) : (
+                    <XCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+                  )}
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {idx + 1}. {rec.question.prompt}
+                    </p>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Jawaban benar: <strong className="text-slate-900">{rec.question.correctAnswer}</strong>
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-semibold text-slate-500 whitespace-nowrap shrink-0">
+                  {rec.isCorrect ? 'Tepat' : 'Perlu Latihan'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </motion.div>
+    );
+  }
+
+  // Screen B: Active Quiz Runner
+  if (activeTarget && questions[currentIdx]) {
+    return (
+      <div className="max-w-3xl mx-auto space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveTarget(null)}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Keluar Kuis
+          </button>
+
+          <div className="text-right">
+            <p className="font-display font-bold text-base text-slate-900">{activeTitle}</p>
+            <p className="text-xs text-slate-500 tabular-nums">
+              Soal {currentIdx + 1} dari {questions.length}
+            </p>
+          </div>
+        </div>
+
+        {/* Progress Segments */}
+        <div className="flex items-center gap-1.5">
+          {questions.map((q, idx) => {
+            const doneRecord = records[idx];
+            let barColor = 'bg-slate-200';
+            if (doneRecord) {
+              barColor = doneRecord.isCorrect ? 'bg-emerald-500' : 'bg-rose-400';
+            } else if (idx === currentIdx) {
+              barColor = 'bg-sky-600';
+            }
+            return <div key={q.id} className={`h-2.5 flex-1 rounded-full ${barColor}`} />;
+          })}
+        </div>
+
+        <QuestionCard
+          question={questions[currentIdx]}
+          questionNumber={currentIdx + 1}
+          totalQuestions={questions.length}
+          onAnswered={handleAnswered}
+          onNext={handleNext}
+          nextLabel={currentIdx + 1 >= questions.length ? 'Selesai & Lihat Nilai' : 'Lanjut Soal'}
+        />
+      </div>
+    );
+  }
+
+  // Screen C: Quiz Hub
+  return (
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-sky-700">Evaluasi Setelah Pelajaran</p>
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">
+          Kuis Matematika Kelas 3
+        </h1>
+        <p className="text-base text-slate-600 max-w-2xl">
+          Uji pemahamanmu setelah belajar untuk meraih hingga 3 bintang, bonus XP, dan naik peringkat di kelas!
+        </p>
+      </div>
+
+      {/* Featured Full Chapter 1 Quiz */}
+      <section className="rounded-3xl bg-sky-600 text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-2 max-w-2xl">
+          <div className="flex items-center gap-2 text-xs font-semibold text-sky-100">
+            <span>Kuis Gabungan Bab 1</span>
+            <span aria-hidden="true">·</span>
+            <span>8 Soal Adaptif</span>
+            <span aria-hidden="true">·</span>
+            <span>Bonus +40 XP jika 100%</span>
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold">
+            Kuis Tantangan Bilangan Cacah 1.000
+          </h2>
+          <p className="text-sm sm:text-base text-sky-100 leading-relaxed">
+            Mencakup seluruh materi dari 8 halaman buku: Kubus Satuan, Membaca Bilangan, Menulis
+            Lambang Bilangan, hingga Bentuk Panjang Smart MATIKA.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => launchQuiz('bab-1')}
+          className="min-h-[54px] px-7 py-3.5 rounded-2xl bg-white hover:bg-sky-50 text-sky-800 text-base font-extrabold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 shadow-sm"
+        >
+          <Sparkles className="w-5 h-5 text-amber-500" />
+          Mulai Kuis Bab 1
+        </button>
+      </section>
+
+      {/* Per-Lesson Quizzes */}
+      <section className="space-y-4">
+        <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+          Kuis Per Pelajaran (5 Soal)
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {LESSONS.map((lesson) => {
+            const perf = progress.topics[lesson.id];
+            const diffInfo = DIFFICULTY_LABELS[perf.difficulty];
+            return (
+              <div
+                key={lesson.id}
+                className="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="space-y-1">
+                  <p className="text-xs text-slate-500">
+                    <span className="font-bold text-sky-700">{lesson.code}</span> · Tingkat{' '}
+                    {diffInfo.short}
+                    {perf.bestQuizScore > 0 && (
+                      <>
+                        {' · '}
+                        <span className="font-bold text-emerald-700 tabular-nums">
+                          Nilai Terbaik {perf.bestQuizScore}%
+                        </span>
+                      </>
+                    )}
+                  </p>
+                  <h3 className="font-display text-lg font-bold text-slate-900">
+                    {lesson.title}
+                  </h3>
+                </div>
+
+                <button
+                  type="button"
+                  aria-label={`Mulai Kuis ${lesson.title}`}
+                  onClick={() => launchQuiz(lesson.id)}
+                  className="min-h-[48px] px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <ClipboardCheck className="w-4 h-4" />
+                  Mulai Kuis
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

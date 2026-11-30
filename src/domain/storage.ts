@@ -1,0 +1,56 @@
+import { createInitialProgressState } from './adaptiveEngine';
+import type { StudentProgressState } from './types';
+
+const STORAGE_KEY = 'pintarhitung_sd3_progress_v1';
+
+export function loadProgressState(): StudentProgressState {
+  if (typeof window === 'undefined') {
+    return createInitialProgressState();
+  }
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return createInitialProgressState();
+    }
+    const parsed = JSON.parse(raw) as Partial<StudentProgressState>;
+    const fallback = createInitialProgressState();
+    if (!parsed || !parsed.profile || !parsed.topics) {
+      return fallback;
+    }
+    return {
+      ...fallback,
+      ...parsed,
+      profile: {
+        ...fallback.profile,
+        ...parsed.profile,
+      },
+      topics: {
+        ...fallback.topics,
+        ...parsed.topics,
+      },
+      unlockedBadgeIds: Array.isArray(parsed.unlockedBadgeIds)
+        ? parsed.unlockedBadgeIds
+        : fallback.unlockedBadgeIds,
+      activityLog: Array.isArray(parsed.activityLog)
+        ? parsed.activityLog
+        : fallback.activityLog,
+    };
+  } catch {
+    return createInitialProgressState();
+  }
+}
+
+export function saveProgressState(state: StudentProgressState): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Abaikan kuota penyimpanan penuh tanpa mengganggu pembelajaran
+  }
+}
+
+export function resetProgressState(): StudentProgressState {
+  const fresh = createInitialProgressState();
+  saveProgressState(fresh);
+  return fresh;
+}
