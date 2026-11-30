@@ -29,7 +29,11 @@ import { PatternExplorer } from './PatternVisual';
 import { QuestionCard } from './QuestionCard';
 
 const BAB2_LESSON_PRESETS: Record<
-  'pola-warna-bentuk' | 'pola-membesar-mengecil' | 'pola-bertambah-berkurang',
+  | 'pola-warna-bentuk'
+  | 'pola-membesar-mengecil'
+  | 'pola-bertambah-berkurang'
+  | 'pola-bilangan-membesar-mengecil'
+  | 'pola-bilangan-genap-ganjil',
   Array<NonNullable<LessonConceptSlide['patternPresetId']>>
 > = {
   'pola-warna-bentuk': ['warna-lingkaran', 'bentuk-bintang', 'segitiga-lingkaran'],
@@ -40,6 +44,12 @@ const BAB2_LESSON_PRESETS: Record<
     'semangka-berkurang',
     'kotak-asesmen',
   ],
+  'pola-bilangan-membesar-mengecil': [
+    'pola-angka-plus4',
+    'pola-angka-minus6',
+    'pola-stroberi-amir',
+  ],
+  'pola-bilangan-genap-ganjil': ['pola-genap-ganjil', 'pola-angka-plus4'],
 };
 
 interface LessonWorkspaceProps {
@@ -369,7 +379,9 @@ export function LessonWorkspace({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="font-display text-lg font-bold text-slate-900">
-                      {isBab2 ? 'Eksplorasi Pola Gambar Interaktif' : 'Coba Susun Kubus & Nilai Tempat'}
+                      {isBab2
+                        ? 'Eksplorasi Pola Gambar & Bilangan Interaktif'
+                        : 'Coba Susun Kubus & Nilai Tempat'}
                     </h3>
                     <p className="text-xs text-slate-500">
                       {isBab2

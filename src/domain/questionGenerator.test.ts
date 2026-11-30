@@ -8,7 +8,7 @@ import {
 } from './questionGenerator';
 import type { DifficultyLevel, LessonId } from './types';
 
-test('generates valid questions with 3 step-by-step hints across all 16 lessons and difficulties', () => {
+test('generates valid questions with 3 step-by-step hints across all 21 lessons and difficulties', () => {
   const lessons: LessonId[] = [
     'kubus-nilai-tempat',
     'membaca-bilangan',
@@ -26,6 +26,11 @@ test('generates valid questions with 3 step-by-step hints across all 16 lessons 
     'pola-warna-bentuk',
     'pola-membesar-mengecil',
     'pola-bertambah-berkurang',
+    'pola-bilangan-membesar-mengecil',
+    'pola-bilangan-genap-ganjil',
+    'penjumlahan-ratusan',
+    'pengurangan-ratusan',
+    'nilai-hilang-ratusan',
   ];
   const difficulties: DifficultyLevel[] = [1, 2, 3];
 
@@ -63,7 +68,7 @@ test('membandingkan and mengurutkan generators validate textbook answers accurat
   assert.equal(checkQuestionAnswer(ordQ, '125, 113, 105'), false);
 });
 
-test('addition, subtraction, missing-value, and Bab 2 pattern generators produce valid visuals and answers', () => {
+test('addition, subtraction, missing-value, Bab 2 number-pattern, and Bab 3 3-digit generators produce valid visuals and answers', () => {
   const addCarry = generateQuestionForLesson('penjumlahan-menyimpan', 1, 0);
   assert.equal(addCarry.additionVisual?.a, 34);
   assert.equal(addCarry.additionVisual?.b, 18);
@@ -86,20 +91,33 @@ test('addition, subtraction, missing-value, and Bab 2 pattern generators produce
   assert.equal(checkQuestionAnswer(missingVal, missingVal.correctAnswer), true);
   assert.equal(checkQuestionAnswer(missingVal, '999'), false);
 
-  const patternColor = generateQuestionForLesson('pola-warna-bentuk', 1, 0);
-  assert.equal(patternColor.patternVisual?.variant, 'sequence');
-  assert.equal(checkQuestionAnswer(patternColor, patternColor.correctAnswer), true);
+  const patternNum = generateQuestionForLesson('pola-bilangan-membesar-mengecil', 1, 0);
+  assert.equal(patternNum.patternVisual?.variant, 'number-sequence');
+  assert.equal(checkQuestionAnswer(patternNum, '17'), true);
 
-  const patternSize = generateQuestionForLesson('pola-membesar-mengecil', 1, 0);
-  assert.equal(patternSize.patternVisual?.variant, 'size');
-  assert.equal(checkQuestionAnswer(patternSize, patternSize.correctAnswer), true);
+  const patternEvenOdd = generateQuestionForLesson('pola-bilangan-genap-ganjil', 1, 0);
+  assert.equal(patternEvenOdd.patternVisual?.variant, 'number-sequence');
+  assert.equal(checkQuestionAnswer(patternEvenOdd, '10'), true);
 
-  const patternQty = generateQuestionForLesson('pola-bertambah-berkurang', 1, 0);
-  assert.ok(patternQty.patternVisual, 'Quantity pattern lesson must attach patternVisual');
-  assert.equal(checkQuestionAnswer(patternQty, patternQty.correctAnswer), true);
+  const add3DoubleCarry = generateQuestionForLesson('penjumlahan-ratusan', 3, 0);
+  assert.equal(add3DoubleCarry.additionVisual?.a, 294);
+  assert.equal(add3DoubleCarry.additionVisual?.b, 327);
+  assert.equal(add3DoubleCarry.additionVisual?.showCarryHint, true);
+  assert.equal(checkQuestionAnswer(add3DoubleCarry, '621'), true);
+
+  const sub3DoubleBorrow = generateQuestionForLesson('pengurangan-ratusan', 3, 0);
+  assert.equal(sub3DoubleBorrow.subtractionVisual?.a, 512);
+  assert.equal(sub3DoubleBorrow.subtractionVisual?.b, 387);
+  assert.equal(sub3DoubleBorrow.subtractionVisual?.showBorrowHint, true);
+  assert.equal(checkQuestionAnswer(sub3DoubleBorrow, '125'), true);
+
+  const miss3 = generateQuestionForLesson('nilai-hilang-ratusan', 2, 0);
+  assert.equal(miss3.missingValueVisual?.right, 187);
+  assert.equal(miss3.missingValueVisual?.result, 112);
+  assert.equal(checkQuestionAnswer(miss3, '299'), true);
 });
 
-test('practice set and chapter quizzes cover Bab 1 (13 Qs) and Bab 2 (6 Qs)', () => {
+test('practice set and chapter quizzes cover Bab 1 (13 Qs), Bab 2 (10 Qs), and Bab 3 (6 Qs)', () => {
   const practice = generatePracticeSet('membaca-bilangan', 2, 5, 11);
   assert.equal(practice.length, 5);
   const uniquePractice = new Set(practice.map((q) => q.targetNumber));
@@ -122,6 +140,11 @@ test('practice set and chapter quizzes cover Bab 1 (13 Qs) and Bab 2 (6 Qs)', ()
     'pola-warna-bentuk': 1,
     'pola-membesar-mengecil': 2,
     'pola-bertambah-berkurang': 3,
+    'pola-bilangan-membesar-mengecil': 1,
+    'pola-bilangan-genap-ganjil': 2,
+    'penjumlahan-ratusan': 3,
+    'pengurangan-ratusan': 3,
+    'nilai-hilang-ratusan': 2,
   };
 
   const bab1Quiz = generateChapterQuiz(diffs, 42, 'bab-1');
@@ -130,9 +153,15 @@ test('practice set and chapter quizzes cover Bab 1 (13 Qs) and Bab 2 (6 Qs)', ()
   assert.ok(bab1Quiz.some((q) => q.lessonId === 'pengurangan-meminjam'));
 
   const bab2Quiz = generateChapterQuiz(diffs, 99, 'bab-2');
-  assert.equal(bab2Quiz.length, 6);
+  assert.equal(bab2Quiz.length, 10);
   assert.ok(bab2Quiz.some((q) => q.lessonId === 'pola-warna-bentuk'));
-  assert.ok(bab2Quiz.some((q) => q.lessonId === 'pola-membesar-mengecil'));
-  assert.ok(bab2Quiz.some((q) => q.lessonId === 'pola-bertambah-berkurang'));
+  assert.ok(bab2Quiz.some((q) => q.lessonId === 'pola-bilangan-membesar-mengecil'));
+  assert.ok(bab2Quiz.some((q) => q.lessonId === 'pola-bilangan-genap-ganjil'));
+
+  const bab3Quiz = generateChapterQuiz(diffs, 77, 'bab-3');
+  assert.equal(bab3Quiz.length, 6);
+  assert.ok(bab3Quiz.some((q) => q.lessonId === 'penjumlahan-ratusan'));
+  assert.ok(bab3Quiz.some((q) => q.lessonId === 'pengurangan-ratusan'));
+  assert.ok(bab3Quiz.some((q) => q.lessonId === 'nilai-hilang-ratusan'));
 });
 

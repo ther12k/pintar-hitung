@@ -21,9 +21,17 @@ export const CHAPTERS: ChapterInfo[] = [
     id: 'bab-2',
     code: 'Bab 2',
     title: 'Pola Gambar dan Bilangan',
-    pageRange: 'Hal. 75–83',
+    pageRange: 'Hal. 75–88',
     description:
-      'Mengenali pola warna, pola bentuk, pola gambar membesar & mengecil, serta pola gambar bertambah & berkurang.',
+      'Mengenali pola warna & bentuk, pola gambar membesar/mengecil, pola gambar bertambah/berkurang, hingga pola bilangan membesar, mengecil, genap & ganjil.',
+  },
+  {
+    id: 'bab-3',
+    code: 'Bab 3',
+    title: 'Operasi Hitung pada Bilangan Cacah',
+    pageRange: 'Hal. 101–109',
+    description:
+      'Penjumlahan dan pengurangan bilangan 3 angka sampai 1.000 (termasuk menyimpan & meminjam dua kali) serta menentukan nilai yang belum diketahui.',
   },
 ];
 
@@ -33,10 +41,10 @@ export const SUBJECTS: SubjectInfo[] = [
     name: 'Matematika',
     gradeLabel: 'SD Kelas 3',
     description:
-      'Bab 1: Bilangan cacah sampai 1.000 & kalimat matematika hilang. Bab 2: Pola warna, bentuk, ukuran membesar-mengecil, serta pola bertambah-berkurang.',
+      'Bab 1: Bilangan cacah sampai 1.000. Bab 2: Pola gambar & pola bilangan (Hal. 75–88). Bab 3: Penjumlahan, pengurangan 3 angka & nilai belum diketahui (Hal. 101–109).',
     available: true,
-    chapterTitle: 'Bab 1: Bilangan Cacah & Bab 2: Pola Gambar',
-    lessonCount: 16,
+    chapterTitle: 'Bab 1: Bilangan Cacah · Bab 2: Pola · Bab 3: Operasi Ratusan',
+    lessonCount: 21,
   },
   {
     id: 'bahasa-indonesia',
@@ -793,6 +801,231 @@ const NEW_TEXTBOOK_PAGES = {
     demoNumbers: [18, 16, 14, 12, 10, 4, 3, 2, 1],
     relatedLessonId: 'pola-bertambah-berkurang' as const,
   },
+  page84: {
+    pageNumber: 84,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 84 — Subbab B: Pola Bilangan (Gambar 2.2 & Tabel 2.0)',
+    sectionLabel: 'Tugas Anto: Pola Selisih +4 (1, 5, 9, 13, 17)',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.58_PM__1__57f6332a.jpeg',
+    explanation:
+      'Halaman 84 membuka Subbab B tentang Pola Bilangan lewat cerita tugas Matematika Anto (1, 5, 9, 13, ... dan 3, 6, 9, 12, ...). Gambar 2.2 dan Tabel 2.0 memperlihatkan bahwa setiap langkah pada pola (a) selalu bertambah +4 sehingga bilangan kelima adalah 17.',
+    keyPoints: [
+      'Pola bilangan (a): 1, 5, 9, 13, ... memiliki selisih tetap +4 di setiap lompatan.',
+      'Tabel 2.0: Urutan ke-1 = 1, ke-2 = 1 + 4 = 5, ke-3 = 5 + 4 = 9, ke-4 = 9 + 4 = 13, ke-5 = 13 + 4 = 17.',
+      'Jika diuraikan dari awal: 1 + 4 + 4 + 4 + 4 = 17.',
+    ],
+    demoNumbers: [1, 5, 9, 13, 17],
+    relatedLessonId: 'pola-bilangan-membesar-mengecil' as const,
+  },
+  page85: {
+    pageNumber: 85,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 85 — Aktivitas Kelompok 2.2 & Contoh Soal 2.3',
+    sectionLabel: 'Pola +3 (3, 6, 9, 12, 15) & Pengertian Pola Bilangan',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.58_PM_5dbf694d.jpeg',
+    explanation:
+      'Halaman 85 memuat Aktivitas Kelompok 2.2 untuk menyelesaikan pola 3, 6, 9, 12, ... (selisih +3, urutan ke-7 bernilai 21), merumuskan pengertian pola bilangan, lalu memulai Contoh Soal 2.3 (2, 7, 12, 17, ...).',
+    keyPoints: [
+      'Aktivitas Kelompok 2.2: pola 3, 6, 9, 12, 15 memiliki selisih +3; urutan ke-6 = 18 dan urutan ke-7 = 21.',
+      'Pola bilangan adalah susunan angka-angka yang membentuk pola tertentu secara teratur.',
+      'Contoh Soal 2.3: pada 2, 7, 12, 17, ..., beda antara dua bilangan berdekatan adalah 7 − 2 = 5, 12 − 7 = 5, 17 − 12 = 5.',
+    ],
+    demoNumbers: [3, 6, 9, 12, 15, 21, 2, 7, 17],
+    relatedLessonId: 'pola-bilangan-membesar-mengecil' as const,
+  },
+  page86: {
+    pageNumber: 86,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 86 — Pola Bilangan Membesar (+5) & Mengecil (−6)',
+    sectionLabel: 'Lanjutan Contoh 2.3 & Contoh Soal 2.4',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.57_PM_040ffe8a.jpeg',
+    explanation:
+      'Halaman 86 menuntaskan Contoh Soal 2.3 (2, 7, 12, 17, 22) sebagai Pola Bilangan Membesar, lalu menjelaskan Contoh Soal 2.4 (54, 48, 42, 36, ...) yang setiap langkahnya dikurangi 6 menjadi 30.',
+    keyPoints: [
+      'Pola bilangan membesar: semakin ke kanan nilainya semakin besar (2, 7, 12, 17, 22 dengan beda +5).',
+      'Contoh Soal 2.4: selisih 54 − 48 = 6, 48 − 42 = 6, 42 − 36 = 6 -> setiap bilangan dikurangi 6 (−6).',
+      'Bilangan selanjutnya dari 54, 48, 42, 36 adalah 36 − 6 = 30.',
+    ],
+    demoNumbers: [2, 7, 12, 17, 22, 54, 48, 42, 36, 30],
+    relatedLessonId: 'pola-bilangan-membesar-mengecil' as const,
+  },
+  page87: {
+    pageNumber: 87,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 87 — Pola Mengecil & Contoh Soal 2.5 Panen Stroberi Amir',
+    sectionLabel: 'Aplikasi Pola Bilangan Sehari-hari (+6 kg/hari)',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.56_PM__1__82d3d717.jpeg',
+    explanation:
+      'Halaman 87 mendefinisikan Pola Bilangan Mengecil dan menyajikan Contoh Soal 2.5 tentang Amir dan ibunya yang memanen stroberi selama 7 hari berturut-turut mulai dari 10 kg, 16 kg, 22 kg (+6 kg setiap hari) hingga 46 kg di hari ketujuh.',
+    keyPoints: [
+      'Pola bilangan mengecil: bilangan setelahnya selalu lebih kecil daripada bilangan sebelumnya.',
+      'Contoh Soal 2.5 (Stroberi Amir): 10, 16, 22 -> selisih tetap +6 kg setiap hari.',
+      'Tabel 7 hari panen: Hari 1 = 10, Hari 2 = 16, Hari 3 = 22, Hari 4 = 28, Hari 5 = 34, Hari 6 = 40, Hari 7 = 46 kg.',
+    ],
+    demoNumbers: [10, 16, 22, 28, 34, 40, 46],
+    relatedLessonId: 'pola-bilangan-membesar-mengecil' as const,
+  },
+  page88: {
+    pageNumber: 88,
+    chapter: 'bab-2' as const,
+    title: 'Hal. 88 — Smart MATIKA (Genap & Ganjil) & Ruang Bermain',
+    sectionLabel: 'Bilangan Asli, Genap, Ganjil & Lompat Pola Bilangan',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.56_PM_37a8d6bf.jpeg',
+    explanation:
+      'Halaman 88 menghadirkan kotak Smart MATIKA tentang bilangan asli, pola bilangan genap (kelipatan 2), dan pola bilangan ganjil, diikuti pesan Penguatan Profil Lulusan (Kesehatan) serta Ruang Bermain "Permainan Lompat Pola Bilangan".',
+    keyPoints: [
+      'Bilangan asli dimulai dari 1, 2, 3, 4, 5, ...',
+      'Pola bilangan genap adalah bilangan asli yang habis dibagi 2 (kelipatan 2): 2, 4, 6, 8, ...; sedangkan pola bilangan ganjil tidak habis dibagi 2: 1, 3, 5, 7, ...',
+      'Ruang Bermain — Permainan Lompat Pola Bilangan: contoh kartu lompat 2, 4, 6, ... (8) dan 5, 10, 15, ... (20).',
+    ],
+    demoNumbers: [2, 4, 6, 8, 1, 3, 5, 7, 10, 15, 20],
+    relatedLessonId: 'pola-bilangan-genap-ganjil' as const,
+  },
+  page101: {
+    pageNumber: 101,
+    chapter: 'bab-3' as const,
+    title: 'Hal. 101 — Bab 3: Operasi Hitung Penjumlahan & Pengurangan',
+    sectionLabel: 'Subbab A.1 · Pengantar Penjumlahan Hingga 1.000',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.55_PM_73cc240e.jpeg',
+    imageRotation: -90 as const,
+    explanation:
+      'Halaman 101 membuka Bab 3 tentang Operasi Hitung Penjumlahan dan Pengurangan Bilangan Cacah hingga 1.000. Cerita pembuka mengajak siswa mengamati rak buku besar dan rak buku kecil di perpustakaan sekolah.',
+    keyPoints: [
+      'Setelah menguasai operasi hitung sampai 100 di Bab 1, pada Bab 3 kita berhitung hingga 1.000 (bilangan tiga angka).',
+      'Bagian 1 membahas Operasi Hitung Penjumlahan Bilangan melalui cerita perpustakaan sekolah.',
+      'Rak besar mampu menampung lebih banyak koleksi buku dibandingkan rak kecil — lanjutkan ke Hal. 102 untuk melihat jumlah bukunya.',
+    ],
+    demoNumbers: [534, 245, 779, 1000],
+    relatedLessonId: 'penjumlahan-ratusan' as const,
+  },
+  page102: {
+    pageNumber: 102,
+    chapter: 'bab-3' as const,
+    title: 'Hal. 102 — Gambar 3.1 Perpustakaan (534 + 245 = 779)',
+    sectionLabel: 'Penjumlahan 3 Angka Susun Panjang & Susun Pendek',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.54_PM__1__c244ac7f.jpeg',
+    explanation:
+      'Halaman 102 melanjutkan cerita Gambar 3.1: rak besar berisi 534 buku dan rak kecil berisi 245 buku. Total 779 buku dihitung menggunakan dua cara: penjumlahan bersusun panjang dan penjumlahan bersusun pendek.',
+    keyPoints: [
+      'Kalimat penjumlahan dilambangkan tanda (+): 534 + 245.',
+      'Bersusun panjang: (500 + 200) + (30 + 40) + (4 + 5) = 700 + 70 + 9 = 779.',
+      'Bersusun pendek: jumlahkan dari kanan — satuan (4 + 5 = 9), puluhan (3 + 4 = 7), ratusan (5 + 2 = 7) -> 779 buku.',
+    ],
+    demoNumbers: [534, 245, 779],
+    relatedLessonId: 'penjumlahan-ratusan' as const,
+  },
+  page103: {
+    pageNumber: 103,
+    chapter: 'bab-3' as const,
+    title: 'Hal. 103 — Aktivitas Kelompok 3.1: Menyusun & Menjumlahkan 3 Angka',
+    sectionLabel: 'Nilai Tempat Ratusan, Puluhan, Satuan & Profil Komunikasi',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.54_PM_2de21c06.jpeg',
+    explanation:
+      'Halaman 103 memuat Aktivitas Kelompok 3.1 untuk membentuk bilangan tiga angka secara acak ke dalam tabel Ratusan, Puluhan, dan Satuan lalu mendiskusikan mengapa posisinya tidak boleh tertukar saat menjumlahkan.',
+    keyPoints: [
+      'Susunan ratusan, puluhan, dan satuan tidak boleh tertukar karena setiap kolom memiliki nilai yang berbeda (×100, ×10, ×1).',
+      'Jika angka ratusan dan satuan ditukar, besar bilangan ikut berubah drastis (misal 325 menjadi 523).',
+      'Saat menjumlahkan bilangan tiga angka, pastikan setiap kolom nilai tempat lurus sejajar sebelum dihitung.',
+    ],
+    demoNumbers: [325, 523, 412, 125],
+    relatedLessonId: 'penjumlahan-ratusan' as const,
+  },
+  page104: {
+    pageNumber: 104,
+    chapter: 'bab-3' as const,
+    title: 'Hal. 104 — Contoh 3.1 (Cara Samping) & Contoh 3.2 (Menyimpan 2 Kali)',
+    sectionLabel: '543 + 224 = 767 & 294 + 327 = 621',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.53_PM__1__cef698b9.jpeg',
+    explanation:
+      'Halaman 104 mengajarkan cara langsung ke samping pada Contoh Soal 3.1 (543 + 224 = 767), pertanyaan Ayo Berpikir Kritis tentang sifat komutatif (224 + 543), serta Contoh Soal 3.2 (294 + 327 = 621) dengan menyimpan dua kali.',
+    keyPoints: [
+      'Contoh 3.1 (Cara Samping): Langkah 1 satuan (3 + 4 = 7), Langkah 2 puluhan (4 + 2 = 6), Langkah 3 ratusan (5 + 2 = 7) -> 767.',
+      'Ayo, Berpikir Kritis: 224 + 543 hasilnya tetap sama (767) berkat Sifat Komutatif (pertukaran) pada penjumlahan.',
+      'Contoh 3.2 (Menyimpan 2 Kali): 294 + 327 = 500 + 110 + 11 = (500 + 100) + (10 + 10) + 1 = 621 (menggunakan sifat asosiatif).',
+    ],
+    demoNumbers: [543, 224, 767, 294, 327, 621],
+    relatedLessonId: 'penjumlahan-ratusan' as const,
+  },
+  page105: {
+    pageNumber: 105,
+    chapter: 'bab-3' as const,
+    title: 'Hal. 105 — Susun Pendek 294 + 327 & 2. Pengurangan Sawah (750 − 240)',
+    sectionLabel: 'Gambar 3.2 Mengukur Luas Sawah · Bersusun Panjang',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.53_PM_1b4660b7.jpeg',
+    explanation:
+      'Halaman 105 menuntaskan Cara Bersusun Pendek 294 + 327 = 621 (dengan dua kali simpanan +1), lalu membuka bagian 2 Operasi Hitung Pengurangan Bilangan Cacah lewat Gambar 3.2 petani yang memiliki sawah 750 m² dan menjual 240 m².',
+    keyPoints: [
+      'Susun pendek 294 + 327: 4 + 7 = 11 (tulis 1, simpan 1), 1 + 9 + 2 = 12 (tulis 2, simpan 1), 1 + 2 + 3 = 6 -> 621.',
+      'Cerita Gambar 3.2: Luas sawah 750 m² dijual 240 m², sisa luas sawah dihitung dengan 750 − 240.',
+      'Bersusun panjang: (700 − 200) + (50 − 40) + (0 − 0) = 500 + 10 + 0 = 510 m² (menggunakan sifat identitas + 0).',
+    ],
+    demoNumbers: [294, 327, 621, 750, 240, 510],
+    relatedLessonId: 'pengurangan-ratusan' as const,
+  },
+  page106: {
+    pageNumber: 106,
+    chapter: 'bab-3' as const,
+    title: 'Hal. 106 — Susun Pendek 750 − 240 & Aktivitas Mandiri 3.1',
+    sectionLabel: 'Kerja Bakti Sekolah: 336 Gelas Air − 215 Gelas',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.52_PM__1__4ac054de.jpeg',
+    explanation:
+      'Halaman 106 menampilkan Cara Bersusun Pendek 750 − 240 = 510 serta Aktivitas Mandiri 3.1 tentang panitia kerja bakti sekolah yang menyiapkan 336 gelas air minum dan membagikan 215 gelas, sehingga tersisa 121 gelas.',
+    keyPoints: [
+      'Susun pendek 750 − 240: 0 − 0 = 0, 5 − 4 = 1, 7 − 2 = 5 -> tersisa 510 m².',
+      'Aktivitas Mandiri 3.1: air disiapkan = 336 gelas, sudah dibagikan = 215 gelas, operasi yang tepat adalah pengurangan.',
+      'Kalimat matematikanya 336 − 215 = 121 gelas air minum yang masih tersisa.',
+    ],
+    demoNumbers: [750, 240, 510, 336, 215, 121],
+    relatedLessonId: 'pengurangan-ratusan' as const,
+  },
+  page107: {
+    pageNumber: 107,
+    chapter: 'bab-3' as const,
+    title: 'Hal. 107 — Contoh 3.3 (512 − 387) & 3. Nilai Belum Diketahui',
+    sectionLabel: 'Pengurangan Meminjam Dua Kali & Kalimat Matematika',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.52_PM_9df49d84.jpeg',
+    explanation:
+      'Halaman 107 menjelaskan Contoh Soal 3.3 (512 − 387 = 125) dengan mengurai 512 menjadi 400 + 100 + 12 menggunakan sifat asosiatif, lalu membuka bagian 3 Menentukan Nilai yang Belum Diketahui dalam Kalimat Matematika.',
+    keyPoints: [
+      'Contoh 3.3: 512 = 500 + 10 + 2 = (400 + 100) + 10 + 2 = 400 + 100 + (10 + 2) = 400 + 100 + 12.',
+      'Lanjutkan susun panjang: (400 − 300) + (100 − 80) + (12 − 7) = 100 + 20 + 5 = 125.',
+      'Bagian 3: nilai belum diketahui bisa ditulis dengan kotak (□), garis (___), atau titik-titik (...) seperti 57 + ... = 88, □ − 187 = 112, dan 125 − ___ = 100.',
+    ],
+    demoNumbers: [512, 387, 125, 57, 88, 187, 112, 100],
+    relatedLessonId: 'pengurangan-ratusan' as const,
+  },
+  page108: {
+    pageNumber: 108,
+    chapter: 'bab-3' as const,
+    title: 'Hal. 108 — Pembahasan 57 + ... = 88 & □ − 187 = 112',
+    sectionLabel: 'Operasi Kebalikan & Ayo Berpikir Kritis Posisi Kotak',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.51_PM__1__d4b96b9d.jpeg',
+    explanation:
+      'Halaman 108 membahas cara menemukan nilai yang hilang pada penjumlahan (57 + ... = 88 -> 31) dan pengurangan dengan kotak di depan (□ − 187 = 112 -> 299), disertai dua tantangan Ayo, Berpikir Kritis tentang sifat komutatif.',
+    keyPoints: [
+      'Soal (a) 57 + ... = 88 -> hitung 88 − 57 = 31. Jika dibalik menjadi ... + 57 = 88, hasilnya TETAP 31 (karena penjumlahan bersifat komutatif!).',
+      'Soal (b) □ − 187 = 112 -> karena dikurangi 187 bersisa 112, maka □ = 112 + 187 = 299.',
+      'Ayo, Berpikir Kritis: jika dibalik menjadi 187 − □ = 112, hasilnya TIDAK sama dengan 299 (pengurangan tidak komutatif), melainkan 187 − 112 = 75!',
+    ],
+    demoNumbers: [57, 88, 31, 187, 112, 299, 75],
+    relatedLessonId: 'nilai-hilang-ratusan' as const,
+  },
+  page109: {
+    pageNumber: 109,
+    chapter: 'bab-3' as const,
+    title: 'Hal. 109 — Pembahasan 125 − ___ = 100 & Aktivitas Mandiri 3.2',
+    sectionLabel: 'Karet Gelang Fatma & Parkiran Sepeda Motor',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_8.35.51_PM_093e30c7.jpeg',
+    explanation:
+      'Halaman 109 membahas 125 − ___ = 100 (jawaban 25), tantangan Berpikir Kritis ___ − 125 = 100 (jawaban 225), serta Aktivitas Mandiri 3.2 berisi 2 soal cerita: karet gelang Fatma dan sepeda motor di parkiran.',
+    keyPoints: [
+      'Soal (c) 125 − ___ = 100 -> hitung 125 − 100 = 25. Jika dibalik ___ − 125 = 100, jawabannya berbeda yaitu 100 + 125 = 225!',
+      'Aktivitas Mandiri 3.2a (Fatma): punya 85 karet gelang, ditambah kotak baru menjadi 185 -> 85 + ... = 185 -> 185 − 85 = 100 karet gelang.',
+      'Aktivitas Mandiri 3.2b (Parkiran): ada 95 motor, beberapa keluar hingga tersisa 42 motor -> 95 − ... = 42 -> 95 − 42 = 53 motor keluar.',
+    ],
+    demoNumbers: [125, 100, 25, 225, 85, 185, 95, 42, 53],
+    relatedLessonId: 'nilai-hilang-ratusan' as const,
+  },
 };
 
 export const TEXTBOOK_PAGES = {
@@ -848,6 +1081,20 @@ export const ORDERED_TEXTBOOK_PAGES: TextbookPageRef[] = [
   TEXTBOOK_PAGES.page81,
   TEXTBOOK_PAGES.page82,
   TEXTBOOK_PAGES.page83,
+  TEXTBOOK_PAGES.page84,
+  TEXTBOOK_PAGES.page85,
+  TEXTBOOK_PAGES.page86,
+  TEXTBOOK_PAGES.page87,
+  TEXTBOOK_PAGES.page88,
+  TEXTBOOK_PAGES.page101,
+  TEXTBOOK_PAGES.page102,
+  TEXTBOOK_PAGES.page103,
+  TEXTBOOK_PAGES.page104,
+  TEXTBOOK_PAGES.page105,
+  TEXTBOOK_PAGES.page106,
+  TEXTBOOK_PAGES.page107,
+  TEXTBOOK_PAGES.page108,
+  TEXTBOOK_PAGES.page109,
 ];
 
 const BAB1_EXISTING_LESSONS: Array<Omit<LessonDefinition, 'chapter'>> = [
@@ -1524,6 +1771,230 @@ const NEW_LESSONS: LessonDefinition[] = [
     parentHomeTip:
       'Gunakan kancing atau buah kecil dalam 3 piring (misal 2, 5, 8) lalu tanyakan "Berapa isi piring keempat?" dan minta anak menjelaskan selisih penambahannya.',
   },
+  {
+    id: 'pola-bilangan-membesar-mengecil',
+    chapter: 'bab-2',
+    order: 17,
+    code: 'Pelajaran 17',
+    pageRangeLabel: 'Hal. 84–87',
+    updateStatus: {
+      label: 'Materi Baru',
+      note: 'Subbab B Baru dari Hal. 84–87 (Tugas Anto +4, Aktivitas 2.2 +3, Contoh 2.3–2.5)',
+    },
+    title: 'Pola Bilangan Membesar & Mengecil',
+    shortTitle: 'Pola Bilangan (+/-)',
+    summary:
+      'Menentukan bilangan selanjutnya dari pola bilangan membesar (+4, +3, +5, +6) dan mengecil (−6) lewat cerita tugas Anto serta panen stroberi Amir.',
+    estimatedMinutes: 8,
+    textbookPages: [
+      TEXTBOOK_PAGES.page84,
+      TEXTBOOK_PAGES.page85,
+      TEXTBOOK_PAGES.page86,
+      TEXTBOOK_PAGES.page87,
+    ],
+    slides: [
+      {
+        id: 'tugas-anto-pola-membesar',
+        title: 'Gambar 2.2 & Contoh 2.3: Pola Bilangan Membesar (Hal. 84–86)',
+        storyTitle: '1, 5, 9, 13 (+4) dan 2, 7, 12, 17 (+5)',
+        storyBody:
+          'Pola bilangan adalah susunan angka-angka yang membentuk aturan tertentu. Pada tugas Anto 1, 5, 9, 13, setiap angka bertambah +4 sehingga berikutnya 13 + 4 = 17. Pada Contoh Soal 2.3 (2, 7, 12, 17), setiap angka bertambah +5 sehingga berikutnya 22. Karena makin ke kanan makin besar, ini disebut Pola Bilangan Membesar!',
+        highlightNumbers: [1, 5, 9, 13, 17, 22],
+        keyTakeaway: 'Hitung selisih dua bilangan berdekatan: jika makin besar, tambahkan selisih tetapnya untuk mencari angka berikutnya.',
+        patternPresetId: 'pola-angka-plus4',
+      },
+      {
+        id: 'pola-mengecil-dan-stroberi-amir',
+        title: 'Contoh 2.4 (−6) & Contoh 2.5 Panen Stroberi Amir (Hal. 86–87)',
+        storyTitle: '54, 48, 42, 36, 30 dan Panen 7 Hari',
+        storyBody:
+          'Pada Contoh 2.4 (54, 48, 42, 36), setiap bilangan berkurang −6 sehingga berikutnya 36 − 6 = 30 (Pola Bilangan Mengecil). Pada Contoh 2.5, Amir dan ibunya memanen stroberi 10 kg, 16 kg, 22 kg (+6 kg setiap hari) sehingga pada hari ke-7 mereka memanen 46 kg stroberi!',
+        highlightNumbers: [54, 48, 42, 36, 30, 10, 46],
+        keyTakeaway: 'Buat tabel urutan hari/angka agar tidak salah lompat saat mencari urutan ke-5, ke-6, atau ke-7.',
+        patternPresetId: 'pola-angka-minus6',
+      },
+    ],
+    parentHomeTip:
+      'Latih permainan hitung lompat bersama anak saat di mobil: "Ayo lompat +4 mulai dari 1!" atau "Mundur −6 mulai dari 54!" agar mental aritmetika makin lincah.',
+  },
+  {
+    id: 'pola-bilangan-genap-ganjil',
+    chapter: 'bab-2',
+    order: 18,
+    code: 'Pelajaran 18',
+    pageRangeLabel: 'Hal. 88',
+    updateStatus: {
+      label: 'Materi Baru',
+      note: 'Subbab B Baru dari Hal. 88 (Smart MATIKA Genap-Ganjil & Permainan Lompat Pola)',
+    },
+    title: 'Pola Bilangan Genap, Ganjil & Lompat Pola',
+    shortTitle: 'Genap, Ganjil & Lompat',
+    summary:
+      'Mengenal bilangan asli, pola bilangan genap (kelipatan 2), pola bilangan ganjil, dan tantangan Permainan Lompat Pola Bilangan.',
+    estimatedMinutes: 6,
+    textbookPages: [TEXTBOOK_PAGES.page88],
+    slides: [
+      {
+        id: 'smart-matika-genap-ganjil',
+        title: 'Smart MATIKA: Bilangan Asli, Genap & Ganjil (Hal. 88)',
+        storyTitle: 'Habis Dibagi 2 vs Tidak Habis Dibagi 2',
+        storyBody:
+          'Bilangan asli dimulai dari 1, 2, 3, 4, 5, ... Pola bilangan genap adalah bilangan asli yang habis dibagi 2 (kelipatan 2): 2, 4, 6, 8, 10, ... Sedangkan pola bilangan ganjil tidak habis dibagi 2: 1, 3, 5, 7, 9, ... Keduanya melompat +2 setiap langkah!',
+        highlightNumbers: [2, 4, 6, 8, 1, 3, 5, 7],
+        keyTakeaway: 'Cek angka satuannya: berakhir 0, 2, 4, 6, 8 berarti Genap; berakhir 1, 3, 5, 7, 9 berarti Ganjil.',
+        patternPresetId: 'pola-genap-ganjil',
+      },
+      {
+        id: 'ruang-bermain-lompat-pola',
+        title: 'Ruang Bermain: Permainan Lompat Pola Bilangan (Hal. 88)',
+        storyTitle: 'Lompat Kartu +2, +5, atau Pola Berkurang',
+        storyBody:
+          'Pada Ruang Bermain, kartu angka disusun di lantai seperti 2, 4, 6, ... (lompat +2 -> 8) dan 5, 10, 15, ... (lompat +5 -> 20). Kamu juga bisa membuat lintasan lompat mundur seperti 25, 20, 15, 10!',
+        highlightNumbers: [2, 4, 6, 8, 5, 10, 15, 20],
+        keyTakeaway: 'Tentukan arah (bertambah atau berkurang) dan besar lompatan di kartu pertama sebelum melangkah ke kartu kosong.',
+        patternPresetId: 'pola-stroberi-amir',
+      },
+    ],
+    parentHomeTip:
+      'Tulis 5 angka pada kertas kecil dan letakkan di lantai rumah sebagai lintasan lompat pola genap (2, 4, 6, 8, 10) atau kelipatan 5 (5, 10, 15, 20, 25).',
+  },
+  {
+    id: 'penjumlahan-ratusan',
+    chapter: 'bab-3',
+    order: 19,
+    code: 'Pelajaran 19',
+    pageRangeLabel: 'Hal. 101–105',
+    updateStatus: {
+      label: 'Materi Baru',
+      note: 'Bab 3 Baru dari Hal. 101–105 (Perpustakaan 534 + 245, Cara Samping & Menyimpan 2 Kali 294 + 327)',
+    },
+    title: 'Penjumlahan Bilangan 3 Angka (Sampai 1.000)',
+    shortTitle: 'Tambah Ratusan',
+    summary:
+      'Menjumlahkan bilangan tiga angka tanpa menyimpan, cara samping, sifat komutatif, hingga menyimpan dua kali (294 + 327 = 621).',
+    estimatedMinutes: 8,
+    textbookPages: [
+      TEXTBOOK_PAGES.page101,
+      TEXTBOOK_PAGES.page102,
+      TEXTBOOK_PAGES.page103,
+      TEXTBOOK_PAGES.page104,
+      TEXTBOOK_PAGES.page105,
+    ],
+    slides: [
+      {
+        id: 'perpustakaan-534-245',
+        title: 'Gambar 3.1 & Contoh 3.1: Penjumlahan 3 Angka (Hal. 101–104)',
+        storyTitle: 'Rak Besar 534 Buku + Rak Kecil 245 Buku',
+        storyBody:
+          'Di perpustakaan sekolah, rak besar berisi 534 buku dan rak kecil berisi 245 buku. Dengan bersusun panjang: (500 + 200) + (30 + 40) + (4 + 5) = 700 + 70 + 9 = 779 buku. Kamu juga bisa memakai cara langsung ke samping seperti 543 + 224 = 767 (dan dibalik 224 + 543 hasilnya tetap sama berkat sifat komutatif)!',
+        highlightNumbers: [534, 245, 779, 543, 224, 767],
+        keyTakeaway: 'Sejajarkan Ratusan, Puluhan, dan Satuan dengan rapi, lalu selalu mulai menjumlahkan dari Satuan di kanan.',
+        interactiveDemoNumber: 779,
+      },
+      {
+        id: 'contoh-3-2-menyimpan-dua-kali',
+        title: 'Contoh Soal 3.2: Menyimpan Dua Kali (294 + 327 = 621)',
+        storyTitle: 'Simpan 1 ke Puluhan & Simpan 1 ke Ratusan (Hal. 104–105)',
+        storyBody:
+          'Pada 294 + 327, satuan 4 + 7 = 11 -> tulis 1 di satuan, simpan 1 puluhan! Lalu di kolom puluhan 1 + 9 + 2 = 12 puluhan -> tulis 2 di puluhan, simpan 1 ratusan! Terakhir di kolom ratusan 1 + 2 + 3 = 6 -> hasil akhirnya 621!',
+        highlightNumbers: [294, 327, 621],
+        keyTakeaway: 'Pada penjumlahan 3 angka, kamu bisa menyimpan satu kali atau dua kali (dari satuan ke puluhan, lalu dari puluhan ke ratusan).',
+        interactiveDemoNumber: 621,
+      },
+    ],
+    parentHomeTip:
+      'Minta anak menuliskan dua angka "1" simpanan dengan pensil warna di atas kolom puluhan dan ratusan saat melatih soal menyimpan dua kali seperti 294 + 327.',
+  },
+  {
+    id: 'pengurangan-ratusan',
+    chapter: 'bab-3',
+    order: 20,
+    code: 'Pelajaran 20',
+    pageRangeLabel: 'Hal. 105–107',
+    updateStatus: {
+      label: 'Materi Baru',
+      note: 'Bab 3 Baru dari Hal. 105–107 (Sawah 750 − 240, Kerja Bakti 336 − 215 & Meminjam 2 Kali 512 − 387)',
+    },
+    title: 'Pengurangan Bilangan 3 Angka (Sampai 1.000)',
+    shortTitle: 'Kurang Ratusan',
+    summary:
+      'Mengurangkan bilangan tiga angka tanpa meminjam (750 − 240, 336 − 215) hingga teknik mengurai & meminjam dua kali (512 − 387 = 125).',
+    estimatedMinutes: 8,
+    textbookPages: [
+      TEXTBOOK_PAGES.page105,
+      TEXTBOOK_PAGES.page106,
+      TEXTBOOK_PAGES.page107,
+    ],
+    slides: [
+      {
+        id: 'luas-sawah-dan-kerja-bakti',
+        title: 'Gambar 3.2 & Aktivitas Mandiri 3.1 (Hal. 105–106)',
+        storyTitle: 'Sawah 750 m² − 240 m² dan 336 Gelas − 215 Gelas',
+        storyBody:
+          'Seorang petani punya sawah 750 m² dan menjual 240 m². Dengan bersusun panjang: (700 − 200) + (50 − 40) + (0 − 0) = 510 m². Saat kerja bakti sekolah, 336 gelas air dibagikan 215 gelas sehingga tersisa 336 − 215 = 121 gelas!',
+        highlightNumbers: [750, 240, 510, 336, 215, 121],
+        keyTakeaway: 'Jika angka satuan dan puluhan di atas cukup untuk dikurangi, langsung kurangkan tiap kolom dari kanan ke kiri.',
+        interactiveDemoNumber: 510,
+      },
+      {
+        id: 'contoh-3-3-meminjam-dua-kali',
+        title: 'Contoh Soal 3.3: Meminjam Dua Kali (512 − 387 = 125)',
+        storyTitle: 'Mengurai 512 Menjadi 400 + 100 + 12 (Hal. 107)',
+        storyBody:
+          'Pada 512 − 387, satuan 2 kurang dari 7 dan puluhan 10 juga kurang dari 80! Maka kita urai 512 = 500 + 10 + 2 = (400 + 100) + 10 + 2 = 400 + 100 + 12. Sekarang setiap kolom mudah dikurangi: (400 − 300) + (100 − 80) + (12 − 7) = 100 + 20 + 5 = 125!',
+        highlightNumbers: [512, 387, 125],
+        keyTakeaway: 'Dengan mengurai 1 ratusan ke puluhan dan 1 puluhan ke satuan (400 + 100 + 12), pengurangan meminjam dua kali jadi sangat jelas!',
+        interactiveDemoNumber: 125,
+      },
+    ],
+    parentHomeTip:
+      'Bantu anak mengecek hasil pengurangan 3 angka dengan penjumlahan balik: misalnya setelah dapat 512 − 387 = 125, ajak cek 125 + 387 = 512.',
+  },
+  {
+    id: 'nilai-hilang-ratusan',
+    chapter: 'bab-3',
+    order: 21,
+    code: 'Pelajaran 21',
+    pageRangeLabel: 'Hal. 107–109',
+    updateStatus: {
+      label: 'Materi Baru',
+      note: 'Bab 3 Baru dari Hal. 107–109 (□ − 187 = 112, 125 − ___ = 100, Berpikir Kritis & Aktivitas 3.2)',
+    },
+    title: 'Nilai Belum Diketahui Hingga 1.000',
+    shortTitle: 'Nilai Hilang Bab 3',
+    summary:
+      'Menemukan nilai kotak/garis/titik-titik pada penjumlahan & pengurangan hingga ratusan, berpikir kritis urutan pengurangan, serta soal cerita Fatma & parkiran.',
+    estimatedMinutes: 8,
+    textbookPages: [
+      TEXTBOOK_PAGES.page107,
+      TEXTBOOK_PAGES.page108,
+      TEXTBOOK_PAGES.page109,
+    ],
+    slides: [
+      {
+        id: 'tiga-bentuk-nilai-hilang',
+        title: 'Mengenal 3 Posisi Nilai yang Belum Diketahui (Hal. 107–109)',
+        storyTitle: '57 + ... = 88, □ − 187 = 112, dan 125 − ___ = 100',
+        storyBody:
+          'Bagian yang belum diketahui bisa ditulis dengan kotak (□), garis (___), atau titik-titik (...). (a) 57 + ... = 88 dicari dengan 88 − 57 = 31. (b) □ − 187 = 112 dicari dengan menjumlahkan 112 + 187 = 299. (c) 125 − ___ = 100 dicari dengan 125 − 100 = 25!',
+        highlightNumbers: [31, 299, 25, 187, 112],
+        keyTakeaway: 'Cek posisi kotak kosong: jika □ di depan tanda kurang (□ − B = C), tambahkan (C + B); jika di belakang (A − □ = C), kurangkan (A − C)!',
+        interactiveDemoNumber: 299,
+      },
+      {
+        id: 'berpikir-kritis-dan-aktivitas-3-2',
+        title: 'Ayo Berpikir Kritis & Aktivitas Mandiri 3.2 (Hal. 108–109)',
+        storyTitle: 'Karet Gelang Fatma & Parkiran Motor',
+        storyBody:
+          'Penjumlahan bersifat komutatif (57 + ... = 88 dan ... + 57 = 88 hasilnya sama 31), tetapi pengurangan TIDAK komutatif (□ − 187 = 112 -> 299, sedangkan 187 − □ = 112 -> 75!). Pada Aktivitas 3.2: karet Fatma 85 + ... = 185 (100) dan parkiran 95 − ... = 42 (53 motor keluar).',
+        highlightNumbers: [299, 75, 225, 100, 53],
+        keyTakeaway: 'Pada pengurangan, menukar posisi kotak kosong akan mengubah operasi hitung dan jawabannya — selalu uji ulang ke kalimat awal!',
+        interactiveDemoNumber: 185,
+      },
+    ],
+    parentHomeTip:
+      'Bandingkan dua kalimat mirip di rumah: "□ − 50 = 30" (jawabannya 80, lebih besar!) versus "50 − □ = 30" (jawabannya 20, lebih kecil!) agar anak peka terhadap posisi angka.',
+  },
 ];
 
 export const LESSONS: LessonDefinition[] = [
@@ -1643,6 +2114,41 @@ export const BADGES: BadgeDefinition[] = [
     description: 'Menyelesaikan latihan Pola Gambar Bertambah & Berkurang.',
     iconName: 'trending',
     accent: 'emerald',
+  },
+  {
+    id: 'master-pola-bilangan',
+    title: 'Master Pola Bilangan',
+    description: 'Menyelesaikan latihan Pola Bilangan Membesar & Mengecil (Hal. 84–87).',
+    iconName: 'trending',
+    accent: 'sky',
+  },
+  {
+    id: 'jagoan-genap-ganjil',
+    title: 'Jagoan Genap & Ganjil',
+    description: 'Menyelesaikan latihan Smart MATIKA Genap, Ganjil & Lompat Pola (Hal. 88).',
+    iconName: 'sparkles',
+    accent: 'indigo',
+  },
+  {
+    id: 'penjumlah-ratusan',
+    title: 'Penjumlah Ratusan 1.000',
+    description: 'Menyelesaikan latihan Penjumlahan Bilangan 3 Angka Bab 3 (Hal. 101–105).',
+    iconName: 'plus',
+    accent: 'emerald',
+  },
+  {
+    id: 'pengurang-ratusan',
+    title: 'Pengurang Ratusan Andal',
+    description: 'Menyelesaikan latihan Pengurangan Bilangan 3 Angka Bab 3 (Hal. 105–107).',
+    iconName: 'minus',
+    accent: 'amber',
+  },
+  {
+    id: 'detektif-ratusan',
+    title: 'Detektif Ratusan Bab 3',
+    description: 'Menyelesaikan latihan Nilai Belum Diketahui Hingga 1.000 (Hal. 107–109).',
+    iconName: 'search',
+    accent: 'rose',
   },
   {
     id: 'runtunan-api',

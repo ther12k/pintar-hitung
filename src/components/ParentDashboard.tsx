@@ -69,8 +69,8 @@ export function ParentDashboard({
             Portal Perkembangan Orang Tua
           </h1>
           <p className="text-sm text-slate-600 max-w-2xl">
-            Pantau penguasaan materi Bab 1 (Bilangan Cacah sampai 1.000) & Bab 2 (Pola Gambar),
-            penyesuaian tingkat kesulitan adaptif, serta rekomendasi pendampingan belajar di rumah.
+            Pantau penguasaan materi Bab 1 (Bilangan Cacah 1.000), Bab 2 (Pola Gambar &amp; Bilangan),
+            dan Bab 3 (Operasi Hitung Ratusan), serta rekomendasi pendampingan belajar di rumah.
           </p>
         </div>
 
@@ -158,7 +158,7 @@ export function ParentDashboard({
                 <strong>{strongestLesson.title}</strong> (
                 {getTopicMasteryPercent(progress.topics[strongestLesson.id])}%). Untuk sesi belajar
                 berikutnya, disarankan mendampingi materi <strong>{focusLesson.title}</strong> agar
-                penguasaan Bab 1 dan Bab 2 merata.
+                penguasaan Bab 1, Bab 2, dan Bab 3 merata.
               </p>
             )}
           </div>
@@ -221,90 +221,121 @@ export function ParentDashboard({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {visibleLessons.map((lesson) => {
-            const perf = progress.topics[lesson.id];
-            const mastery = getTopicMasteryPercent(perf);
-            const acc = perf.attempts > 0 ? Math.round((perf.correct / perf.attempts) * 100) : 0;
+        <div className="space-y-7">
+          {CHAPTERS.filter((ch) => chapterFilter === 'all' || ch.id === chapterFilter).map((ch) => {
+            const chapterLessons = visibleLessons.filter((l) => l.chapter === ch.id);
+            const chMastery = Math.round(
+              chapterLessons.reduce(
+                (sum, l) => sum + getTopicMasteryPercent(progress.topics[l.id]),
+                0,
+              ) / Math.max(1, chapterLessons.length),
+            );
+            const chAccent =
+              ch.id === 'bab-3'
+                ? 'text-emerald-700'
+                : ch.id === 'bab-2'
+                  ? 'text-indigo-700'
+                  : 'text-sky-700';
 
             return (
-              <div
-                key={lesson.id}
-                className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {lesson.code} · Terakhir: {formatDateId(perf.lastPracticedAt)}
-                    </p>
-                    <h3 className="font-display text-lg font-bold text-slate-900 mt-0.5">
-                      {lesson.title}
-                    </h3>
-                  </div>
-                  <span className="font-mono text-xl font-extrabold text-sky-700 tabular-nums">
-                    {mastery}%
+              <div key={ch.id} className="space-y-3.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-2">
+                  <h3 className="font-display text-lg font-extrabold text-slate-900">
+                    <span className={chAccent}>{ch.code}:</span> {ch.title}
+                  </h3>
+                  <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                    {ch.pageRange} · Penguasaan {chMastery}%
                   </span>
                 </div>
 
-                <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all ${
-                      mastery >= 80
-                        ? 'bg-emerald-500'
-                        : mastery >= 40
-                          ? 'bg-sky-500'
-                          : 'bg-amber-400'
-                    }`}
-                    style={{ width: `${Math.max(4, mastery)}%` }}
-                  />
-                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {chapterLessons.map((lesson) => {
+                    const perf = progress.topics[lesson.id];
+                    const mastery = getTopicMasteryPercent(perf);
+                    const acc = perf.attempts > 0 ? Math.round((perf.correct / perf.attempts) * 100) : 0;
 
-                {/* Clean unboxed metrics */}
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 tabular-nums">
-                  <span>Akurasi: {acc}%</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Latihan: {perf.attempts} soal</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Panduan dibuka: {perf.hintsUsed}x</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Kuis terbaik: {perf.bestQuizScore}%</span>
-                </div>
-
-                {/* Manual Adaptive Tier Selector */}
-                <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                  <p className="text-xs font-semibold text-slate-600">
-                    Tingkat Kesulitan Soal ({DIFFICULTY_LABELS[perf.difficulty].short}):
-                  </p>
-                  <div
-                    role="group"
-                    aria-label={`Tingkat kesulitan ${lesson.title}`}
-                    className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl"
-                  >
-                    {([1, 2, 3] as DifficultyLevel[]).map((lvl) => (
-                      <button
-                        key={lvl}
-                        type="button"
-                        aria-label={`Atur ${lesson.title} ke ${DIFFICULTY_LABELS[lvl].short}`}
-                        aria-pressed={perf.difficulty === lvl}
-                        onClick={() => onSetTopicDifficulty(lesson.id, lvl)}
-                        className={`min-h-[38px] px-2 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
-                          perf.difficulty === lvl
-                            ? 'bg-white text-sky-800 shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
+                    return (
+                      <div
+                        key={lesson.id}
+                        className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4"
                       >
-                        {DIFFICULTY_LABELS[lvl].short}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="text-xs font-semibold text-slate-500">
+                              {lesson.code} · {ch.code} · Terakhir: {formatDateId(perf.lastPracticedAt)}
+                            </p>
+                            <h4 className="font-display text-lg font-bold text-slate-900 mt-0.5">
+                              {lesson.title}
+                            </h4>
+                          </div>
+                          <span className="font-mono text-xl font-extrabold text-sky-700 tabular-nums">
+                            {mastery}%
+                          </span>
+                        </div>
 
-                {/* Parenting Home Tip */}
-                <div className="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3.5 flex items-start gap-2.5">
-                  <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                  <p className="text-xs text-amber-950 leading-relaxed">
-                    <strong>Saran di rumah:</strong> {lesson.parentHomeTip}
-                  </p>
+                        <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              mastery >= 80
+                                ? 'bg-emerald-500'
+                                : mastery >= 40
+                                  ? 'bg-sky-500'
+                                  : 'bg-amber-400'
+                            }`}
+                            style={{ width: `${Math.max(4, mastery)}%` }}
+                          />
+                        </div>
+
+                        {/* Clean unboxed metrics */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 tabular-nums">
+                          <span>Akurasi: {acc}%</span>
+                          <span aria-hidden="true">·</span>
+                          <span>Latihan: {perf.attempts} soal</span>
+                          <span aria-hidden="true">·</span>
+                          <span>Panduan dibuka: {perf.hintsUsed}x</span>
+                          <span aria-hidden="true">·</span>
+                          <span>Kuis terbaik: {perf.bestQuizScore}%</span>
+                        </div>
+
+                        {/* Manual Adaptive Tier Selector */}
+                        <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                          <p className="text-xs font-semibold text-slate-600">
+                            Tingkat Kesulitan Soal ({DIFFICULTY_LABELS[perf.difficulty].short}):
+                          </p>
+                          <div
+                            role="group"
+                            aria-label={`Tingkat kesulitan ${lesson.title}`}
+                            className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl"
+                          >
+                            {([1, 2, 3] as DifficultyLevel[]).map((lvl) => (
+                              <button
+                                key={lvl}
+                                type="button"
+                                aria-label={`Atur ${lesson.title} ke ${DIFFICULTY_LABELS[lvl].short}`}
+                                aria-pressed={perf.difficulty === lvl}
+                                onClick={() => onSetTopicDifficulty(lesson.id, lvl)}
+                                className={`min-h-[38px] px-2 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                                  perf.difficulty === lvl
+                                    ? 'bg-white text-sky-800 shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                {DIFFICULTY_LABELS[lvl].short}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Parenting Home Tip */}
+                        <div className="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3.5 flex items-start gap-2.5">
+                          <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          <p className="text-xs text-amber-950 leading-relaxed">
+                            <strong>Saran di rumah:</strong> {lesson.parentHomeTip}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             );

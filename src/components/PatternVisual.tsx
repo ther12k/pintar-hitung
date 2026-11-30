@@ -400,6 +400,71 @@ export const PatternVisual: React.FC<{
     );
   }
 
+  if (spec.variant === 'number-sequence' && spec.numberSteps) {
+    const tileThemes = [
+      'bg-purple-100/90 border-purple-300 text-purple-950',
+      'bg-amber-100/90 border-amber-300 text-amber-950',
+      'bg-sky-100/90 border-sky-300 text-sky-950',
+      'bg-emerald-100/90 border-emerald-300 text-emerald-950',
+      'bg-pink-100/90 border-pink-300 text-pink-950',
+      'bg-indigo-100/90 border-indigo-300 text-indigo-950',
+    ];
+
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{spec.caption}</p>
+          {spec.stepRuleLabel && (
+            <span className="font-mono text-xs font-extrabold text-indigo-700">
+              {spec.stepRuleLabel}
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-nowrap items-center justify-start sm:justify-center gap-1 sm:gap-1.5 overflow-x-auto pb-1 pt-1">
+          {spec.numberSteps.map((step, idx) => {
+            const isMystery = step.value === null;
+            const tileStyle = isMystery
+              ? 'border-2 border-dashed border-amber-400 bg-amber-50 text-amber-700'
+              : `border-2 ${tileThemes[idx % tileThemes.length]} shadow-xs`;
+            const hasConnector = idx < spec.numberSteps!.length - 1;
+
+            return (
+              <React.Fragment key={`num-step-${idx}`}>
+                <div className="flex flex-col items-center gap-1 shrink-0">
+                  <div
+                    className={`min-w-[46px] sm:min-w-[52px] h-[48px] sm:h-[52px] px-2.5 rounded-2xl flex items-center justify-center font-mono text-lg sm:text-xl font-extrabold tabular-nums ${tileStyle}`}
+                  >
+                    {isMystery ? '?' : step.value}
+                  </div>
+                  {step.label && (
+                    <span className="text-[11px] font-bold text-slate-500 tabular-nums whitespace-nowrap">
+                      {step.label}
+                    </span>
+                  )}
+                </div>
+
+                {hasConnector && (
+                  <div
+                    aria-hidden="true"
+                    className="flex flex-col items-center justify-center px-0.5 self-center mb-4 shrink-0"
+                  >
+                    {step.stepLabel ? (
+                      <span className="font-mono text-[10px] sm:text-[11px] font-extrabold text-rose-600 leading-none mb-0.5 tabular-nums whitespace-nowrap">
+                        {step.stepLabel}
+                      </span>
+                    ) : null}
+                    <span className="text-slate-400 font-bold text-xs sm:text-sm leading-none">→</span>
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   return null;
 };
 
@@ -717,6 +782,130 @@ const EXPLORER_PRESETS: Record<NonNullable<LessonConceptSlide['patternPresetId']
         { label: 'Kotak b (3)', filled: 3 },
         { label: 'Kotak c (2)', filled: 2 },
         { label: 'Kotak d (1)', filled: 1 },
+      ],
+    },
+  },
+  'pola-angka-plus4': {
+    id: 'pola-angka-plus4',
+    title: 'Gambar 2.2: Pola +4',
+    pageRef: 'Hal. 84',
+    ruleText: 'Aturan: Setiap melangkah ke kanan, bilangan selalu bertambah +4 (pola membesar).',
+    answerText: '13 + 4 = 17! Jadi bilangan urutan ke-5 adalah 17.',
+    baseSpec: {
+      variant: 'number-sequence',
+      caption: 'Tugas Anto: 1, 5, 9, 13, ...',
+      stepRuleLabel: 'Aturan: +4',
+      numberSteps: [
+        { value: 1, label: 'Ke-1', stepLabel: '+4' },
+        { value: 5, label: 'Ke-2', stepLabel: '+4' },
+        { value: 9, label: 'Ke-3', stepLabel: '+4' },
+        { value: 13, label: 'Ke-4', stepLabel: '+4' },
+        { value: null, label: 'Ke-5' },
+      ],
+    },
+    revealedSpec: {
+      variant: 'number-sequence',
+      caption: 'Terbuka: 1, 5, 9, 13, 17 (selisih +4)',
+      stepRuleLabel: 'Aturan: +4',
+      numberSteps: [
+        { value: 1, label: 'Ke-1', stepLabel: '+4' },
+        { value: 5, label: 'Ke-2', stepLabel: '+4' },
+        { value: 9, label: 'Ke-3', stepLabel: '+4' },
+        { value: 13, label: 'Ke-4', stepLabel: '+4' },
+        { value: 17, label: 'Ke-5 (17!)' },
+      ],
+    },
+  },
+  'pola-angka-minus6': {
+    id: 'pola-angka-minus6',
+    title: 'Contoh 2.4: Pola −6',
+    pageRef: 'Hal. 86',
+    ruleText: 'Aturan: Setiap bilangan dikurangi 6 dari kiri ke kanan (pola bilangan mengecil).',
+    answerText: '36 − 6 = 30! Jadi bilangan selanjutnya adalah 30.',
+    baseSpec: {
+      variant: 'number-sequence',
+      caption: 'Pola Mengecil: 54, 48, 42, 36, ...',
+      stepRuleLabel: 'Aturan: −6',
+      numberSteps: [
+        { value: 54, label: 'Ke-1', stepLabel: '−6' },
+        { value: 48, label: 'Ke-2', stepLabel: '−6' },
+        { value: 42, label: 'Ke-3', stepLabel: '−6' },
+        { value: 36, label: 'Ke-4', stepLabel: '−6' },
+        { value: null, label: 'Ke-5' },
+      ],
+    },
+    revealedSpec: {
+      variant: 'number-sequence',
+      caption: 'Terbuka: 54, 48, 42, 36, 30 (kurang 6)',
+      stepRuleLabel: 'Aturan: −6',
+      numberSteps: [
+        { value: 54, label: 'Ke-1', stepLabel: '−6' },
+        { value: 48, label: 'Ke-2', stepLabel: '−6' },
+        { value: 42, label: 'Ke-3', stepLabel: '−6' },
+        { value: 36, label: 'Ke-4', stepLabel: '−6' },
+        { value: 30, label: 'Ke-5 (30!)' },
+      ],
+    },
+  },
+  'pola-stroberi-amir': {
+    id: 'pola-stroberi-amir',
+    title: 'Contoh 2.5: Stroberi (+6)',
+    pageRef: 'Hal. 87',
+    ruleText: 'Setiap hari stroberi Amir bertambah +6 buah: Hari 1 = 10, Hari 2 = 16, Hari 3 = 22.',
+    answerText: 'Hari 4 = 28, Hari 5 = 34, Hari 6 = 40, dan Hari 7 = 46 buah stroberi!',
+    baseSpec: {
+      variant: 'number-sequence',
+      caption: 'Panen Stroberi Amir (Hari 1 s.d. Hari 5)',
+      stepRuleLabel: 'Aturan: +6 / hari',
+      numberSteps: [
+        { value: 10, label: 'Hari 1', stepLabel: '+6' },
+        { value: 16, label: 'Hari 2', stepLabel: '+6' },
+        { value: 22, label: 'Hari 3', stepLabel: '+6' },
+        { value: null, label: 'Hari 4', stepLabel: '+6' },
+        { value: null, label: 'Hari 5' },
+      ],
+    },
+    revealedSpec: {
+      variant: 'number-sequence',
+      caption: 'Terbuka: 10, 16, 22, 28, 34 (Hari 7 = 46 buah!)',
+      stepRuleLabel: 'Aturan: +6 / hari',
+      numberSteps: [
+        { value: 10, label: 'Hari 1', stepLabel: '+6' },
+        { value: 16, label: 'Hari 2', stepLabel: '+6' },
+        { value: 22, label: 'Hari 3', stepLabel: '+6' },
+        { value: 28, label: 'Hari 4', stepLabel: '+6' },
+        { value: 34, label: 'Hari 5' },
+      ],
+    },
+  },
+  'pola-genap-ganjil': {
+    id: 'pola-genap-ganjil',
+    title: 'Smart MATIKA: Genap (+2)',
+    pageRef: 'Hal. 88',
+    ruleText: 'Pola bilangan genap selalu bertambah +2 (2, 4, 6, 8, ...), sama seperti pola ganjil (1, 3, 5, 7, ...).',
+    answerText: 'Bilangan genap setelah 8 adalah 8 + 2 = 10, lalu 12!',
+    baseSpec: {
+      variant: 'number-sequence',
+      caption: 'Pola Bilangan Genap: 2, 4, 6, 8, ...',
+      stepRuleLabel: 'Selisih: +2',
+      numberSteps: [
+        { value: 2, label: 'Ke-1', stepLabel: '+2' },
+        { value: 4, label: 'Ke-2', stepLabel: '+2' },
+        { value: 6, label: 'Ke-3', stepLabel: '+2' },
+        { value: 8, label: 'Ke-4', stepLabel: '+2' },
+        { value: null, label: 'Ke-5' },
+      ],
+    },
+    revealedSpec: {
+      variant: 'number-sequence',
+      caption: 'Terbuka: 2, 4, 6, 8, 10 (habis dibagi 2)',
+      stepRuleLabel: 'Selisih: +2',
+      numberSteps: [
+        { value: 2, label: 'Ke-1', stepLabel: '+2' },
+        { value: 4, label: 'Ke-2', stepLabel: '+2' },
+        { value: 6, label: 'Ke-3', stepLabel: '+2' },
+        { value: 8, label: 'Ke-4', stepLabel: '+2' },
+        { value: 10, label: 'Ke-5 (10!)' },
       ],
     },
   },

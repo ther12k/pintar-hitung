@@ -2,6 +2,24 @@
 
 Semua perubahan penting pada proyek **PintarHitung — Tutor Matematika SD** dicatat di berkas ini.
 
+## [0.9.0] - 2026-11-30
+
+### Ditambahkan
+- **5 Pelajaran Baru (Pelajaran 17–21) untuk Bab 2 Subbab B (Hal. 84–88) & Bab 3: Operasi Hitung Ratusan (Hal. 101–109)**:
+  - **Pelajaran 17 (`pola-bilangan-membesar-mengecil`)** — *Bab 2 (Hal. 84–87)*: Menentukan aturan pola bilangan membesar (`+4`, `+3`, `+5`, panen stroberi Amir `+6`) dan pola bilangan mengecil (`−6`, `−7`).
+  - **Pelajaran 18 (`pola-bilangan-genap-ganjil`)** — *Bab 2 (Hal. 88)*: Mengenal pola bilangan asli, genap, dan ganjil (*Smart MATIKA*) serta tantangan kartu pola (*Ruang Bermain*).
+  - **Pelajaran 19 (`penjumlahan-ratusan`)** — *Bab 3 (Hal. 101–105)*: Penjumlahan bilangan cacah ratusan (< 1.000) tanpa menyimpan (`534 + 245`), menyimpan 1 kali, menyimpan 2 kali (`294 + 327 = 621`), dan sifat komutatif.
+  - **Pelajaran 20 (`pengurangan-ratusan`)** — *Bab 3 (Hal. 105–107)*: Pengurangan bilangan cacah ratusan tanpa meminjam (`750 − 240`, `336 − 215`), meminjam 1 kali, hingga meminjam 2 kali (`512 − 387 = 125`).
+  - **Pelajaran 21 (`nilai-hilang-ratusan`)** — *Bab 3 (Hal. 107–109)*: Menentukan nilai yang belum diketahui (`□`, `___`, `...`) hingga ratusan beserta soal *Ayo, Berpikir Kritis* dan cerita Aktivitas Mandiri 3.2.
+- **Audit & Integrasi 14 Halaman Buku Baru (`src/domain/curriculum.ts`)**: Memperluas Panduan Buku menjadi **61 halaman terurut** (`Bab 1: 38 hal.`, `Bab 2: 14 hal.`, `Bab 3: 9 hal.`), mengabaikan 6 foto duplikat (Hal. 83 & 5 duplikat Hal. 84–88), memutar otomatis Hal. 101 (`-90°`), serta mencatat bahwa Hal. 89 belum tersedia.
+- **Visualisasi Pola Bilangan & Aritmetika 3 Angka Menyimpan/Meminjam 2 Kali (`PatternVisual.tsx`, `QuestionCard.tsx`)**: Menambahkan varian `number-sequence` beserta 4 preset `PatternExplorer` baru, indikator simpanan ganda (`+1` puluhan & ratusan), serta uraian peminjaman ganda (`400 + 100 + 12` untuk `512 − 387`).
+- **Kuis Bab 3, Perluasan Kuis Bab 2, 5 Lencana & 5 Tips Harian Baru**: Menambahkan **Kuis Tantangan Bab 3 (6 soal)**, memperluas **Kuis Bab 2** menjadi **10 soal**, menambah 5 lencana baru (total 24), dan menambah 5 Tips Belajar Harian baru (total 26).
+- **ADR-0010**: Menambahkan `docs/adr/0010-bab2-pola-bilangan-bab3-operasi-ratusan-and-chapter-grouping.md`.
+
+### Diubah
+- **Pengelompokan Tampilan Per Bab (`HomeDashboard`, `QuizCenter`, `ParentDashboard`, `TextbookPageGuide`)**: Menata seluruh pelajaran, kuis per pelajaran, dan kompetensi orang tua ke dalam blok kelompok **Bab 1**, **Bab 2**, dan **Bab 3** lengkap dengan tajuk bab, ringkasan progres per bab, tombol kuis bab langsung, dan tab filter Bab 3.
+- **Pengujian Unit**: Memperluas `curriculum.test.ts`, `questionGenerator.test.ts`, `adaptiveEngine.test.ts`, dan `dailyTips.test.ts` untuk 3 Bab, 61 halaman buku, 21 pelajaran, 24 lencana, dan 26 tips harian.
+
 ## [0.8.0] - 2026-11-30
 
 ### Ditambahkan

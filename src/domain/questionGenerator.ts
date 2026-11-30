@@ -97,6 +97,31 @@ const POOLS: Record<LessonId, NumberPoolByDifficulty> = {
     2: [13, 7, 10, 1, 12],
     3: [9, 10, 16, 19, 8],
   },
+  'pola-bilangan-membesar-mengecil': {
+    1: [17, 15, 22, 30, 20],
+    2: [28, 34, 21, 35, 42],
+    3: [46, 28, 62, 50],
+  },
+  'pola-bilangan-genap-ganjil': {
+    1: [10, 9, 8, 20, 5],
+    2: [20, 19, 15, 22, 21],
+    3: [18, 25, 14, 13],
+  },
+  'penjumlahan-ratusan': {
+    1: [779, 767, 768, 778, 766],
+    2: [384, 575, 436, 718, 774],
+    3: [621, 643, 845, 744, 832],
+  },
+  'pengurangan-ratusan': {
+    1: [510, 121, 332, 453, 353],
+    2: [325, 425, 265, 353, 435],
+    3: [125, 345, 245, 356, 357],
+  },
+  'nilai-hilang-ratusan': {
+    1: [31, 32, 25, 100, 53],
+    2: [299, 75, 225, 335, 245],
+    3: [347, 623, 335, 348, 299],
+  },
 };
 
 function seededPick<T>(items: T[], seed: number): T {
@@ -359,6 +384,1366 @@ export function generateQuestionForLesson(
   const activePool = filteredPool.length > 0 ? filteredPool : pool;
   const target = seededPick(activePool, seed);
   const info = uraiNilaiTempat(target);
+
+  if (lessonId === 'pola-bilangan-membesar-mengecil') {
+    const seqByDiff: Record<
+      DifficultyLevel,
+      Array<{
+        answer: number;
+        prompt: string;
+        context: string;
+        caption: string;
+        steps: Array<{ value: number | null; label?: string }>;
+        step1: string;
+        step2: string;
+        step3: string;
+        success: string;
+        allowInput?: boolean;
+      }>
+    > = {
+      1: [
+        {
+          answer: 17,
+          prompt: 'Tentukan bilangan selanjutnya dari pola bilangan: 1, 5, 9, 13, ...',
+          context: 'Gambar 2.2 & Tabel 2.0 Tugas Anto (Hal. 84)',
+          caption: 'Pola Membesar: 1, 5, 9, 13, ?',
+          steps: [
+            { value: 1, label: 'Ke-1' },
+            { value: 5, label: 'Ke-2' },
+            { value: 9, label: 'Ke-3' },
+            { value: 13, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Hitung selisih dua bilangan berdekatan: 5 − 1 = 4, 9 − 5 = 4, 13 − 9 = 4.',
+          step2: 'Polanya selalu bertambah +4 (pola bilangan membesar).',
+          step3: 'Tambahkan 4 pada bilangan terakhir: 13 + 4 = 17.',
+          success: 'Hebat! Selisihnya +4, sehingga bilangan ke-5 adalah 13 + 4 = 17.',
+          allowInput: true,
+        },
+        {
+          answer: 15,
+          prompt: 'Tentukan bilangan ke-5 dari pola bilangan: 3, 6, 9, 12, ...',
+          context: 'Aktivitas Kelompok 2.2 (Hal. 85)',
+          caption: 'Pola Membesar: 3, 6, 9, 12, ?',
+          steps: [
+            { value: 3, label: 'Ke-1' },
+            { value: 6, label: 'Ke-2' },
+            { value: 9, label: 'Ke-3' },
+            { value: 12, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Cari bedanya: 6 − 3 = 3, 9 − 6 = 3, 12 − 9 = 3.',
+          step2: 'Setiap urutan selalu bertambah +3.',
+          step3: '12 + 3 = 15!',
+          success: 'Tepat sekali! Pola 3, 6, 9, 12 selalu bertambah +3 sehingga berikutnya 15.',
+          allowInput: true,
+        },
+        {
+          answer: 22,
+          prompt: 'Tentukan bilangan selanjutnya dari pola bilangan: 2, 7, 12, 17, ...',
+          context: 'Contoh Soal 2.3 (Hal. 85–86)',
+          caption: 'Pola Membesar: 2, 7, 12, 17, ?',
+          steps: [
+            { value: 2, label: 'Ke-1' },
+            { value: 7, label: 'Ke-2' },
+            { value: 12, label: 'Ke-3' },
+            { value: 17, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Hitung selisihnya: 7 − 2 = 5, 12 − 7 = 5, 17 − 12 = 5.',
+          step2: 'Aturan polanya selalu bertambah +5.',
+          step3: '17 + 5 = 22!',
+          success: 'Mantap! Karena selalu bertambah +5, bilangan berikutnya adalah 22.',
+          allowInput: true,
+        },
+        {
+          answer: 30,
+          prompt: 'Tentukan bilangan selanjutnya dari pola bilangan mengecil: 54, 48, 42, 36, ...',
+          context: 'Contoh Soal 2.4 (Hal. 86)',
+          caption: 'Pola Mengecil: 54, 48, 42, 36, ?',
+          steps: [
+            { value: 54, label: 'Ke-1' },
+            { value: 48, label: 'Ke-2' },
+            { value: 42, label: 'Ke-3' },
+            { value: 36, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Amati nilainya makin kecil. Cari selisihnya: 54 − 48 = 6, 48 − 42 = 6, 42 − 36 = 6.',
+          step2: 'Aturan polanya selalu dikurangi 6 (−6).',
+          step3: 'Kurangi bilangan terakhir dengan 6: 36 − 6 = 30!',
+          success: 'Cermat! Pola mengecil berkurang −6 menghasilkan 36 − 6 = 30.',
+          allowInput: true,
+        },
+        {
+          answer: 20,
+          prompt: 'Tentukan bilangan selanjutnya dari pola mengecil: 40, 35, 30, 25, ...',
+          context: 'Latihan Pola Bilangan Mengecil (Hal. 86)',
+          caption: 'Pola Mengecil: 40, 35, 30, 25, ?',
+          steps: [
+            { value: 40, label: 'Ke-1' },
+            { value: 35, label: 'Ke-2' },
+            { value: 30, label: 'Ke-3' },
+            { value: 25, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Hitung pengurangannya: 40 − 35 = 5, 35 − 30 = 5, 30 − 25 = 5.',
+          step2: 'Setiap langkah berkurang −5.',
+          step3: '25 − 5 = 20!',
+          success: 'Benar! Karena selalu berkurang −5, bilangan selanjutnya adalah 20.',
+          allowInput: true,
+        },
+      ],
+      2: [
+        {
+          answer: 28,
+          prompt: 'Amir memanen 10 stroberi (Hari 1), 16 (Hari 2), dan 22 (Hari 3). Berapa stroberi pada Hari KE-4?',
+          context: 'Contoh Soal 2.5 Panen Stroberi Amir (Hal. 87)',
+          caption: 'Stroberi Amir: 10, 16, 22, ?',
+          steps: [
+            { value: 10, label: 'Hari 1' },
+            { value: 16, label: 'Hari 2' },
+            { value: 22, label: 'Hari 3' },
+            { value: null, label: 'Hari 4' },
+          ],
+          step1: 'Cari tambahan setiap hari: 16 − 10 = 6 dan 22 − 16 = 6.',
+          step2: 'Setiap hari panen bertambah +6 buah stroberi.',
+          step3: 'Hari ke-4 = 22 + 6 = 28 buah stroberi.',
+          success: 'Keren! Karena bertambah +6 setiap hari, pada Hari ke-4 Amir memanen 28 stroberi.',
+          allowInput: true,
+        },
+        {
+          answer: 34,
+          prompt: 'Melanjutkan panen stroberi Amir (10, 16, 22, 28, ...), berapa stroberi pada Hari KE-5?',
+          context: 'Contoh Soal 2.5 Panen Stroberi Amir (Hal. 87)',
+          caption: 'Stroberi Amir: 10, 16, 22, 28, ?',
+          steps: [
+            { value: 10, label: 'Hari 1' },
+            { value: 16, label: 'Hari 2' },
+            { value: 22, label: 'Hari 3' },
+            { value: 28, label: 'Hari 4' },
+            { value: null, label: 'Hari 5' },
+          ],
+          step1: 'Pola stroberi Amir bertambah +6 setiap hari.',
+          step2: 'Hari ke-4 menghasilkan 28 stroberi.',
+          step3: 'Hari ke-5 = 28 + 6 = 34 buah stroberi!',
+          success: 'Tepat! 28 + 6 = 34 buah stroberi pada Hari ke-5.',
+          allowInput: true,
+        },
+        {
+          answer: 21,
+          prompt: 'Diketahui pola 3, 6, 9, 12, ... Berapakah nilai pola bilangan pada urutan KE-7?',
+          context: 'Aktivitas Kelompok 2.2 No. 4b (Hal. 85)',
+          caption: 'Pola +3: 3, 6, 9, 12, 15, 18, ?',
+          steps: [
+            { value: 3, label: 'Ke-1' },
+            { value: 6, label: 'Ke-2' },
+            { value: 9, label: 'Ke-3' },
+            { value: 12, label: 'Ke-4' },
+            { value: null, label: 'Ke-7' },
+          ],
+          step1: 'Selisih polanya adalah +3 setiap urutan.',
+          step2: 'Lanjutkan urutannya: ke-5 = 15, ke-6 = 18.',
+          step3: 'Urutan ke-7 = 18 + 3 = 21!',
+          success: 'Hebat! Urutan ke-7 dari pola 3, 6, 9, 12, ... adalah 21.',
+          allowInput: true,
+        },
+        {
+          answer: 35,
+          prompt: 'Tentukan bilangan selanjutnya dari pola mengecil: 63, 56, 49, 42, ...',
+          context: 'Latihan Pola Bilangan Mengecil (Hal. 86)',
+          caption: 'Pola Mengecil: 63, 56, 49, 42, ?',
+          steps: [
+            { value: 63, label: 'Ke-1' },
+            { value: 56, label: 'Ke-2' },
+            { value: 49, label: 'Ke-3' },
+            { value: 42, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Hitung pengurangannya: 63 − 56 = 7 dan 56 − 49 = 7.',
+          step2: 'Setiap langkah dikurangi 7 (−7).',
+          step3: '42 − 7 = 35!',
+          success: 'Benar sekali! 42 − 7 = 35.',
+          allowInput: true,
+        },
+        {
+          answer: 42,
+          prompt: 'Tentukan bilangan selanjutnya dari pola membesar: 14, 21, 28, 35, ...',
+          context: 'Latihan Pola Bilangan Membesar (Hal. 85–86)',
+          caption: 'Pola Membesar: 14, 21, 28, 35, ?',
+          steps: [
+            { value: 14, label: 'Ke-1' },
+            { value: 21, label: 'Ke-2' },
+            { value: 28, label: 'Ke-3' },
+            { value: 35, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Hitung selisihnya: 21 − 14 = 7, 28 − 21 = 7, 35 − 28 = 7.',
+          step2: 'Setiap langkah selalu bertambah +7.',
+          step3: '35 + 7 = 42!',
+          success: 'Mantap! Karena bertambah +7, bilangan berikutnya adalah 42.',
+          allowInput: true,
+        },
+      ],
+      3: [
+        {
+          answer: 46,
+          prompt: 'Panen stroberi Amir mengikuti pola 10, 16, 22, ... Berapa banyak stroberi pada Hari KE-7?',
+          context: 'Contoh Soal 2.5 Tantangan Hari ke-7 (Hal. 87)',
+          caption: 'Hari 1 (10), Hari 2 (16), Hari 3 (22) → Hari 7 (?)',
+          steps: [
+            { value: 10, label: 'Hari 1' },
+            { value: 16, label: 'Hari 2' },
+            { value: 22, label: 'Hari 3' },
+            { value: 28, label: 'Hari 4' },
+            { value: null, label: 'Hari 7' },
+          ],
+          step1: 'Setiap hari bertambah +6 stroberi.',
+          step2: 'Lanjutkan: Hari 4 = 28, Hari 5 = 34, Hari 6 = 40.',
+          step3: 'Hari 7 = 40 + 6 = 46 buah stroberi!',
+          success: 'Luar biasa! Pada hari ke-7, Amir memanen 46 buah stroberi.',
+          allowInput: true,
+        },
+        {
+          answer: 28,
+          prompt: 'Isilah bilangan yang hilang di tengah pola: 12, 20, ..., 36, 44',
+          context: 'Tantangan Pola Bilangan Membesar',
+          caption: '12, 20, ?, 36, 44',
+          steps: [
+            { value: 12, label: 'Ke-1' },
+            { value: 20, label: 'Ke-2' },
+            { value: null, label: 'Ke-3' },
+            { value: 36, label: 'Ke-4' },
+            { value: 44, label: 'Ke-5' },
+          ],
+          step1: 'Cari bedanya dari pasangan yang berdekatan: 20 − 12 = 8 dan 44 − 36 = 8.',
+          step2: 'Aturan polanya selalu bertambah +8.',
+          step3: '20 + 8 = 28 (cek: 28 + 8 = 36, cocok!).',
+          success: 'Cermat sekali! Bilangan yang hilang di tengah adalah 28.',
+          allowInput: true,
+        },
+        {
+          answer: 62,
+          prompt: 'Isilah bilangan yang hilang di tengah pola mengecil: 80, 71, ..., 53, 44',
+          context: 'Tantangan Pola Bilangan Mengecil',
+          caption: '80, 71, ?, 53, 44',
+          steps: [
+            { value: 80, label: 'Ke-1' },
+            { value: 71, label: 'Ke-2' },
+            { value: null, label: 'Ke-3' },
+            { value: 53, label: 'Ke-4' },
+            { value: 44, label: 'Ke-5' },
+          ],
+          step1: 'Cari pengurangannya: 80 − 71 = 9 dan 53 − 44 = 9.',
+          step2: 'Aturan polanya selalu dikurangi 9 (−9).',
+          step3: '71 − 9 = 62 (cek: 62 − 9 = 53, cocok!).',
+          success: 'Hebat! 71 − 9 = 62 cocok dengan urutan berikutnya 53.',
+          allowInput: true,
+        },
+        {
+          answer: 50,
+          prompt: 'Diketahui pola bilangan: 5, 14, 23, 32, ... Berapakah bilangan pada urutan KE-6?',
+          context: 'Tantangan Dua Langkah Pola Bilangan',
+          caption: '5, 14, 23, 32, (?), Ke-6 (?)',
+          steps: [
+            { value: 5, label: 'Ke-1' },
+            { value: 14, label: 'Ke-2' },
+            { value: 23, label: 'Ke-3' },
+            { value: 32, label: 'Ke-4' },
+            { value: null, label: 'Ke-6' },
+          ],
+          step1: 'Hitung bedanya: 14 − 5 = 9, 23 − 14 = 9, 32 − 23 = 9.',
+          step2: 'Urutan ke-5 = 32 + 9 = 41.',
+          step3: 'Urutan ke-6 = 41 + 9 = 50!',
+          success: 'Keren! Karena bertambah +9 tiap urutan, ke-5 = 41 dan ke-6 = 50.',
+          allowInput: true,
+        },
+      ],
+    };
+
+    const poolSeq = seqByDiff[difficulty];
+    const filteredSeq = poolSeq.filter((q) => !excludeNumbers.includes(q.answer));
+    const chosenSeq = seededPick(filteredSeq.length > 0 ? filteredSeq : poolSeq, seed);
+    const useInput = Boolean(chosenSeq.allowInput) && seed % 2 === 1;
+    const ansStr = formatLambangBilangan(chosenSeq.answer);
+    const distractors = new Set<string>([
+      ansStr,
+      formatLambangBilangan(chosenSeq.answer + 3),
+      formatLambangBilangan(Math.max(1, chosenSeq.answer - 3)),
+      formatLambangBilangan(chosenSeq.answer + 6),
+      formatLambangBilangan(Math.max(1, chosenSeq.answer - 2)),
+    ]);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: useInput ? 'pattern-number-input' : 'pattern-choice',
+      prompt: chosenSeq.prompt,
+      contextNote: chosenSeq.context,
+      targetNumber: chosenSeq.answer,
+      patternVisual: {
+        variant: 'number-sequence',
+        caption: chosenSeq.caption,
+        numberSteps: chosenSeq.steps,
+      },
+      options: useInput ? undefined : deterministicShuffle(Array.from(distractors).slice(0, 4), seed + 61),
+      correctAnswer: ansStr,
+      acceptedAnswers: [String(chosenSeq.answer), ansStr],
+      hints: [
+        { stepNumber: 1, title: 'Cari selisih dua bilangan berdekatan', explanation: chosenSeq.step1, focusPlace: 'all' },
+        { stepNumber: 2, title: 'Tentukan aturan tambah atau kurang', explanation: chosenSeq.step2, focusPlace: 'all' },
+        { stepNumber: 3, title: 'Hitung bilangan yang ditanyakan', explanation: chosenSeq.step3, focusPlace: 'all' },
+      ],
+      successExplanation: chosenSeq.success,
+    };
+  }
+
+  if (lessonId === 'pola-bilangan-genap-ganjil') {
+    const evenOddByDiff: Record<
+      DifficultyLevel,
+      Array<{
+        answerNum: number;
+        answerText: string;
+        options?: string[];
+        prompt: string;
+        context: string;
+        caption: string;
+        steps: Array<{ value: number | null; label?: string }>;
+        step1: string;
+        step2: string;
+        step3: string;
+        success: string;
+        allowInput?: boolean;
+      }>
+    > = {
+      1: [
+        {
+          answerNum: 10,
+          answerText: '10',
+          prompt: 'Lanjutkan pola bilangan genap berikut: 2, 4, 6, 8, ...',
+          context: 'Smart MATIKA (Hal. 88) — Pola Bilangan Genap',
+          caption: 'Bilangan Genap: 2, 4, 6, 8, ?',
+          steps: [
+            { value: 2, label: 'Ke-1' },
+            { value: 4, label: 'Ke-2' },
+            { value: 6, label: 'Ke-3' },
+            { value: 8, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Bilangan genap selalu habis dibagi 2.',
+          step2: 'Selisih setiap bilangan genap berurutan adalah +2.',
+          step3: '8 + 2 = 10!',
+          success: 'Benar! Bilangan genap setelah 8 adalah 10.',
+          allowInput: true,
+        },
+        {
+          answerNum: 9,
+          answerText: '9',
+          prompt: 'Lanjutkan pola bilangan ganjil berikut: 1, 3, 5, 7, ...',
+          context: 'Smart MATIKA (Hal. 88) — Pola Bilangan Ganjil',
+          caption: 'Bilangan Ganjil: 1, 3, 5, 7, ?',
+          steps: [
+            { value: 1, label: 'Ke-1' },
+            { value: 3, label: 'Ke-2' },
+            { value: 5, label: 'Ke-3' },
+            { value: 7, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Bilangan ganjil tidak habis dibagi 2.',
+          step2: 'Setiap langkah ke kanan bertambah +2 (3−1=2, 5−3=2, 7−5=2).',
+          step3: '7 + 2 = 9!',
+          success: 'Hebat! Bilangan ganjil setelah 7 adalah 9.',
+          allowInput: true,
+        },
+        {
+          answerNum: 8,
+          answerText: '8',
+          prompt: 'Di Ruang Bermain, kartu disusun berpola 2, 4, 6, ... Kartu ke-4 berisi bilangan berapa?',
+          context: 'Ruang Bermain: Permainan Menyusun Kartu Pola (Hal. 88)',
+          caption: 'Kartu Pola: 2, 4, 6, ?',
+          steps: [
+            { value: 2, label: 'Kartu 1' },
+            { value: 4, label: 'Kartu 2' },
+            { value: 6, label: 'Kartu 3' },
+            { value: null, label: 'Kartu 4' },
+          ],
+          step1: 'Amati selisih antar kartu: 4 − 2 = 2 dan 6 − 4 = 2.',
+          step2: 'Ini adalah pola bilangan genap bertambah +2.',
+          step3: '6 + 2 = 8!',
+          success: 'Mantap! Kartu ke-4 berisi angka 8.',
+          allowInput: true,
+        },
+        {
+          answerNum: 20,
+          answerText: '20',
+          prompt: 'Di Ruang Bermain, kartu disusun berpola 5, 10, 15, ... Kartu ke-4 berisi bilangan berapa?',
+          context: 'Ruang Bermain: Permainan Menyusun Kartu Pola (Hal. 88)',
+          caption: 'Kartu Pola: 5, 10, 15, ?',
+          steps: [
+            { value: 5, label: 'Kartu 1' },
+            { value: 10, label: 'Kartu 2' },
+            { value: 15, label: 'Kartu 3' },
+            { value: null, label: 'Kartu 4' },
+          ],
+          step1: 'Hitung selisihnya: 10 − 5 = 5 dan 15 − 10 = 5.',
+          step2: 'Aturan polanya selalu bertambah +5.',
+          step3: '15 + 5 = 20!',
+          success: 'Cermat! Kartu ke-4 pada pola +5 adalah 20.',
+          allowInput: true,
+        },
+        {
+          answerNum: 5,
+          answerText: '5',
+          prompt: 'Lanjutkan pola bilangan asli berikut: 1, 2, 3, 4, ...',
+          context: 'Smart MATIKA (Hal. 88) — Pola Bilangan Asli',
+          caption: 'Bilangan Asli: 1, 2, 3, 4, ?',
+          steps: [
+            { value: 1, label: 'Ke-1' },
+            { value: 2, label: 'Ke-2' },
+            { value: 3, label: 'Ke-3' },
+            { value: 4, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Bilangan asli dimulai dari 1 dan urut bertambah +1.',
+          step2: '2 − 1 = 1, 3 − 2 = 1, 4 − 3 = 1.',
+          step3: '4 + 1 = 5!',
+          success: 'Benar! Urutan bilangan asli setelah 4 adalah 5.',
+          allowInput: true,
+        },
+      ],
+      2: [
+        {
+          answerNum: 20,
+          answerText: '20',
+          prompt: 'Tentukan bilangan genap berikutnya pada pola: 12, 14, 16, 18, ...',
+          context: 'Pola Bilangan Genap (Hal. 88)',
+          caption: '12, 14, 16, 18, ?',
+          steps: [
+            { value: 12, label: 'Ke-1' },
+            { value: 14, label: 'Ke-2' },
+            { value: 16, label: 'Ke-3' },
+            { value: 18, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Semua bilangannya adalah bilangan genap.',
+          step2: 'Setiap bilangan bertambah +2.',
+          step3: '18 + 2 = 20!',
+          success: 'Tepat! Bilangan genap setelah 18 adalah 20.',
+          allowInput: true,
+        },
+        {
+          answerNum: 19,
+          answerText: '19',
+          prompt: 'Tentukan bilangan ganjil berikutnya pada pola: 11, 13, 15, 17, ...',
+          context: 'Pola Bilangan Ganjil (Hal. 88)',
+          caption: '11, 13, 15, 17, ?',
+          steps: [
+            { value: 11, label: 'Ke-1' },
+            { value: 13, label: 'Ke-2' },
+            { value: 15, label: 'Ke-3' },
+            { value: 17, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Semua bilangannya adalah bilangan ganjil.',
+          step2: 'Setiap bilangan bertambah +2.',
+          step3: '17 + 2 = 19!',
+          success: 'Hebat! Bilangan ganjil setelah 17 adalah 19.',
+          allowInput: true,
+        },
+        {
+          answerNum: 15,
+          answerText: '15',
+          prompt: 'Permainan kartu pola mundur: 30, 25, 20, ... Kartu ke-4 berisi angka berapa?',
+          context: 'Ruang Bermain: Tantangan Kartu Mundur (Hal. 88)',
+          caption: 'Kartu Mundur: 30, 25, 20, ?',
+          steps: [
+            { value: 30, label: 'Kartu 1' },
+            { value: 25, label: 'Kartu 2' },
+            { value: 20, label: 'Kartu 3' },
+            { value: null, label: 'Kartu 4' },
+          ],
+          step1: 'Nilainya mengecil: 30 − 25 = 5 dan 25 − 20 = 5.',
+          step2: 'Setiap kartu berkurang −5.',
+          step3: '20 − 5 = 15!',
+          success: 'Keren! Kartu ke-4 adalah 20 − 5 = 15.',
+          allowInput: true,
+        },
+        {
+          answerNum: 22,
+          answerText: 'Pola bilangan genap (bertambah +2)',
+          options: [
+            'Pola bilangan genap (bertambah +2)',
+            'Pola bilangan ganjil (bertambah +2)',
+            'Pola bilangan asli (bertambah +1)',
+            'Pola bilangan mengecil (−2)',
+          ],
+          prompt: 'Susunan bilangan 2, 4, 6, 8, 10 termasuk jenis pola bilangan apa?',
+          context: 'Smart MATIKA (Hal. 88)',
+          caption: '2, 4, 6, 8, 10',
+          steps: [
+            { value: 2 },
+            { value: 4 },
+            { value: 6 },
+            { value: 8 },
+            { value: 10 },
+          ],
+          step1: 'Periksa apakah semua angkanya habis dibagi 2: 2, 4, 6, 8, 10 semuanya habis dibagi 2.',
+          step2: 'Selisih antar angkanya adalah +2.',
+          step3: 'Jadi ini adalah pola bilangan genap (bertambah +2).',
+          success: 'Tepat sekali! 2, 4, 6, 8, 10 adalah pola bilangan genap.',
+        },
+        {
+          answerNum: 21,
+          answerText: 'Pola bilangan ganjil (bertambah +2)',
+          options: [
+            'Pola bilangan ganjil (bertambah +2)',
+            'Pola bilangan genap (bertambah +2)',
+            'Pola bilangan asli (bertambah +1)',
+            'Pola bilangan kelipatan 5 (+5)',
+          ],
+          prompt: 'Susunan bilangan 1, 3, 5, 7, 9 termasuk jenis pola bilangan apa?',
+          context: 'Smart MATIKA (Hal. 88)',
+          caption: '1, 3, 5, 7, 9',
+          steps: [
+            { value: 1 },
+            { value: 3 },
+            { value: 5 },
+            { value: 7 },
+            { value: 9 },
+          ],
+          step1: 'Bilangan 1, 3, 5, 7, 9 tidak habis dibagi 2 (bersisa 1).',
+          step2: 'Setiap langkah bertambah +2.',
+          step3: 'Jadi ini adalah pola bilangan ganjil (bertambah +2).',
+          success: 'Benar! 1, 3, 5, 7, 9 adalah pola bilangan ganjil.',
+        },
+      ],
+      3: [
+        {
+          answerNum: 18,
+          answerText: '18',
+          prompt: 'Tentukan bilangan genap berikutnya pada pola mundur: 26, 24, 22, 20, ...',
+          context: 'Tantangan Pola Genap Mengecil (Hal. 88)',
+          caption: '26, 24, 22, 20, ?',
+          steps: [
+            { value: 26, label: 'Ke-1' },
+            { value: 24, label: 'Ke-2' },
+            { value: 22, label: 'Ke-3' },
+            { value: 20, label: 'Ke-4' },
+            { value: null, label: 'Ke-5' },
+          ],
+          step1: 'Ini pola bilangan genap yang mengecil (−2 tiap langkah).',
+          step2: '26 − 2 = 24, 24 − 2 = 22, 22 − 2 = 20.',
+          step3: '20 − 2 = 18!',
+          success: 'Hebat! Bilangan genap sebelumnya adalah 18.',
+          allowInput: true,
+        },
+        {
+          answerNum: 25,
+          answerText: '25',
+          prompt: 'Isilah bilangan ganjil yang hilang: 21, 23, ..., 27, 29',
+          context: 'Tantangan Pola Ganjil (Hal. 88)',
+          caption: '21, 23, ?, 27, 29',
+          steps: [
+            { value: 21, label: 'Ke-1' },
+            { value: 23, label: 'Ke-2' },
+            { value: null, label: 'Ke-3' },
+            { value: 27, label: 'Ke-4' },
+            { value: 29, label: 'Ke-5' },
+          ],
+          step1: 'Pola bilangan ganjil bertambah +2 tiap langkah.',
+          step2: 'Tambahkan 2 pada 23: 23 + 2 = 25.',
+          step3: 'Cek: 25 + 2 = 27 (cocok!). Jadi jawabannya 25.',
+          success: 'Cermat sekali! Bilangan ganjil yang hilang adalah 25.',
+          allowInput: true,
+        },
+        {
+          answerNum: 14,
+          answerText: '14',
+          prompt: 'Pada pola bilangan genap 2, 4, 6, 8, ... berapakah bilangan genap urutan KE-7?',
+          context: 'Tantangan Smart MATIKA (Hal. 88)',
+          caption: 'Genap: 2, 4, 6, 8, ... → Ke-7 (?)',
+          steps: [
+            { value: 2, label: 'Ke-1' },
+            { value: 4, label: 'Ke-2' },
+            { value: 6, label: 'Ke-3' },
+            { value: 8, label: 'Ke-4' },
+            { value: null, label: 'Ke-7' },
+          ],
+          step1: 'Lanjutkan pola genap (+2): ke-5 = 10, ke-6 = 12.',
+          step2: 'Tambahkan 2 lagi untuk urutan ke-7.',
+          step3: '12 + 2 = 14!',
+          success: 'Luar biasa! Bilangan genap ke-7 adalah 14.',
+          allowInput: true,
+        },
+        {
+          answerNum: 13,
+          answerText: '13',
+          prompt: 'Pada pola bilangan ganjil 1, 3, 5, 7, ... berapakah bilangan ganjil urutan KE-7?',
+          context: 'Tantangan Smart MATIKA (Hal. 88)',
+          caption: 'Ganjil: 1, 3, 5, 7, ... → Ke-7 (?)',
+          steps: [
+            { value: 1, label: 'Ke-1' },
+            { value: 3, label: 'Ke-2' },
+            { value: 5, label: 'Ke-3' },
+            { value: 7, label: 'Ke-4' },
+            { value: null, label: 'Ke-7' },
+          ],
+          step1: 'Lanjutkan pola ganjil (+2): ke-5 = 9, ke-6 = 11.',
+          step2: 'Tambahkan 2 lagi untuk urutan ke-7.',
+          step3: '11 + 2 = 13!',
+          success: 'Keren! Bilangan ganjil ke-7 adalah 13.',
+          allowInput: true,
+        },
+      ],
+    };
+
+    const poolEO = evenOddByDiff[difficulty];
+    const filteredEO = poolEO.filter((q) => !excludeNumbers.includes(q.answerNum));
+    const chosenEO = seededPick(filteredEO.length > 0 ? filteredEO : poolEO, seed);
+    const useInput = Boolean(chosenEO.allowInput) && !chosenEO.options && seed % 2 === 1;
+    const numericDistractors = new Set<string>([
+      chosenEO.answerText,
+      String(chosenEO.answerNum + 1),
+      String(chosenEO.answerNum + 2),
+      String(Math.max(1, chosenEO.answerNum - 2)),
+      String(chosenEO.answerNum + 4),
+    ]);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: useInput ? 'pattern-number-input' : 'pattern-choice',
+      prompt: chosenEO.prompt,
+      contextNote: chosenEO.context,
+      targetNumber: chosenEO.answerNum,
+      patternVisual: {
+        variant: 'number-sequence',
+        caption: chosenEO.caption,
+        numberSteps: chosenEO.steps,
+      },
+      options: useInput
+        ? undefined
+        : chosenEO.options
+          ? deterministicShuffle(chosenEO.options, seed + 67)
+          : deterministicShuffle(Array.from(numericDistractors).slice(0, 4), seed + 67),
+      correctAnswer: chosenEO.answerText,
+      acceptedAnswers: chosenEO.options ? [chosenEO.answerText] : [String(chosenEO.answerNum), chosenEO.answerText],
+      hints: [
+        { stepNumber: 1, title: 'Kenali jenis pola bilangannya', explanation: chosenEO.step1, focusPlace: 'all' },
+        { stepNumber: 2, title: 'Tentukan besar lompatan angkanya', explanation: chosenEO.step2, focusPlace: 'all' },
+        { stepNumber: 3, title: 'Temukan jawaban yang tepat', explanation: chosenEO.step3, focusPlace: 'all' },
+      ],
+      successExplanation: chosenEO.success,
+    };
+  }
+
+  if (lessonId === 'penjumlahan-ratusan') {
+    const add3ByDiff: Record<
+      DifficultyLevel,
+      Array<{
+        a: number;
+        b: number;
+        story: string;
+        mode: 'susun-panjang' | 'susun-pendek' | 'sifat';
+        isCriticalCommutative?: boolean;
+      }>
+    > = {
+      1: [
+        {
+          a: 534,
+          b: 245,
+          story: 'Gambar 3.1 (Hal. 102): Perpustakaan punya 534 buku bacaan & 245 buku pelajaran.',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 543,
+          b: 224,
+          story: 'Contoh Soal 3.1 (Hal. 103): Penjumlahan ratusan cara bersusun pendek/samping.',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 224,
+          b: 543,
+          story: 'Ayo, Berpikir Kritis (Hal. 103): Bandingkan 224 + 543 dengan 543 + 224!',
+          mode: 'sifat',
+          isCriticalCommutative: true,
+        },
+        {
+          a: 312,
+          b: 456,
+          story: 'Latihan Penjumlahan Ratusan Tanpa Menyimpan (Hal. 102–103).',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 421,
+          b: 357,
+          story: 'Latihan Penjumlahan Ratusan Cara Bersusun Pendek (Hal. 103).',
+          mode: 'susun-pendek',
+        },
+      ],
+      2: [
+        {
+          a: 246,
+          b: 138,
+          story: 'Penjumlahan ratusan dengan 1 kali menyimpan dari kolom satuan.',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 357,
+          b: 218,
+          story: 'Penjumlahan ratusan cara bersusun panjang dengan menyimpan.',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 274,
+          b: 162,
+          story: 'Penjumlahan ratusan dengan menyimpan dari puluhan ke ratusan.',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 465,
+          b: 253,
+          story: 'Uraikan ratusan, puluhan, dan satuan lalu simpan 100 ke ratusan!',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 329,
+          b: 445,
+          story: 'Hitung mulai dari satuan (9 + 5 = 14, simpan 1 ke puluhan).',
+          mode: 'susun-pendek',
+        },
+      ],
+      3: [
+        {
+          a: 294,
+          b: 327,
+          story: 'Contoh Soal 3.2 (Hal. 104–105): Menyimpan 2 kali di puluhan & ratusan!',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 368,
+          b: 275,
+          story: 'Latihan Menyimpan 2 Kali (Hal. 104–105) dengan cara bersusun panjang.',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 489,
+          b: 356,
+          story: 'Tantangan Menyimpan 2 Kali: hati-hati saat menjumlahkan simpanan!',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 276,
+          b: 468,
+          story: 'Tantangan Menyimpan 2 Kali di satuan & puluhan.',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 395,
+          b: 437,
+          story: 'Tantangan Penjumlahan Ratusan (< 1.000) dengan 2 kali menyimpan.',
+          mode: 'susun-panjang',
+        },
+      ],
+    };
+
+    const poolAdd3 = add3ByDiff[difficulty];
+    const filteredAdd3 = poolAdd3.filter((p) => !excludeNumbers.includes(p.a + p.b));
+    const pair = seededPick(filteredAdd3.length > 0 ? filteredAdd3 : poolAdd3, seed);
+    const sum = pair.a + pair.b;
+
+    if (pair.isCriticalCommutative) {
+      const correct = 'Ya, sama-sama 767 karena sifat pertukaran (komutatif)';
+      return {
+        id: `q-${lessonId}-${difficulty}-${seed}`,
+        lessonId,
+        difficulty,
+        kind: 'critical-thinking',
+        prompt: 'Apakah hasil 224 + 543 sama dengan hasil 543 + 224?',
+        contextNote: pair.story,
+        targetNumber: 767,
+        additionVisual: {
+          a: 224,
+          b: 543,
+          mode: 'sifat',
+          propertyLabel: '224 + 543  =  543 + 224',
+        },
+        options: deterministicShuffle(
+          [
+            correct,
+            'Tidak, karena 224 lebih kecil dari 543',
+            'Tidak, hasilnya menjadi 776',
+            'Ya, sama-sama 667',
+          ],
+          seed + 71,
+        ),
+        correctAnswer: correct,
+        hints: [
+          { stepNumber: 1, title: 'Hitung 543 + 224', explanation: '500+200=700, 40+20=60, 3+4=7 → 767.', focusPlace: 'all' },
+          { stepNumber: 2, title: 'Hitung 224 + 543', explanation: '200+500=700, 20+40=60, 4+3=7 → 767.', focusPlace: 'all' },
+          { stepNumber: 3, title: 'Ingat sifat komutatif', explanation: 'Pada penjumlahan, urutan bilangan boleh ditukar dan hasilnya tetap sama (767)!', focusPlace: 'all' },
+        ],
+        successExplanation: 'Tepat! Penjumlahan memiliki sifat komutatif (pertukaran), jadi 224 + 543 = 543 + 224 = 767.',
+      };
+    }
+
+    const aInfo = uraiNilaiTempat(pair.a);
+    const bInfo = uraiNilaiTempat(pair.b);
+    const unitSum = aInfo.satuan + bInfo.satuan;
+    const carryToTens = unitSum >= 10 ? 1 : 0;
+    const tensDigitSum = aInfo.puluhan + bInfo.puluhan + carryToTens;
+    const carryToHundreds = tensDigitSum >= 10 ? 1 : 0;
+    const hundredsDigitSum = aInfo.ratusan + bInfo.ratusan + carryToHundreds;
+    const useInput = seed % 2 === 1;
+    const ansStr = formatLambangBilangan(sum);
+    const distractors = new Set<string>([
+      ansStr,
+      formatLambangBilangan(sum + 10),
+      formatLambangBilangan(Math.max(100, sum - 10)),
+      formatLambangBilangan(sum + 100 <= 999 ? sum + 100 : sum - 100),
+      formatLambangBilangan(Math.max(100, sum - 1)),
+    ]);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: useInput ? 'addition-input' : 'addition-compute',
+      prompt: `Hitunglah hasil penjumlahan ratusan: ${pair.a} + ${pair.b} = ...`,
+      contextNote: pair.story,
+      targetNumber: sum,
+      additionVisual: {
+        a: pair.a,
+        b: pair.b,
+        mode: pair.mode,
+        showCarryHint: carryToTens === 1 || carryToHundreds === 1,
+      },
+      options: useInput ? undefined : deterministicShuffle(Array.from(distractors).slice(0, 4), seed + 73),
+      correctAnswer: ansStr,
+      acceptedAnswers: [String(sum), ansStr],
+      hints: [
+        {
+          stepNumber: 1,
+          title: 'Jumlahkan kolom Satuan (kanan)',
+          explanation:
+            carryToTens === 1
+              ? `${aInfo.satuan} + ${bInfo.satuan} = ${unitSum}. Tulis ${unitSum % 10} di satuan, simpan 1 ke puluhan.`
+              : `${aInfo.satuan} + ${bInfo.satuan} = ${unitSum} (tidak menyimpan).`,
+          focusPlace: 'satuan',
+        },
+        {
+          stepNumber: 2,
+          title: 'Jumlahkan kolom Puluhan (tengah)',
+          explanation:
+            carryToHundreds === 1
+              ? `${carryToTens === 1 ? '1 + ' : ''}${aInfo.puluhan} + ${bInfo.puluhan} = ${tensDigitSum}. Tulis ${tensDigitSum % 10} di puluhan, simpan 1 ke ratusan.`
+              : `${carryToTens === 1 ? '1 + ' : ''}${aInfo.puluhan} + ${bInfo.puluhan} = ${tensDigitSum} puluhan.`,
+          focusPlace: 'puluhan',
+        },
+        {
+          stepNumber: 3,
+          title: 'Jumlahkan Ratusan & gabungkan',
+          explanation: `${carryToHundreds === 1 ? '1 + ' : ''}${aInfo.ratusan} + ${bInfo.ratusan} = ${hundredsDigitSum} ratusan. Jadi ${pair.a} + ${pair.b} = ${ansStr}.`,
+          focusPlace: 'ratusan',
+        },
+      ],
+      successExplanation: `Hebat! ${pair.a} + ${pair.b} = ${ansStr}.`,
+    };
+  }
+
+  if (lessonId === 'pengurangan-ratusan') {
+    const sub3ByDiff: Record<
+      DifficultyLevel,
+      Array<{
+        a: number;
+        b: number;
+        story: string;
+        mode: 'susun-panjang' | 'susun-pendek' | 'cara-samping';
+      }>
+    > = {
+      1: [
+        {
+          a: 750,
+          b: 240,
+          story: 'Gambar 3.2 (Hal. 105): Luas sawah 750 m², dijual 240 m². Berapa m² tersisa?',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 336,
+          b: 215,
+          story: 'Aktivitas Mandiri 3.1 (Hal. 106): 336 gelas air kerja bakti, 215 sudah dibagikan.',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 684,
+          b: 352,
+          story: 'Latihan Pengurangan Ratusan Tanpa Meminjam (Hal. 105–106).',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 879,
+          b: 426,
+          story: 'Latihan Pengurangan Ratusan Cara Samping (Hal. 106).',
+          mode: 'cara-samping',
+        },
+        {
+          a: 596,
+          b: 243,
+          story: 'Latihan Pengurangan Ratusan Cara Bersusun Pendek (Hal. 106).',
+          mode: 'susun-pendek',
+        },
+      ],
+      2: [
+        {
+          a: 452,
+          b: 127,
+          story: 'Pengurangan ratusan dengan 1 kali meminjam dari puluhan.',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 643,
+          b: 218,
+          story: 'Uraikan puluhan untuk membantu pengurangan satuan.',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 528,
+          b: 263,
+          story: 'Satuan cukup (8 − 3), tetapi puluhan meminjam 1 ratusan!',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 735,
+          b: 382,
+          story: 'Pinjam 100 dari ratusan agar puluhan bisa dikurangi 80.',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 681,
+          b: 246,
+          story: 'Pinjam 1 puluhan agar satuan 1 menjadi 11 lalu kurangi 6.',
+          mode: 'susun-pendek',
+        },
+      ],
+      3: [
+        {
+          a: 512,
+          b: 387,
+          story: 'Contoh Soal 3.3 (Hal. 107): Urai 512 = 400 + 100 + 12 (meminjam 2 kali!).',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 623,
+          b: 278,
+          story: 'Tantangan Meminjam 2 Kali (Hal. 107) dengan cara bersusun pendek.',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 714,
+          b: 469,
+          story: 'Tantangan Meminjam 2 Kali dengan cara bersusun panjang.',
+          mode: 'susun-panjang',
+        },
+        {
+          a: 831,
+          b: 475,
+          story: 'Tantangan Pengurangan Ratusan: satuan dan puluhan sama-sama meminjam.',
+          mode: 'susun-pendek',
+        },
+        {
+          a: 642,
+          b: 285,
+          story: 'Tantangan Pengurangan Ratusan dengan 2 kali meminjam.',
+          mode: 'susun-pendek',
+        },
+      ],
+    };
+
+    const poolSub3 = sub3ByDiff[difficulty];
+    const filteredSub3 = poolSub3.filter((p) => !excludeNumbers.includes(p.a - p.b));
+    const pair = seededPick(filteredSub3.length > 0 ? filteredSub3 : poolSub3, seed);
+    const diffVal = pair.a - pair.b;
+    const aInfo = uraiNilaiTempat(pair.a);
+    const bInfo = uraiNilaiTempat(pair.b);
+    const borrowUnits = aInfo.satuan < bInfo.satuan;
+    const tensAfterUnitBorrow = aInfo.puluhan - (borrowUnits ? 1 : 0);
+    const borrowTens = tensAfterUnitBorrow < bInfo.puluhan;
+    const adjHundreds = aInfo.ratusan - (borrowTens ? 1 : 0);
+    const adjTens = tensAfterUnitBorrow + (borrowTens ? 10 : 0);
+    const adjUnits = aInfo.satuan + (borrowUnits ? 10 : 0);
+    const useInput = seed % 2 === 1;
+    const ansStr = formatLambangBilangan(diffVal);
+    const distractors = new Set<string>([
+      ansStr,
+      formatLambangBilangan(diffVal + 10),
+      formatLambangBilangan(Math.max(10, diffVal - 10)),
+      formatLambangBilangan(diffVal + 100),
+      formatLambangBilangan(Math.max(10, diffVal - 2)),
+    ]);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: useInput ? 'subtraction-input' : 'subtraction-compute',
+      prompt: `Hitunglah hasil pengurangan ratusan: ${pair.a} − ${pair.b} = ...`,
+      contextNote: pair.story,
+      targetNumber: diffVal,
+      subtractionVisual: {
+        a: pair.a,
+        b: pair.b,
+        mode: pair.mode,
+        showBorrowHint: borrowUnits || borrowTens,
+      },
+      options: useInput ? undefined : deterministicShuffle(Array.from(distractors).slice(0, 4), seed + 79),
+      correctAnswer: ansStr,
+      acceptedAnswers: [String(diffVal), ansStr],
+      hints: [
+        {
+          stepNumber: 1,
+          title: 'Kurangi kolom Satuan (kanan)',
+          explanation: borrowUnits
+            ? `${aInfo.satuan} < ${bInfo.satuan}, jadi pinjam 1 puluhan: ${adjUnits} − ${bInfo.satuan} = ${adjUnits - bInfo.satuan}.`
+            : `${aInfo.satuan} − ${bInfo.satuan} = ${aInfo.satuan - bInfo.satuan} satuan.`,
+          focusPlace: 'satuan',
+        },
+        {
+          stepNumber: 2,
+          title: 'Kurangi kolom Puluhan (tengah)',
+          explanation: borrowTens
+            ? `Sisa puluhan ${tensAfterUnitBorrow} < ${bInfo.puluhan}, pinjam 1 ratusan sehingga ${adjTens} − ${bInfo.puluhan} = ${adjTens - bInfo.puluhan} puluhan.`
+            : `${adjTens} − ${bInfo.puluhan} = ${adjTens - bInfo.puluhan} puluhan.`,
+          focusPlace: 'puluhan',
+        },
+        {
+          stepNumber: 3,
+          title: 'Kurangi Ratusan & gabungkan',
+          explanation: `${adjHundreds} − ${bInfo.ratusan} = ${adjHundreds - bInfo.ratusan} ratusan. Jadi ${pair.a} − ${pair.b} = ${ansStr}.`,
+          focusPlace: 'ratusan',
+        },
+      ],
+      successExplanation: `Cermat! ${pair.a} − ${pair.b} = ${ansStr}.`,
+    };
+  }
+
+  if (lessonId === 'nilai-hilang-ratusan') {
+    const miss3ByDiff: Record<
+      DifficultyLevel,
+      Array<{
+        answer: number;
+        left: number | null;
+        right: number | null;
+        result: number;
+        operator: '+' | '-';
+        prompt: string;
+        context: string;
+        storyLabel: string;
+        inverseExpression: string;
+        step1: string;
+        step2: string;
+        step3: string;
+        success: string;
+        isCriticalNonCommutative?: boolean;
+      }>
+    > = {
+      1: [
+        {
+          answer: 31,
+          left: 57,
+          right: null,
+          result: 88,
+          operator: '+',
+          prompt: 'Tentukan bilangan yang belum diketahui pada: 57 + ... = 88',
+          context: 'Contoh Kalimat Matematika a (Hal. 107–108)',
+          storyLabel: 'Penjumlahan Nilai Hilang (Hal. 107–108)',
+          inverseExpression: '88 − 57 = 31',
+          step1: 'Ini adalah kalimat penjumlahan dengan satu bagian belum diketahui.',
+          step2: 'Gunakan operasi kebalikan penjumlahan yaitu pengurangan: 88 − 57.',
+          step3: '88 − 57 = 31 (cek: 57 + 31 = 88, benar!).',
+          success: 'Hebat! Karena 88 − 57 = 31, maka 57 + 31 = 88.',
+        },
+        {
+          answer: 31,
+          left: null,
+          right: 57,
+          result: 88,
+          operator: '+',
+          prompt: 'Ayo Berpikir Kritis: Tentukan nilai titik-titik pada ... + 57 = 88',
+          context: 'Ayo, Berpikir Kritis (Hal. 108)',
+          storyLabel: 'Posisi Depan Hilang pada Penjumlahan',
+          inverseExpression: '88 − 57 = 31',
+          step1: 'Penjumlahan bersifat pertukaran (komutatif), sehingga ... + 57 = 88 sama dengan 57 + ... = 88.',
+          step2: 'Gunakan pengurangan kebalikannya: 88 − 57.',
+          step3: '88 − 57 = 31!',
+          success: 'Tepat! Posisi yang ditukar pada penjumlahan tetap menghasilkan 31.',
+        },
+        {
+          answer: 25,
+          left: 125,
+          right: null,
+          result: 100,
+          operator: '-',
+          prompt: 'Tentukan bilangan pengurang yang belum diketahui: 125 − ___ = 100',
+          context: 'Contoh Kalimat Matematika c (Hal. 107–108)',
+          storyLabel: 'Pengurangan Nilai Hilang di Tengah',
+          inverseExpression: '125 − 100 = 25',
+          step1: 'Angka di depan (125) adalah bilangan terbesar.',
+          step2: 'Untuk mencari angka pengurang di tengah, kurangkan 125 − 100.',
+          step3: '125 − 100 = 25 (cek: 125 − 25 = 100, cocok!).',
+          success: 'Cermat! 125 − 25 = 100.',
+        },
+        {
+          answer: 100,
+          left: 85,
+          right: null,
+          result: 185,
+          operator: '+',
+          prompt: 'Fatma punya 85 manik, lalu diberi ibu hingga menjadi 185 manik. Berapa manik dari ibu? (85 + ... = 185)',
+          context: 'Aktivitas Mandiri 3.2 No. 2a (Hal. 109)',
+          storyLabel: 'Cerita Manik-Manik Fatma (Hal. 109)',
+          inverseExpression: '185 − 85 = 100',
+          step1: 'Tuliskan kalimat matematikanya: 85 + ... = 185.',
+          step2: 'Gunakan kebalikan penjumlahan: 185 − 85.',
+          step3: '185 − 85 = 100 manik-manik!',
+          success: 'Mantap! Ibu memberi Fatma 100 manik-manik (85 + 100 = 185).',
+        },
+        {
+          answer: 53,
+          left: 95,
+          right: null,
+          result: 42,
+          operator: '-',
+          prompt: 'Di parkiran ada 95 mobil. Setelah beberapa mobil keluar, tersisa 42 mobil. Berapa mobil yang keluar? (95 − ... = 42)',
+          context: 'Aktivitas Mandiri 3.2 No. 2b (Hal. 109)',
+          storyLabel: 'Cerita Tempat Parkir (Hal. 109)',
+          inverseExpression: '95 − 42 = 53',
+          step1: 'Kalimat matematikanya: 95 − ... = 42.',
+          step2: 'Kurangkan jumlah awal dengan sisanya: 95 − 42.',
+          step3: '95 − 42 = 53 mobil!',
+          success: 'Benar sekali! Ada 53 mobil yang keluar dari tempat parkir.',
+        },
+      ],
+      2: [
+        {
+          answer: 299,
+          left: null,
+          right: 187,
+          result: 112,
+          operator: '-',
+          prompt: 'Tentukan bilangan dalam kotak pada: □ − 187 = 112',
+          context: 'Contoh Kalimat Matematika b (Hal. 107–108)',
+          storyLabel: 'Nilai Hilang di Depan Pengurangan',
+          inverseExpression: '112 + 187 = 299',
+          step1: 'Karena angka di depan tanda kurang hilang, angka itu adalah bilangan paling besar.',
+          step2: 'Gunakan kebalikan pengurangan yaitu penjumlahan: 112 + 187.',
+          step3: '112 + 187 = 299 (cek: 299 − 187 = 112, tepat!).',
+          success: 'Luar biasa! Karena 112 + 187 = 299, maka 299 − 187 = 112.',
+        },
+        {
+          answer: 75,
+          left: 187,
+          right: null,
+          result: 112,
+          operator: '-',
+          prompt: 'Ayo Berpikir Kritis: Sekarang posisi kotak dipindah! Tentukan □ pada 187 − □ = 112',
+          context: 'Ayo, Berpikir Kritis (Hal. 108)',
+          storyLabel: 'Bandingkan dengan □ − 187 = 112',
+          inverseExpression: '187 − 112 = 75',
+          step1: 'Hati-hati! Sekarang 187 berada di depan (bilangan terbesar).',
+          step2: 'Untuk mencari angka pengurang, hitung 187 − 112.',
+          step3: '187 − 112 = 75 (berbeda jauh dari 299!).',
+          success: 'Cermat sekali! 187 − 75 = 112. Urutan pada pengurangan sangat penting!',
+        },
+        {
+          answer: 225,
+          left: null,
+          right: 125,
+          result: 100,
+          operator: '-',
+          prompt: 'Ayo Berpikir Kritis: Tentukan bilangan yang belum diketahui pada ___ − 125 = 100',
+          context: 'Ayo, Berpikir Kritis (Hal. 109)',
+          storyLabel: 'Nilai Awal Hilang pada Pengurangan',
+          inverseExpression: '100 + 125 = 225',
+          step1: 'Angka sebelum tanda kurang belum diketahui (bilangan paling besar).',
+          step2: 'Gunakan kebalikannya dengan menjumlahkan: 100 + 125.',
+          step3: '100 + 125 = 225 (cek: 225 − 125 = 100!).',
+          success: 'Hebat! 225 − 125 = 100.',
+        },
+        {
+          answer: 335,
+          left: 240,
+          right: null,
+          result: 575,
+          operator: '+',
+          prompt: 'Tentukan bilangan yang belum diketahui: 240 + □ = 575',
+          context: 'Latihan Kalimat Matematika Ratusan (Hal. 108–109)',
+          storyLabel: 'Penjumlahan Ratusan Nilai Hilang',
+          inverseExpression: '575 − 240 = 335',
+          step1: 'Gunakan kebalikan penjumlahan yaitu pengurangan.',
+          step2: 'Hitung 575 − 240 (500−200=300, 70−40=30, 5−0=5).',
+          step3: 'Hasilnya 335!',
+          success: 'Tepat! 240 + 335 = 575.',
+        },
+        {
+          answer: 245,
+          left: 460,
+          right: null,
+          result: 215,
+          operator: '-',
+          prompt: 'Tentukan bilangan yang belum diketahui: 460 − □ = 215',
+          context: 'Latihan Kalimat Matematika Ratusan (Hal. 108–109)',
+          storyLabel: 'Pengurangan Ratusan Nilai Hilang',
+          inverseExpression: '460 − 215 = 245',
+          step1: 'Bilangan di tengah (pengurang) dicari dengan 460 − 215.',
+          step2: 'Satuan 0 meminjam 1 puluhan → 10 − 5 = 5; puluhan 5 − 1 = 4; ratusan 4 − 2 = 2.',
+          step3: 'Hasilnya 245!',
+          success: 'Keren! 460 − 245 = 215.',
+        },
+      ],
+      3: [
+        {
+          answer: 299,
+          left: null,
+          right: 187,
+          result: 112,
+          operator: '-',
+          prompt: 'Mengapa jawaban □ − 187 = 112 (yaitu 299) BERBEDA dengan 187 − □ = 112 (yaitu 75)?',
+          context: 'Refleksi Ayo, Berpikir Kritis (Hal. 108–109)',
+          storyLabel: 'Analisis Sifat Pengurangan',
+          inverseExpression: '□ − 187 = 112 (299) ≠ 187 − □ = 112 (75)',
+          step1: 'Bandingkan penjumlahan (57 + ... = 88) dengan pengurangan (□ − 187 = 112).',
+          step2: 'Pada penjumlahan, posisi boleh ditukar (komutatif), sedangkan pada pengurangan tidak boleh ditukar.',
+          step3: 'Jika posisi depan hilang kita menjumlahkan, tetapi jika posisi tengah hilang kita mengurangkan.',
+          success: 'Luar biasa! Pengurangan tidak bersifat komutatif, sehingga posisi kotak mengubah cara menghitungnya.',
+          isCriticalNonCommutative: true,
+        },
+        {
+          answer: 347,
+          left: null,
+          right: 265,
+          result: 612,
+          operator: '+',
+          prompt: 'Tentukan bilangan ratusan yang hilang: □ + 265 = 612',
+          context: 'Tantangan Kalimat Matematika Ratusan',
+          storyLabel: 'Penjumlahan Ratusan dengan Meminjam',
+          inverseExpression: '612 − 265 = 347',
+          step1: 'Gunakan operasi kebalikan penjumlahan: 612 − 265.',
+          step2: 'Urai 612 = 500 + 100 + 12 agar mudah dikurangi 200 + 60 + 5.',
+          step3: '(500−200) + (100−60) + (12−5) = 300 + 40 + 7 = 347!',
+          success: 'Mantap! 347 + 265 = 612.',
+        },
+        {
+          answer: 623,
+          left: null,
+          right: 248,
+          result: 375,
+          operator: '-',
+          prompt: 'Tentukan bilangan awal yang hilang: □ − 248 = 375',
+          context: 'Tantangan Kalimat Matematika Ratusan',
+          storyLabel: 'Pengurangan Ratusan Nilai Awal Hilang',
+          inverseExpression: '375 + 248 = 623',
+          step1: 'Karena bilangan awal hilang pada pengurangan, gunakan penjumlahan: 375 + 248.',
+          step2: 'Satuan 5+8=13 (simpan 1), puluhan 1+7+4=12 (simpan 1), ratusan 1+3+2=6.',
+          step3: 'Hasilnya 623!',
+          success: 'Hebat! 623 − 248 = 375.',
+        },
+        {
+          answer: 335,
+          left: 520,
+          right: null,
+          result: 185,
+          operator: '-',
+          prompt: 'Tentukan bilangan pengurang yang hilang: 520 − □ = 185',
+          context: 'Tantangan Kalimat Matematika Ratusan',
+          storyLabel: 'Pengurangan Ratusan dengan Meminjam 2 Kali',
+          inverseExpression: '520 − 185 = 335',
+          step1: 'Cari pengurang dengan menghitung 520 − 185.',
+          step2: 'Urai 520 = 400 + 110 + 10 lalu kurangi 100 + 80 + 5.',
+          step3: '(400−100) + (110−80) + (10−5) = 335!',
+          success: 'Cermat sekali! 520 − 335 = 185.',
+        },
+      ],
+    };
+
+    const poolMiss3 = miss3ByDiff[difficulty];
+    const filteredMiss3 = poolMiss3.filter((q) => !excludeNumbers.includes(q.answer));
+    const chosenM = seededPick(filteredMiss3.length > 0 ? filteredMiss3 : poolMiss3, seed);
+
+    if (chosenM.isCriticalNonCommutative) {
+      const correct = 'Karena pengurangan tidak bersifat komutatif (urutan angka mengubah cara hitung)';
+      return {
+        id: `q-${lessonId}-${difficulty}-${seed}`,
+        lessonId,
+        difficulty,
+        kind: 'critical-thinking',
+        prompt: chosenM.prompt,
+        contextNote: chosenM.context,
+        targetNumber: chosenM.answer,
+        missingValueVisual: {
+          left: chosenM.left,
+          right: chosenM.right,
+          result: chosenM.result,
+          operator: chosenM.operator,
+          storyLabel: chosenM.storyLabel,
+          inverseExpression: chosenM.inverseExpression,
+        },
+        options: deterministicShuffle(
+          [
+            correct,
+            'Karena 187 lebih besar daripada 112 sehingga harus selalu dijumlahkan',
+            'Sebenarnya hasilnya sama, hanya beda tanda kotaknya',
+            'Karena semua pengurangan harus menggunakan cara bersusun panjang',
+          ],
+          seed + 83,
+        ),
+        correctAnswer: correct,
+        hints: [
+          { stepNumber: 1, title: 'Bandingkan posisi kotak', explanation: chosenM.step1, focusPlace: 'all' },
+          { stepNumber: 2, title: 'Ingat sifat operasi hitung', explanation: chosenM.step2, focusPlace: 'all' },
+          { stepNumber: 3, title: 'Simpulkan perbedaannya', explanation: chosenM.step3, focusPlace: 'all' },
+        ],
+        successExplanation: chosenM.success,
+      };
+    }
+
+    const useInput = seed % 2 === 1;
+    const ansStr = formatLambangBilangan(chosenM.answer);
+    const distractors = new Set<string>([
+      ansStr,
+      formatLambangBilangan(chosenM.answer + 10),
+      formatLambangBilangan(Math.max(1, chosenM.answer - 10)),
+      formatLambangBilangan(chosenM.answer + 20),
+      formatLambangBilangan(Math.max(1, chosenM.answer - 5)),
+    ]);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: useInput ? 'missing-value-input' : 'missing-value-choice',
+      prompt: chosenM.prompt,
+      contextNote: chosenM.context,
+      targetNumber: chosenM.answer,
+      missingValueVisual: {
+        left: chosenM.left,
+        right: chosenM.right,
+        result: chosenM.result,
+        operator: chosenM.operator,
+        storyLabel: chosenM.storyLabel,
+        inverseExpression: chosenM.inverseExpression,
+      },
+      options: useInput ? undefined : deterministicShuffle(Array.from(distractors).slice(0, 4), seed + 89),
+      correctAnswer: ansStr,
+      acceptedAnswers: [String(chosenM.answer), ansStr],
+      hints: [
+        { stepNumber: 1, title: 'Amati posisi kotak yang hilang', explanation: chosenM.step1, focusPlace: 'all' },
+        { stepNumber: 2, title: 'Tentukan operasi kebalikannya', explanation: chosenM.step2, focusPlace: 'all' },
+        { stepNumber: 3, title: 'Hitung & periksa kembali', explanation: chosenM.step3, focusPlace: 'all' },
+      ],
+      successExplanation: chosenM.success,
+    };
+  }
 
   if (lessonId === 'kubus-nilai-tempat') {
     const isPlaceValueSpot = difficulty === 3 && seed % 2 === 1 && target < 1000;
@@ -2848,25 +4233,38 @@ export function generateChapterQuiz(
           'pola-warna-bentuk',
           'pola-membesar-mengecil',
           'pola-bertambah-berkurang',
+          'pola-bilangan-membesar-mengecil',
+          'pola-bilangan-genap-ganjil',
           'pola-warna-bentuk',
           'pola-membesar-mengecil',
           'pola-bertambah-berkurang',
+          'pola-bilangan-membesar-mengecil',
+          'pola-bilangan-genap-ganjil',
         ]
-      : [
-          'kubus-nilai-tempat',
-          'membaca-bilangan',
-          'menulis-bilangan',
-          'bentuk-panjang',
-          'nilai-tempat-angka',
-          'membandingkan-bilangan',
-          'mengurutkan-bilangan',
-          'penjumlahan-tanpa-menyimpan',
-          'penjumlahan-menyimpan',
-          'sifat-penjumlahan',
-          'pengurangan-tanpa-meminjam',
-          'pengurangan-meminjam',
-          'kalimat-matematika-hilang',
-        ];
+      : chapter === 'bab-3'
+        ? [
+            'penjumlahan-ratusan',
+            'pengurangan-ratusan',
+            'nilai-hilang-ratusan',
+            'penjumlahan-ratusan',
+            'pengurangan-ratusan',
+            'nilai-hilang-ratusan',
+          ]
+        : [
+            'kubus-nilai-tempat',
+            'membaca-bilangan',
+            'menulis-bilangan',
+            'bentuk-panjang',
+            'nilai-tempat-angka',
+            'membandingkan-bilangan',
+            'mengurutkan-bilangan',
+            'penjumlahan-tanpa-menyimpan',
+            'penjumlahan-menyimpan',
+            'sifat-penjumlahan',
+            'pengurangan-tanpa-meminjam',
+            'pengurangan-meminjam',
+            'kalimat-matematika-hilang',
+          ];
   const questions: MathQuestion[] = [];
   const usedNumbers: number[] = [];
 

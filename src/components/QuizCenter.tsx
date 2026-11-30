@@ -15,7 +15,7 @@ import {
   calculateQuizSummaryReward,
   DIFFICULTY_LABELS,
 } from '../domain/adaptiveEngine';
-import { getLessonById, LESSONS } from '../domain/curriculum';
+import { CHAPTERS, getLessonById, LESSONS } from '../domain/curriculum';
 import { generateChapterQuiz, generatePracticeSet } from '../domain/questionGenerator';
 import type {
   ChapterId,
@@ -74,7 +74,7 @@ export function QuizCenter({
 
   const launchQuiz = (target: LessonId | ChapterId) => {
     const seed = Math.floor(Date.now() / 1000) % 10000;
-    if (target === 'bab-1' || target === 'bab-2') {
+    if (target === 'bab-1' || target === 'bab-2' || target === 'bab-3') {
       const chapterLessons = LESSONS.filter((l) => l.chapter === target);
       const diffs = Object.fromEntries(
         LESSONS.map((l) => [l.id, progress.topics[l.id]?.difficulty ?? 1]),
@@ -108,10 +108,12 @@ export function QuizCenter({
     activeTarget === 'bab-1'
       ? 'Kuis Tantangan Bab 1: Bilangan Cacah 1.000'
       : activeTarget === 'bab-2'
-        ? 'Kuis Tantangan Bab 2: Pola Gambar'
-        : activeTarget
-          ? `Kuis ${getLessonById(activeTarget).code}: ${getLessonById(activeTarget).shortTitle}`
-          : '';
+        ? 'Kuis Tantangan Bab 2: Pola Gambar & Bilangan'
+        : activeTarget === 'bab-3'
+          ? 'Kuis Tantangan Bab 3: Operasi Hitung Ratusan'
+          : activeTarget
+            ? `Kuis ${getLessonById(activeTarget).code}: ${getLessonById(activeTarget).shortTitle}`
+            : '';
 
   const handleAnswered = (result: { isCorrect: boolean; usedHint: boolean; answer: string }) => {
     const currentQ = questions[currentIdx];
@@ -334,30 +336,30 @@ export function QuizCenter({
         </p>
       </div>
 
-      {/* Featured Chapter Quizzes (Bab 1 & Bab 2 side-by-side on Tablet+) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Featured Chapter Quizzes (Bab 1, Bab 2 & Bab 3) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <section className="rounded-3xl bg-sky-600 text-white p-6 flex flex-col justify-between gap-5">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-sky-100">
-              <span>Kuis Gabungan Bab 1</span>
+              <span>Kuis Bab 1</span>
               <span aria-hidden="true">·</span>
               <span>13 Soal Adaptif</span>
               <span aria-hidden="true">·</span>
-              <span>Bonus +40 XP</span>
+              <span>Hal. 4–59</span>
             </div>
-            <h2 className="font-display text-2xl font-extrabold">
-              Tantangan Bilangan Cacah 1.000
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold">
+              Bilangan Cacah 1.000
             </h2>
             <p className="text-sm text-sky-100 leading-relaxed">
-              Mencakup Pelajaran 01–13 (Hal. 4–59): Kubus Satuan, Membaca &amp; Menulis, Nilai Tempat,
-              Membandingkan, Mengurutkan, Penjumlahan, Pengurangan, hingga Mengisi Nilai Hilang.
+              Pelajaran 01–13: Kubus Satuan, Membaca &amp; Menulis, Nilai Tempat, Membandingkan,
+              Mengurutkan, hingga Hitung &amp; Nilai Hilang.
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => launchQuiz('bab-1')}
-            className="min-h-[52px] px-6 py-3 rounded-2xl bg-white hover:bg-sky-50 text-sky-800 text-sm sm:text-base font-extrabold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shadow-sm"
+            className="min-h-[52px] px-5 py-3 rounded-2xl bg-white hover:bg-sky-50 text-sky-800 text-sm sm:text-base font-extrabold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shadow-sm"
           >
             <Sparkles className="w-5 h-5 text-amber-500" />
             Mulai Kuis Bab 1
@@ -367,34 +369,62 @@ export function QuizCenter({
         <section className="rounded-3xl bg-indigo-600 text-white p-6 flex flex-col justify-between gap-5">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-100">
-              <span>Kuis Gabungan Bab 2</span>
+              <span>Kuis Bab 2</span>
               <span aria-hidden="true">·</span>
-              <span>6 Soal Adaptif</span>
+              <span>10 Soal Adaptif</span>
               <span aria-hidden="true">·</span>
-              <span>Materi Baru</span>
+              <span>Hal. 75–88</span>
             </div>
-            <h2 className="font-display text-2xl font-extrabold">
-              Tantangan Pola Gambar
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold">
+              Pola Gambar &amp; Bilangan
             </h2>
             <p className="text-sm text-indigo-100 leading-relaxed">
-              Mencakup Pelajaran 14–16 (Hal. 75–83): Pola Warna &amp; Bentuk, Pola Membesar &amp;
-              Mengecil, serta Pola Bertambah &amp; Berkurang hingga Asesmen 2.1.
+              Pelajaran 14–18: Pola Warna &amp; Bentuk, Ukuran, Jumlah Benda, hingga Pola Bilangan
+              Membesar, Mengecil, Genap &amp; Ganjil.
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => launchQuiz('bab-2')}
-            className="min-h-[52px] px-6 py-3 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-800 text-sm sm:text-base font-extrabold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shadow-sm"
+            className="min-h-[52px] px-5 py-3 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-800 text-sm sm:text-base font-extrabold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shadow-sm"
           >
             <Sparkles className="w-5 h-5 text-amber-500" />
             Mulai Kuis Bab 2
           </button>
         </section>
+
+        <section className="rounded-3xl bg-emerald-600 text-white p-6 flex flex-col justify-between gap-5">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-100">
+              <span>Kuis Bab 3</span>
+              <span aria-hidden="true">·</span>
+              <span>6 Soal Adaptif</span>
+              <span aria-hidden="true">·</span>
+              <span>Hal. 101–109</span>
+            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold">
+              Operasi Hitung Ratusan
+            </h2>
+            <p className="text-sm text-emerald-100 leading-relaxed">
+              Pelajaran 19–21: Penjumlahan Ratusan (&lt; 1.000), Pengurangan Ratusan Meminjam 2 Kali,
+              hingga Kalimat Matematika Nilai Hilang.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => launchQuiz('bab-3')}
+            className="min-h-[52px] px-5 py-3 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-800 text-sm sm:text-base font-extrabold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shadow-sm"
+          >
+            <Sparkles className="w-5 h-5 text-amber-500" />
+            Mulai Kuis Bab 3
+          </button>
+        </section>
       </div>
 
-      {/* Per-Lesson Quizzes */}
-      <section className="space-y-4">
+      {/* Per-Lesson Quizzes Grouped by Bab */}
+      <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
             Kuis Per Pelajaran (5 Soal)
@@ -405,6 +435,7 @@ export function QuizCenter({
               { id: 'all' as const, label: `Semua (${LESSONS.length})` },
               { id: 'bab-1' as const, label: `Bab 1 (${LESSONS.filter((l) => l.chapter === 'bab-1').length})` },
               { id: 'bab-2' as const, label: `Bab 2 (${LESSONS.filter((l) => l.chapter === 'bab-2').length})` },
+              { id: 'bab-3' as const, label: `Bab 3 (${LESSONS.filter((l) => l.chapter === 'bab-3').length})` },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -423,59 +454,82 @@ export function QuizCenter({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {LESSONS.filter((l) => chapterFilter === 'all' || l.chapter === chapterFilter).map((lesson) => {
-            const perf = progress.topics[lesson.id];
-            const diffInfo = DIFFICULTY_LABELS[perf.difficulty];
-            const isNew = lesson.updateStatus?.label === 'Materi Baru';
+        <div className="space-y-6">
+          {CHAPTERS.filter((ch) => chapterFilter === 'all' || ch.id === chapterFilter).map((ch) => {
+            const chapterLessons = LESSONS.filter((l) => l.chapter === ch.id);
+            const chColor =
+              ch.id === 'bab-3'
+                ? 'text-emerald-700'
+                : ch.id === 'bab-2'
+                  ? 'text-indigo-700'
+                  : 'text-sky-700';
+
             return (
-              <div
-                key={lesson.id}
-                className="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <p className="text-xs text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <span className="font-bold text-sky-700">{lesson.code}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-indigo-700">
-                      {lesson.chapter === 'bab-2' ? 'Bab 2' : 'Bab 1'}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{lesson.pageRangeLabel}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Tingkat {diffInfo.short}</span>
-                    {lesson.updateStatus && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className={`font-bold ${isNew ? 'text-emerald-700' : 'text-amber-700'}`}>
-                          {lesson.updateStatus.label}
-                        </span>
-                      </>
-                    )}
-                    {perf.bestQuizScore > 0 && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-bold text-emerald-700 tabular-nums">
-                          Nilai Terbaik {perf.bestQuizScore}%
-                        </span>
-                      </>
-                    )}
-                  </p>
-                  <h3 className="font-display text-lg font-bold text-slate-900">
-                    {lesson.title}
+              <div key={ch.id} className="space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-2">
+                  <h3 className="font-display text-lg font-extrabold text-slate-900">
+                    <span className={chColor}>{ch.code}:</span> {ch.title}
                   </h3>
+                  <span className="font-mono text-xs font-semibold text-slate-500">
+                    {ch.pageRange} · {chapterLessons.length} Kuis
+                  </span>
                 </div>
 
-                <button
-                  type="button"
-                  aria-label={`Mulai Kuis ${lesson.title}`}
-                  onClick={() => launchQuiz(lesson.id)}
-                  className="min-h-[48px] px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0"
-                >
-                  <ClipboardCheck className="w-4 h-4" />
-                  Mulai Kuis
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {chapterLessons.map((lesson) => {
+                    const perf = progress.topics[lesson.id];
+                    const diffInfo = DIFFICULTY_LABELS[perf.difficulty];
+                    const isNew = lesson.updateStatus?.label === 'Materi Baru';
+                    return (
+                      <div
+                        key={lesson.id}
+                        className="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      >
+                        <div className="space-y-1">
+                          <p className="text-xs text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                            <span className="font-bold text-sky-700">{lesson.code}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className={`font-semibold ${chColor}`}>{ch.code}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{lesson.pageRangeLabel}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>Tingkat {diffInfo.short}</span>
+                            {lesson.updateStatus && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className={`font-bold ${isNew ? 'text-emerald-700' : 'text-amber-700'}`}>
+                                  {lesson.updateStatus.label}
+                                </span>
+                              </>
+                            )}
+                            {perf.bestQuizScore > 0 && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="font-bold text-emerald-700 tabular-nums">
+                                  Nilai Terbaik {perf.bestQuizScore}%
+                                </span>
+                              </>
+                            )}
+                          </p>
+                          <h4 className="font-display text-lg font-bold text-slate-900">
+                            {lesson.title}
+                          </h4>
+                        </div>
+
+                        <button
+                          type="button"
+                          aria-label={`Mulai Kuis ${lesson.title}`}
+                          onClick={() => launchQuiz(lesson.id)}
+                          className="min-h-[48px] px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <ClipboardCheck className="w-4 h-4" />
+                          Mulai Kuis
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             );
           })}

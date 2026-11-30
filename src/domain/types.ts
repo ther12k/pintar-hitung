@@ -1,6 +1,6 @@
 export type SubjectId = 'matematika' | 'bahasa-indonesia' | 'ipas' | 'seni-budaya';
 
-export type ChapterId = 'bab-1' | 'bab-2';
+export type ChapterId = 'bab-1' | 'bab-2' | 'bab-3';
 
 export type LessonId =
   | 'kubus-nilai-tempat'
@@ -18,7 +18,12 @@ export type LessonId =
   | 'kalimat-matematika-hilang'
   | 'pola-warna-bentuk'
   | 'pola-membesar-mengecil'
-  | 'pola-bertambah-berkurang';
+  | 'pola-bertambah-berkurang'
+  | 'pola-bilangan-membesar-mengecil'
+  | 'pola-bilangan-genap-ganjil'
+  | 'penjumlahan-ratusan'
+  | 'pengurangan-ratusan'
+  | 'nilai-hilang-ratusan';
 
 export type DifficultyLevel = 1 | 2 | 3;
 
@@ -80,7 +85,11 @@ export interface LessonConceptSlide {
     | 'topi-bertambah'
     | 'telur-berkurang'
     | 'semangka-berkurang'
-    | 'kotak-asesmen';
+    | 'kotak-asesmen'
+    | 'pola-angka-plus4'
+    | 'pola-angka-minus6'
+    | 'pola-stroberi-amir'
+    | 'pola-genap-ganjil';
 }
 
 export interface LessonUpdateMarker {
@@ -156,7 +165,13 @@ export interface PatternSequenceItem {
 }
 
 export interface PatternVisualSpec {
-  variant: 'sequence' | 'size' | 'quantity-groups' | 'quadrant-boxes' | 'grid-growth';
+  variant:
+    | 'sequence'
+    | 'size'
+    | 'quantity-groups'
+    | 'quadrant-boxes'
+    | 'grid-growth'
+    | 'number-sequence';
   caption: string;
   items?: PatternSequenceItem[];
   showMysteryEnd?: boolean;
@@ -186,6 +201,12 @@ export interface PatternVisualSpec {
     orangeCount: number;
     greenCount: number;
   }>;
+  numberSteps?: Array<{
+    value: number | null;
+    label?: string;
+    stepLabel?: string;
+  }>;
+  stepRuleLabel?: string;
 }
 
 export interface MissingValueVisualSpec {

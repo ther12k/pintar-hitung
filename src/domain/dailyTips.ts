@@ -154,6 +154,41 @@ export const DAILY_LEARNING_TIPS: DailyLearningTip[] = [
     body: 'Untuk melengkapi pola jumlah gambar, cari dulu selisih antar kotak (bertambah +3 atau berkurang −2), lalu terapkan aturan yang sama ke kotak kosong!',
     example: 'Topi: 2, 5, 8, 11 (+3 setiap langkah) -> berikutnya 11 + 3 = 14',
   },
+  {
+    id: 'tip-pola-bilangan-selisih',
+    topicTag: 'Pola Bilangan',
+    title: 'Cari Beda Tetap untuk Menebak Angka Berikutnya',
+    body: 'Pada pola bilangan membesar, tambahkan selisih tetap ke angka terakhir. Pada pola bilangan mengecil, kurangkan selisih tetapnya!',
+    example: '1, 5, 9, 13 (+4) -> 17 · 54, 48, 42, 36 (−6) -> 30',
+  },
+  {
+    id: 'tip-genap-ganjil',
+    topicTag: 'Smart MATIKA · Genap & Ganjil',
+    title: 'Kenali Pola Bilangan Genap dan Ganjil',
+    body: 'Bilangan genap adalah kelipatan 2 (habis dibagi 2) seperti 2, 4, 6, 8. Bilangan ganjil tidak habis dibagi 2 seperti 1, 3, 5, 7.',
+    example: 'Genap: 2, 4, 6, 8, 10 (+2) · Ganjil: 1, 3, 5, 7, 9 (+2)',
+  },
+  {
+    id: 'tip-tambah-ratusan-simpan2',
+    topicTag: 'Penjumlahan Ratusan',
+    title: 'Penjumlahan 3 Angka Bisa Menyimpan Dua Kali!',
+    body: 'Hitung dari kanan: jika satuan >= 10 simpan 1 ke puluhan, dan jika puluhan juga >= 10 simpan 1 lagi ke kolom ratusan!',
+    example: '294 + 327 -> satuan 4+7=11 (simpan 1), puluhan 1+9+2=12 (simpan 1), ratusan 1+2+3=6 -> 621',
+  },
+  {
+    id: 'tip-kurang-ratusan-pinjam2',
+    topicTag: 'Pengurangan Ratusan',
+    title: 'Urai Bilangan Saat Meminjam Dua Kali',
+    body: 'Saat satuan dan puluhan atas sama-sama kurang (misal 512 − 387), urai 512 menjadi 400 + 100 + 12 agar setiap kolom mudah dikurangi!',
+    example: '512 − 387 = (400−300) + (100−80) + (12−7) = 100 + 20 + 5 = 125',
+  },
+  {
+    id: 'tip-nilai-hilang-kurang',
+    topicTag: 'Nilai Hilang Bab 3',
+    title: 'Perhatikan Posisi Kotak Kosong pada Pengurangan!',
+    body: 'Jika kotak kosong di depan (□ − 187 = 112), cari dengan menjumlahkan: 112 + 187 = 299. Jika di tengah (125 − ___ = 100), kurangkan: 125 − 100 = 25!',
+    example: '□ − 187 = 112 -> 299 · 125 − ___ = 100 -> 25',
+  },
 ];
 
 const VISIT_COUNTER_KEY = 'pintarhitung_sd3_tip_visit_v1';

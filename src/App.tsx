@@ -337,7 +337,9 @@ export default function App() {
 
       <footer className="hidden lg:block border-t border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between text-xs text-slate-500">
-          <span>PintarHitung · Matematika SD/MI Kelas III — Bab 1: Bilangan Cacah 1.000 &amp; Bab 2: Pola Gambar</span>
+          <span>
+            PintarHitung · Matematika SD/MI Kelas III — Bab 1: Bilangan Cacah 1.000, Bab 2: Pola Gambar &amp; Bilangan, Bab 3: Operasi Hitung Ratusan
+          </span>
           <span>Data belajar tersimpan otomatis di perangkat ini</span>
         </div>
       </footer>

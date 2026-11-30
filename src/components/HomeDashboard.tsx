@@ -52,12 +52,13 @@ export function HomeDashboard({
   const [tipIndex, setTipIndex] = useState<number>(() => resolveSessionTipIndex());
 
   const activeTip = DAILY_LEARNING_TIPS[tipIndex] ?? DAILY_LEARNING_TIPS[0];
-  const filteredLessons =
-    selectedChapter === 'all'
-      ? LESSONS
-      : LESSONS.filter((l) => l.chapter === selectedChapter);
   const bab1Count = LESSONS.filter((l) => l.chapter === 'bab-1').length;
   const bab2Count = LESSONS.filter((l) => l.chapter === 'bab-2').length;
+  const bab3Count = LESSONS.filter((l) => l.chapter === 'bab-3').length;
+  const chaptersToDisplay =
+    selectedChapter === 'all'
+      ? CHAPTERS
+      : CHAPTERS.filter((ch) => ch.id === selectedChapter);
   const rank = getStudentRankTitle(progress.xp);
   const mastery = getOverallMastery(progress);
   const isFreshStart =
@@ -158,16 +159,16 @@ export function HomeDashboard({
             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-0.5 sm:gap-2 text-sm text-slate-600">
               <span className="font-semibold text-sky-700">Matematika SD Kelas 3</span>
               <span aria-hidden="true" className="hidden sm:inline">·</span>
-              <span>Bab 1 Bilangan Cacah &amp; Bab 2 Pola Gambar</span>
+              <span>Bab 1 Bilangan Cacah · Bab 2 Pola Gambar &amp; Bilangan · Bab 3 Operasi Ratusan</span>
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-              Halo, {progress.profile.name}! Siap jadi jagoan bilangan &amp; pola gambar?
+              Halo, {progress.profile.name}! Siap jadi jagoan bilangan, pola &amp; hitung ratusan?
             </h1>
 
             <p className="text-base text-slate-600 leading-relaxed max-w-2xl">
-              Belajar bilangan cacah sampai 1.000, mengisi angka hilang, hingga mengenali pola warna,
-              bentuk, ukuran, dan jumlah gambar dengan panduan langkah demi langkah.
+              Belajar bilangan cacah sampai 1.000, pola gambar dan pola bilangan, hingga penjumlahan,
+              pengurangan, dan mencari nilai hilang ratusan dengan panduan langkah demi langkah.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -377,39 +378,18 @@ export function HomeDashboard({
         </section>
       )}
 
-      {/* 16 Progressive Lessons Grid across Bab 1 & Bab 2 */}
-      <section aria-label="Daftar pelajaran Bab 1 dan Bab 2" className="space-y-5">
+      {/* 21 Progressive Lessons Grouped by Bab 1, Bab 2 & Bab 3 */}
+      <section aria-label="Daftar pelajaran Bab 1, Bab 2, dan Bab 3" className="space-y-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-              Peta Belajar: Bab 1 &amp; Bab 2 ({LESSONS.length} Pelajaran)
+              Peta Belajar Per Bab ({LESSONS.length} Pelajaran)
             </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Penguasaan materi saat ini{' '}
+              Penguasaan total{' '}
               <span className="font-bold text-slate-900 tabular-nums">{mastery.overallMasteryPercent}%</span> ·{' '}
-              {mastery.completedLessonsCount} dari {LESSONS.length} pelajaran selesai
+              {mastery.completedLessonsCount} dari {LESSONS.length} pelajaran selesai · Tersusun rapi dalam 3 Bab
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onStartQuiz(selectedChapter === 'bab-2' ? 'bab-2' : 'bab-1')}
-              className="min-h-[48px] px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
-            >
-              <Sparkles className="w-4 h-4" />
-              {selectedChapter === 'bab-2' ? 'Kuis Tantangan Bab 2' : 'Kuis Tantangan Bab 1'}
-            </button>
-            {selectedChapter === 'all' && (
-              <button
-                type="button"
-                onClick={() => onStartQuiz('bab-2')}
-                className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
-              >
-                <Sparkles className="w-4 h-4" />
-                Kuis Bab 2
-              </button>
-            )}
           </div>
         </div>
 
@@ -420,9 +400,10 @@ export function HomeDashboard({
           className="flex flex-wrap items-center gap-2"
         >
           {[
-            { id: 'all' as const, label: `Semua Materi (${LESSONS.length})` },
+            { id: 'all' as const, label: `Semua Bab (${LESSONS.length})` },
             { id: 'bab-1' as const, label: `Bab 1: Bilangan Cacah (${bab1Count})` },
-            { id: 'bab-2' as const, label: `Bab 2: Pola Gambar (${bab2Count})` },
+            { id: 'bab-2' as const, label: `Bab 2: Pola Gambar & Bilangan (${bab2Count})` },
+            { id: 'bab-3' as const, label: `Bab 3: Operasi Ratusan (${bab3Count})` },
           ].map((tab) => {
             const isActive = selectedChapter === tab.id;
             return (
@@ -444,146 +425,206 @@ export function HomeDashboard({
           })}
         </div>
 
-        {selectedChapter !== 'all' && (() => {
-          const chInfo = CHAPTERS.find((c) => c.id === selectedChapter);
-          if (!chInfo) return null;
-          return (
-            <div className="rounded-2xl bg-sky-50/70 border border-sky-200 px-4 py-3 text-sm text-sky-950 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="font-bold text-sky-800">{chInfo.code}: {chInfo.title}</span>
-                <span className="text-slate-600"> — {chInfo.description}</span>
-              </div>
-              <span className="font-mono text-xs font-bold text-sky-700 shrink-0">{chInfo.pageRange}</span>
-            </div>
-          );
-        })()}
+        {/* Grouped Chapter Blocks */}
+        <div className="space-y-8">
+          {chaptersToDisplay.map((ch) => {
+            const chapterLessons = LESSONS.filter((l) => l.chapter === ch.id);
+            const chapterCompleted = chapterLessons.filter(
+              (l) => progress.topics[l.id].lessonsCompleted > 0,
+            ).length;
+            const chapterMastery = Math.round(
+              chapterLessons.reduce(
+                (sum, l) => sum + getTopicMasteryPercent(progress.topics[l.id]),
+                0,
+              ) / Math.max(1, chapterLessons.length),
+            );
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {filteredLessons.map((lesson, idx) => {
-            const perf = progress.topics[lesson.id];
-            const topicMastery = getTopicMasteryPercent(perf);
-            const diffInfo = DIFFICULTY_LABELS[perf.difficulty];
-            const isCompleted = perf.lessonsCompleted > 0;
-            const isNewLesson = lesson.updateStatus?.label === 'Materi Baru';
-            const spanFullOnOdd = idx === filteredLessons.length - 1 && filteredLessons.length % 2 === 1;
+            const theme =
+              ch.id === 'bab-3'
+                ? {
+                    band: 'bg-emerald-50/75 border-emerald-200',
+                    codeText: 'text-emerald-800',
+                    metaTag: 'text-emerald-700',
+                    quizBtn: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+                  }
+                : ch.id === 'bab-2'
+                  ? {
+                      band: 'bg-indigo-50/75 border-indigo-200',
+                      codeText: 'text-indigo-800',
+                      metaTag: 'text-indigo-700',
+                      quizBtn: 'bg-indigo-600 hover:bg-indigo-700 text-white',
+                    }
+                  : {
+                      band: 'bg-sky-50/75 border-sky-200',
+                      codeText: 'text-sky-800',
+                      metaTag: 'text-sky-700',
+                      quizBtn: 'bg-sky-600 hover:bg-sky-700 text-white',
+                    };
 
             return (
-              <article
-                key={lesson.id}
-                className={`rounded-3xl bg-white border p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
-                  isNewLesson
-                    ? 'border-sky-200 hover:border-sky-400'
-                    : 'border-slate-200 hover:border-sky-300'
-                } ${spanFullOnOdd ? 'md:col-span-2' : ''}`}
-              >
-                <div className="space-y-3">
-                  {/* Quiet unboxed metadata line */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="font-bold text-sky-700">{lesson.code}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-indigo-700">
-                        {lesson.chapter === 'bab-2' ? 'Bab 2' : 'Bab 1'}
+              <div key={ch.id} className="space-y-4">
+                {/* Chapter Header Band */}
+                <div
+                  className={`rounded-2xl border p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 ${theme.band}`}
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold">
+                      <span className={theme.codeText}>{ch.code}</span>
+                      <span aria-hidden="true" className="text-slate-400">·</span>
+                      <span className="font-mono text-slate-600">{ch.pageRange}</span>
+                      <span aria-hidden="true" className="text-slate-400">·</span>
+                      <span className="text-slate-600 tabular-nums">
+                        {chapterLessons.length} Pelajaran ({chapterCompleted} selesai · {chapterMastery}%)
                       </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-medium text-slate-600">{lesson.pageRangeLabel}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{lesson.estimatedMinutes} menit</span>
-                      <span aria-hidden="true">·</span>
-                      <span>Adaptif: {diffInfo.short}</span>
                     </div>
-                    <div className="flex items-center gap-2.5">
-                      {lesson.updateStatus && (
-                        <span
-                          title={lesson.updateStatus.note}
-                          className={`inline-flex items-center gap-1 font-bold ${
-                            isNewLesson ? 'text-emerald-700' : 'text-amber-700'
-                          }`}
-                        >
-                          <Sparkles
-                            className={`w-3.5 h-3.5 ${
-                              isNewLesson ? 'text-emerald-500' : 'text-amber-500'
-                            }`}
-                          />
-                          {lesson.updateStatus.label}
-                        </span>
-                      )}
-                      {isCompleted && (
-                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                          <CheckCircle2 className="w-4 h-4" />
-                          Selesai
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <h3 className="font-display text-xl font-bold text-slate-900 leading-snug">
-                    {lesson.title}
-                  </h3>
-
-                  <p className="text-sm text-slate-600 leading-relaxed">{lesson.summary}</p>
-                  {lesson.updateStatus && (
-                    <p
-                      className={`text-xs font-medium rounded-xl px-3 py-1.5 leading-snug border ${
-                        isNewLesson
-                          ? 'text-emerald-950 bg-emerald-50/75 border-emerald-200/80'
-                          : 'text-amber-900 bg-amber-50/70 border-amber-200/80'
-                      }`}
-                    >
-                      {isNewLesson ? 'Baru:' : 'Pembaruan:'} {lesson.updateStatus.note}
+                    <h3 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
+                      {ch.code}: {ch.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
+                      {ch.description}
                     </p>
-                  )}
-
-                  {/* Mastery Progress Bar */}
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between text-xs text-slate-600 tabular-nums">
-                      <span>Penguasaan Materi</span>
-                      <span className="font-bold text-slate-900">{topicMastery}%</span>
-                    </div>
-                    <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          topicMastery >= 80
-                            ? 'bg-emerald-500'
-                            : topicMastery >= 40
-                              ? 'bg-sky-500'
-                              : 'bg-amber-400'
-                        }`}
-                        style={{ width: `${Math.max(4, topicMastery)}%` }}
-                      />
-                    </div>
                   </div>
-                </div>
-
-                {/* Action Footer (Tablet-first 50px+ touch targets) */}
-                <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
-                  <button
-                    type="button"
-                    aria-label={`${isCompleted ? 'Ulangi' : 'Mulai'} ${lesson.title}`}
-                    onClick={() => onStartLesson(lesson.id)}
-                    className="flex-1 min-h-[50px] px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-                  >
-                    {isCompleted ? 'Ulangi Pelajaran' : 'Mulai Pelajaran'}
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
 
                   <button
                     type="button"
-                    aria-label={`Kuis ${lesson.title}`}
-                    onClick={() => onStartQuiz(lesson.id)}
-                    className="min-h-[50px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                    onClick={() => onStartQuiz(ch.id)}
+                    className={`min-h-[48px] px-5 py-2.5 rounded-2xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 shadow-xs ${theme.quizBtn}`}
                   >
-                    <ClipboardCheck className="w-4 h-4 text-sky-700" />
-                    Kuis{perf.bestQuizScore > 0 ? ` (${perf.bestQuizScore}%)` : ''}
+                    <Sparkles className="w-4 h-4" />
+                    Kuis Tantangan {ch.code}
                   </button>
                 </div>
-              </article>
+
+                {/* Chapter Lessons 2-Column Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {chapterLessons.map((lesson, idx) => {
+                    const perf = progress.topics[lesson.id];
+                    const topicMastery = getTopicMasteryPercent(perf);
+                    const diffInfo = DIFFICULTY_LABELS[perf.difficulty];
+                    const isCompleted = perf.lessonsCompleted > 0;
+                    const isNewLesson = lesson.updateStatus?.label === 'Materi Baru';
+                    const spanFullOnOdd =
+                      idx === chapterLessons.length - 1 && chapterLessons.length % 2 === 1;
+
+                    return (
+                      <article
+                        key={lesson.id}
+                        className={`rounded-3xl bg-white border p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
+                          isNewLesson
+                            ? 'border-sky-200 hover:border-sky-400'
+                            : 'border-slate-200 hover:border-sky-300'
+                        } ${spanFullOnOdd ? 'md:col-span-2' : ''}`}
+                      >
+                        <div className="space-y-3">
+                          {/* Quiet unboxed metadata line */}
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                              <span className="font-bold text-sky-700">{lesson.code}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className={`font-semibold ${theme.metaTag}`}>{ch.code}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-medium text-slate-600">{lesson.pageRangeLabel}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{lesson.estimatedMinutes} menit</span>
+                              <span aria-hidden="true">·</span>
+                              <span>Adaptif: {diffInfo.short}</span>
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                              {lesson.updateStatus && (
+                                <span
+                                  title={lesson.updateStatus.note}
+                                  className={`inline-flex items-center gap-1 font-bold ${
+                                    isNewLesson ? 'text-emerald-700' : 'text-amber-700'
+                                  }`}
+                                >
+                                  <Sparkles
+                                    className={`w-3.5 h-3.5 ${
+                                      isNewLesson ? 'text-emerald-500' : 'text-amber-500'
+                                    }`}
+                                  />
+                                  {lesson.updateStatus.label}
+                                </span>
+                              )}
+                              {isCompleted && (
+                                <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                                  <CheckCircle2 className="w-4 h-4" />
+                                  Selesai
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <h4 className="font-display text-xl font-bold text-slate-900 leading-snug">
+                            {lesson.title}
+                          </h4>
+
+                          <p className="text-sm text-slate-600 leading-relaxed">{lesson.summary}</p>
+                          {lesson.updateStatus && (
+                            <p
+                              className={`text-xs font-medium rounded-xl px-3 py-1.5 leading-snug border ${
+                                isNewLesson
+                                  ? 'text-emerald-950 bg-emerald-50/75 border-emerald-200/80'
+                                  : 'text-amber-900 bg-amber-50/70 border-amber-200/80'
+                              }`}
+                            >
+                              {isNewLesson ? 'Baru:' : 'Pembaruan:'} {lesson.updateStatus.note}
+                            </p>
+                          )}
+
+                          {/* Mastery Progress Bar */}
+                          <div className="space-y-1.5 pt-1">
+                            <div className="flex items-center justify-between text-xs text-slate-600 tabular-nums">
+                              <span>Penguasaan Materi</span>
+                              <span className="font-bold text-slate-900">{topicMastery}%</span>
+                            </div>
+                            <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all duration-300 ${
+                                  topicMastery >= 80
+                                    ? 'bg-emerald-500'
+                                    : topicMastery >= 40
+                                      ? 'bg-sky-500'
+                                      : 'bg-amber-400'
+                                }`}
+                                style={{ width: `${Math.max(4, topicMastery)}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Action Footer (Tablet-first 50px+ touch targets) */}
+                        <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
+                          <button
+                            type="button"
+                            aria-label={`${isCompleted ? 'Ulangi' : 'Mulai'} ${lesson.title}`}
+                            onClick={() => onStartLesson(lesson.id)}
+                            className="flex-1 min-h-[50px] px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                          >
+                            {isCompleted ? 'Ulangi Pelajaran' : 'Mulai Pelajaran'}
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+
+                          <button
+                            type="button"
+                            aria-label={`Kuis ${lesson.title}`}
+                            onClick={() => onStartQuiz(lesson.id)}
+                            className="min-h-[50px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                          >
+                            <ClipboardCheck className="w-4 h-4 text-sky-700" />
+                            Kuis{perf.bestQuizScore > 0 ? ` (${perf.bestQuizScore}%)` : ''}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
         </div>
       </section>
 
-      {/* Page-by-Page Textbook Guide (Hal. 4 - 59 & 75 - 83) */}
+      {/* Page-by-Page Textbook Guide (Hal. 4 - 59, 75 - 88 & 101 - 109) */}
       <TextbookPageGuide onStartLesson={onStartLesson} />
     </div>
   );

@@ -170,7 +170,7 @@ export function applyQuizRecordsToTopics(
     nextTopics[rec.lessonId] = updatedTopic;
   }
 
-  if (target !== 'bab-1' && target !== 'bab-2' && nextTopics[target]) {
+  if (target !== 'bab-1' && target !== 'bab-2' && target !== 'bab-3' && nextTopics[target]) {
     nextTopics[target] = {
       ...nextTopics[target],
       bestQuizScore: Math.max(nextTopics[target].bestQuizScore, scorePercent),
@@ -231,6 +231,21 @@ export function computeUnlockedBadges(state: StudentProgressState): string[] {
   }
   if (state.topics['pola-bertambah-berkurang']?.lessonsCompleted >= 1) {
     unlocked.add('jagoan-pola-jumlah');
+  }
+  if (state.topics['pola-bilangan-membesar-mengecil']?.lessonsCompleted >= 1) {
+    unlocked.add('master-pola-bilangan');
+  }
+  if (state.topics['pola-bilangan-genap-ganjil']?.lessonsCompleted >= 1) {
+    unlocked.add('jagoan-genap-ganjil');
+  }
+  if (state.topics['penjumlahan-ratusan']?.lessonsCompleted >= 1) {
+    unlocked.add('penjumlah-ratusan');
+  }
+  if (state.topics['pengurangan-ratusan']?.lessonsCompleted >= 1) {
+    unlocked.add('pengurang-ratusan');
+  }
+  if (state.topics['nilai-hilang-ratusan']?.lessonsCompleted >= 1) {
+    unlocked.add('detektif-ratusan');
   }
   if (state.bestStreak >= 5 || state.currentStreak >= 5) {
     unlocked.add('runtunan-api');
@@ -572,6 +587,66 @@ export function createInitialProgressState(): StudentProgressState {
       },
       'pola-bertambah-berkurang': {
         lessonId: 'pola-bertambah-berkurang',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'pola-bilangan-membesar-mengecil': {
+        lessonId: 'pola-bilangan-membesar-mengecil',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'pola-bilangan-genap-ganjil': {
+        lessonId: 'pola-bilangan-genap-ganjil',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'penjumlahan-ratusan': {
+        lessonId: 'penjumlahan-ratusan',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'pengurangan-ratusan': {
+        lessonId: 'pengurangan-ratusan',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'nilai-hilang-ratusan': {
+        lessonId: 'nilai-hilang-ratusan',
         difficulty: 1,
         attempts: 0,
         correct: 0,

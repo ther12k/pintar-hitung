@@ -50,8 +50,21 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
 
   const bab1PageCount = ORDERED_TEXTBOOK_PAGES.filter((p) => p.chapter === 'bab-1').length;
   const bab2PageCount = ORDERED_TEXTBOOK_PAGES.filter((p) => p.chapter === 'bab-2').length;
+  const bab3PageCount = ORDERED_TEXTBOOK_PAGES.filter((p) => p.chapter === 'bab-3').length;
   const numberInfo = uraiNilaiTempat(activeNumber);
   const isRotatedLeft = currentPage.imageRotation === -90;
+  const chapterShortLabel =
+    currentPage.chapter === 'bab-3'
+      ? 'Bab 3'
+      : currentPage.chapter === 'bab-2'
+        ? 'Bab 2'
+        : 'Bab 1';
+  const chapterFullLabel =
+    currentPage.chapter === 'bab-3'
+      ? 'Bab 3: Operasi Hitung Ratusan · '
+      : currentPage.chapter === 'bab-2'
+        ? 'Bab 2: Pola Gambar & Bilangan · '
+        : 'Bab 1: Bilangan Cacah · ';
 
   return (
     <section
@@ -66,7 +79,7 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
             <span>Urutan Buku Matematika SD Kelas III · {ORDERED_TEXTBOOK_PAGES.length} Halaman Terpandu</span>
           </div>
           <h2 className="font-display text-2xl font-bold text-slate-900 mt-1">
-            Penjelasan Buku Per Halaman (Hal. 4–59 &amp; 75–83)
+            Penjelasan Buku Per Halaman (Hal. 4–59, 75–88 &amp; 101–109)
           </h2>
           <p className="text-sm text-slate-600 mt-0.5">
             Geser daftar halaman di bawah untuk melihat foto buku terurut rapi beserta penjelasan mudahnya.
@@ -78,6 +91,7 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
             { id: 'all' as const, label: `Semua (${ORDERED_TEXTBOOK_PAGES.length})` },
             { id: 'bab-1' as const, label: `Bab 1 (${bab1PageCount})` },
             { id: 'bab-2' as const, label: `Bab 2 (${bab2PageCount})` },
+            { id: 'bab-3' as const, label: `Bab 3 (${bab3PageCount})` },
           ].map((btn) => {
             const active = chapterFilter === btn.id;
             return (
@@ -118,9 +132,11 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
               className={`shrink-0 snap-start min-h-[44px] px-3.5 py-2 rounded-xl font-mono text-xs font-bold tabular-nums transition-all whitespace-nowrap ${
                 isSelected
                   ? 'bg-sky-600 text-white shadow-xs'
-                  : pg.chapter === 'bab-2'
-                    ? 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
-                    : 'bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-800'
+                  : pg.chapter === 'bab-3'
+                    ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                    : pg.chapter === 'bab-2'
+                      ? 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+                      : 'bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-800'
               }`}
             >
               Hal. {pg.pageNumber}
@@ -174,7 +190,7 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
             )}
           </div>
           <p className="text-xs text-slate-500 text-center tabular-nums">
-            {currentPage.chapter === 'bab-2' ? 'Bab 2' : 'Bab 1'} · Halaman {currentPage.pageNumber} ({pageIdx + 1}/{visiblePages.length}) · {currentPage.sectionLabel}
+            {chapterShortLabel} · Halaman {currentPage.pageNumber} ({pageIdx + 1}/{visiblePages.length}) · {currentPage.sectionLabel}
           </p>
         </div>
 
@@ -183,7 +199,7 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <p className="text-xs font-bold text-sky-700">
-                {currentPage.chapter === 'bab-2' ? 'Bab 2: Pola Gambar · ' : 'Bab 1: Bilangan Cacah · '}
+                {chapterFullLabel}
                 {currentPage.sectionLabel}
               </p>
               <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900">

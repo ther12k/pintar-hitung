@@ -321,7 +321,11 @@ export function QuestionCard({
                 <div className="flex items-center justify-between gap-2 pt-1 text-slate-500">
                   <span>Hasil =</span>
                   <span className={status === 'correct' ? 'text-emerald-700 font-extrabold' : ''}>
-                    {status === 'correct' ? question.correctAnswer : '? + ?'}
+                    {status === 'correct'
+                      ? question.correctAnswer
+                      : isOperandThreeDigit
+                        ? '? + ? + ?'
+                        : '? + ?'}
                   </span>
                 </div>
               </div>
@@ -329,7 +333,12 @@ export function QuestionCard({
           );
         }
 
-        const showCarryBadge = showCarryHint && (revealedHints >= 2 || status === 'correct');
+        const carryToTens = aInfo.satuan + bInfo.satuan >= 10;
+        const carryToHundreds =
+          isThreeDigit && aInfo.puluhan + bInfo.puluhan + (carryToTens ? 1 : 0) >= 10;
+        const showCarryBadge =
+          (showCarryHint || carryToTens || carryToHundreds) &&
+          (revealedHints >= 2 || status === 'correct');
         return (
           <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
             <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
@@ -347,8 +356,17 @@ export function QuestionCard({
               {showCarryBadge && (
                 <div className={`grid gap-2 text-center text-xs font-extrabold mb-1 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
                   <span aria-hidden="true" />
-                  {isThreeDigit && <span aria-hidden="true" />}
-                  <span className="text-rose-600 bg-rose-50 border border-rose-200 rounded-md py-0.5">+1</span>
+                  {isThreeDigit &&
+                    (carryToHundreds ? (
+                      <span className="text-rose-600 bg-rose-50 border border-rose-200 rounded-md py-0.5">+1</span>
+                    ) : (
+                      <span aria-hidden="true" />
+                    ))}
+                  {carryToTens ? (
+                    <span className="text-rose-600 bg-rose-50 border border-rose-200 rounded-md py-0.5">+1</span>
+                  ) : (
+                    <span aria-hidden="true" />
+                  )}
                   <span aria-hidden="true" />
                 </div>
               )}
@@ -378,13 +396,20 @@ export function QuestionCard({
         );
       })()}
 
-      {/* Visual Subtraction Helper (Hal. 50 - 55: Susun Panjang, Susun Pendek, Cara Samping) */}
+      {/* Visual Subtraction Helper (Hal. 50 - 55 & Bab 3 Hal. 105 - 107: Susun Panjang, Susun Pendek, Cara Samping) */}
       {question.subtractionVisual && (() => {
         const { a, b, mode, showBorrowHint } = question.subtractionVisual;
         const aInfo = uraiNilaiTempat(a);
         const bInfo = uraiNilaiTempat(b);
         const resInfo = uraiNilaiTempat(a - b);
         const isThreeDigit = a >= 100 || b >= 100;
+        const borrowFromTens = aInfo.satuan < bInfo.satuan;
+        const tensAfterUnitBorrow = aInfo.puluhan - (borrowFromTens ? 1 : 0);
+        const borrowFromHundreds = isThreeDigit && tensAfterUnitBorrow < bInfo.puluhan;
+        const adjHundreds = aInfo.ratusan - (borrowFromHundreds ? 1 : 0);
+        const adjTens = tensAfterUnitBorrow + (borrowFromHundreds ? 10 : 0);
+        const adjUnits = aInfo.satuan + (borrowFromTens ? 10 : 0);
+        const hasAnyBorrow = borrowFromTens || borrowFromHundreds;
 
         if (mode === 'cara-samping') {
           return (
@@ -397,19 +422,27 @@ export function QuestionCard({
                 </span>
               </p>
               <p className="text-xs text-slate-500">
-                Kurangi satuan ({aInfo.satuan} − {bInfo.satuan}) lalu puluhannya ({aInfo.puluhan} − {bInfo.puluhan})
+                {isThreeDigit
+                  ? `Kurangi satuan (${aInfo.satuan} − ${bInfo.satuan}), puluhan (${aInfo.puluhan} − ${bInfo.puluhan}), dan ratusan (${aInfo.ratusan} − ${bInfo.ratusan})`
+                  : `Kurangi satuan (${aInfo.satuan} − ${bInfo.satuan}) lalu puluhannya (${aInfo.puluhan} − ${bInfo.puluhan})`}
               </p>
             </div>
           );
         }
 
         if (mode === 'susun-panjang') {
+          const revealExpandedBorrow =
+            (showBorrowHint || hasAnyBorrow) && (revealedHints >= 1 || status === 'correct');
           return (
             <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
               <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
                 <span>Pengurangan Bersusun Panjang</span>
-                {showBorrowHint && (
-                  <span className="text-amber-700 font-bold">Pinjam 1 puluhan jika satuan kurang!</span>
+                {(showBorrowHint || hasAnyBorrow) && (
+                  <span className="text-amber-700 font-bold">
+                    {borrowFromHundreds
+                      ? 'Uraikan dengan meminjam dari puluhan & ratusan!'
+                      : 'Pinjam 1 puluhan jika satuan kurang!'}
+                  </span>
                 )}
               </div>
               <div className="max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-4 font-mono text-base sm:text-lg font-bold text-slate-800 space-y-1.5 tabular-nums">
@@ -417,11 +450,11 @@ export function QuestionCard({
                   <span>{formatLambangBilangan(a)} =</span>
                   <span className="text-sky-800">
                     {isThreeDigit
-                      ? showBorrowHint && (revealedHints >= 1 || status === 'correct')
-                        ? `${aInfo.ratusanValue} + ${aInfo.puluhanValue - 10} + ${aInfo.satuanValue + 10}`
+                      ? revealExpandedBorrow
+                        ? `${adjHundreds * 100} + ${adjTens * 10} + ${adjUnits}`
                         : `${aInfo.ratusanValue} + ${aInfo.puluhanValue} + ${aInfo.satuanValue}`
-                      : showBorrowHint && (revealedHints >= 1 || status === 'correct')
-                        ? `${aInfo.puluhanValue - 10} + ${aInfo.satuanValue + 10}`
+                      : revealExpandedBorrow
+                        ? `${adjTens * 10} + ${adjUnits}`
                         : `${aInfo.puluhanValue} + ${aInfo.satuanValue}`}
                   </span>
                 </div>
@@ -436,7 +469,11 @@ export function QuestionCard({
                 <div className="flex items-center justify-between gap-2 pt-1 text-slate-500">
                   <span>Hasil =</span>
                   <span className={status === 'correct' ? 'text-emerald-700 font-extrabold' : ''}>
-                    {status === 'correct' ? question.correctAnswer : '? + ?'}
+                    {status === 'correct'
+                      ? question.correctAnswer
+                      : isThreeDigit
+                        ? '? + ? + ?'
+                        : '? + ?'}
                   </span>
                 </div>
               </div>
@@ -444,7 +481,8 @@ export function QuestionCard({
           );
         }
 
-        const showBorrowBadge = showBorrowHint && (revealedHints >= 2 || status === 'correct');
+        const showBorrowBadge =
+          (showBorrowHint || hasAnyBorrow) && (revealedHints >= 2 || status === 'correct');
         return (
           <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
             <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
@@ -462,21 +500,44 @@ export function QuestionCard({
               {showBorrowBadge && (
                 <div className={`grid gap-2 text-center text-xs font-extrabold mb-1 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
                   <span aria-hidden="true" />
-                  {isThreeDigit && <span aria-hidden="true" />}
-                  <span className="text-amber-800 bg-amber-50 border border-amber-200 rounded-md py-0.5">
-                    {aInfo.puluhan - 1}
-                  </span>
-                  <span className="text-rose-700 bg-rose-50 border border-rose-200 rounded-md py-0.5">
-                    {aInfo.satuan + 10}
-                  </span>
+                  {isThreeDigit &&
+                    (borrowFromHundreds ? (
+                      <span className="text-sky-800 bg-sky-50 border border-sky-200 rounded-md py-0.5">
+                        {adjHundreds}
+                      </span>
+                    ) : (
+                      <span aria-hidden="true" />
+                    ))}
+                  {borrowFromTens || borrowFromHundreds ? (
+                    <span className="text-amber-800 bg-amber-50 border border-amber-200 rounded-md py-0.5">
+                      {adjTens}
+                    </span>
+                  ) : (
+                    <span aria-hidden="true" />
+                  )}
+                  {borrowFromTens ? (
+                    <span className="text-rose-700 bg-rose-50 border border-rose-200 rounded-md py-0.5">
+                      {adjUnits}
+                    </span>
+                  ) : (
+                    <span aria-hidden="true" />
+                  )}
                 </div>
               )}
 
               <div className={`grid gap-2 text-center text-2xl font-extrabold text-slate-900 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
                 <span aria-hidden="true" />
-                {isThreeDigit && <span>{aInfo.ratusan}</span>}
-                <span className={showBorrowBadge ? 'line-through text-slate-400' : ''}>{aInfo.puluhan}</span>
-                <span className={showBorrowBadge ? 'line-through text-slate-400' : ''}>{aInfo.satuan}</span>
+                {isThreeDigit && (
+                  <span className={showBorrowBadge && borrowFromHundreds ? 'line-through text-slate-400' : ''}>
+                    {aInfo.ratusan}
+                  </span>
+                )}
+                <span className={showBorrowBadge && (borrowFromTens || borrowFromHundreds) ? 'line-through text-slate-400' : ''}>
+                  {aInfo.puluhan}
+                </span>
+                <span className={showBorrowBadge && borrowFromTens ? 'line-through text-slate-400' : ''}>
+                  {aInfo.satuan}
+                </span>
               </div>
               <div className={`grid gap-2 text-center text-2xl font-extrabold text-slate-900 border-b-2 border-slate-400 pb-1.5 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
                 <span className="text-rose-600">−</span>
@@ -759,7 +820,7 @@ export function QuestionCard({
                     : question.kind === 'missing-value-input'
                       ? 'Ketik atau ketuk angka yang belum diketahui:'
                       : question.kind === 'pattern-number-input'
-                        ? 'Ketik atau ketuk banyak benda sesuai polanya:'
+                        ? 'Ketik atau ketuk bilangan selanjutnya sesuai polanya:'
                         : 'Ketik atau ketuk angka lambang bilangannya:'}
               </label>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -781,13 +842,13 @@ export function QuestionCard({
                   }}
                   placeholder={
                     question.kind === 'addition-input'
-                      ? 'Contoh: 52 atau 107'
+                      ? 'Contoh: 52 atau 621'
                       : question.kind === 'subtraction-input'
-                        ? 'Contoh: 33 atau 18'
+                        ? 'Contoh: 33 atau 125'
                         : question.kind === 'missing-value-input'
-                          ? 'Contoh: 11 atau 27'
+                          ? 'Contoh: 31 atau 299'
                           : question.kind === 'pattern-number-input'
-                            ? 'Contoh: 12 atau 14'
+                            ? 'Contoh: 17 atau 30'
                             : 'Contoh: 170 atau 1.000'
                   }
                   className="flex-1 min-h-[56px] px-4 rounded-2xl bg-white border-2 border-slate-300 focus:border-sky-600 focus:outline-none font-mono text-2xl font-bold text-slate-900 tracking-wider tabular-nums"
