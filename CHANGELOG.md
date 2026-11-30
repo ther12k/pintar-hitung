@@ -2,6 +2,16 @@
 
 Semua perubahan penting pada proyek **PintarHitung — Tutor Matematika SD** dicatat di berkas ini.
 
+## [0.3.0] - 2026-11-30
+
+### Diubah
+- **Nama Default Siswa**: Mengubah nama profil bawaan anak menjadi **Nayra** (termasuk migrasi aman dari nama bawaan lama di penyimpanan lokal).
+
+### Ditambahkan
+- **Efek Perayaan Confetti & Spanduk Animasi (`canvas-confetti` + `motion/react`)**: Memicu animasi confetti warna-warni dan spanduk perayaan `CelebrationOverlay` secara otomatis saat siswa membuka lencana baru atau meraih skor kuis sempurna 100%, dengan dukungan `prefers-reduced-motion`.
+- **Logika & Unit Test Perayaan (`src/domain/celebration.ts`, `src/domain/celebration.test.ts`)**: 4 pengujian unit baru memverifikasi deteksi lencana baru, skor 100%, dan kombinasi keduanya.
+- **ADR-0003**: Menambahkan `docs/adr/0003-celebration-confetti-and-default-profile.md`.
+
 ## [0.2.0] - 2026-11-30
 
 ### Ditambahkan

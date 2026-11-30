@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { CelebrationOverlay } from './components/CelebrationOverlay';
 import { HomeDashboard } from './components/HomeDashboard';
 import { LeaderboardView } from './components/LeaderboardView';
 import { LessonWorkspace } from './components/LessonWorkspace';
@@ -11,6 +12,7 @@ import {
   computeUnlockedBadges,
   evaluateAdaptiveDifficulty,
 } from './domain/adaptiveEngine';
+import { detectCelebrationEvent, type CelebrationPayload } from './domain/celebration';
 import { getLessonById, LESSONS } from './domain/curriculum';
 import { loadProgressState, resetProgressState, saveProgressState } from './domain/storage';
 import type {
@@ -21,12 +23,14 @@ import type {
   StudentProfile,
   StudentProgressState,
 } from './domain/types';
+import { fireCelebrationConfetti } from './utils/confetti';
 
 export default function App() {
   const [progress, setProgress] = useState<StudentProgressState>(() => loadProgressState());
   const [activeView, setActiveView] = useState<AppView>('belajar');
   const [activeLessonId, setActiveLessonId] = useState<LessonId>('kubus-nilai-tempat');
   const [pendingQuizTarget, setPendingQuizTarget] = useState<LessonId | 'bab-1' | null>(null);
+  const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
 
   useEffect(() => {
     saveProgressState(progress);
@@ -40,6 +44,26 @@ export default function App() {
       setActiveLessonId('kubus-nilai-tempat');
       setActiveView('pelajaran');
     }
+  }, []);
+
+  const triggerCelebrationIfEarned = useCallback(
+    (previousBadgeIds: string[], nextBadgeIds: string[], studentName: string, quizScorePercent?: number) => {
+      const event = detectCelebrationEvent({
+        previousBadgeIds,
+        nextBadgeIds,
+        quizScorePercent,
+        studentName,
+      });
+      if (event) {
+        setCelebration(event);
+        fireCelebrationConfetti(event.kind);
+      }
+    },
+    [],
+  );
+
+  const handleDismissCelebration = useCallback(() => {
+    setCelebration(null);
   }, []);
 
   const handleNavigate = (view: AppView) => {
@@ -89,24 +113,23 @@ export default function App() {
       nextStreak,
     );
 
-    setProgress((prev) => {
-      const nextBestStreak = Math.max(prev.bestStreak, nextStreak);
-      const nextState: StudentProgressState = {
-        ...prev,
-        xp: prev.xp + reward.xp,
-        weeklyXp: prev.weeklyXp + reward.xp,
-        stars: prev.stars + reward.stars,
-        currentStreak: nextStreak,
-        bestStreak: nextBestStreak,
-        todayQuestionsSolved: prev.todayQuestionsSolved + 1,
-        topics: {
-          ...prev.topics,
-          [params.lessonId]: updatedTopic,
-        },
-      };
-      nextState.unlockedBadgeIds = computeUnlockedBadges(nextState);
-      return nextState;
-    });
+    const prevBadges = progress.unlockedBadgeIds;
+    const nextState: StudentProgressState = {
+      ...progress,
+      xp: progress.xp + reward.xp,
+      weeklyXp: progress.weeklyXp + reward.xp,
+      stars: progress.stars + reward.stars,
+      currentStreak: nextStreak,
+      bestStreak: Math.max(progress.bestStreak, nextStreak),
+      todayQuestionsSolved: progress.todayQuestionsSolved + 1,
+      topics: {
+        ...progress.topics,
+        [params.lessonId]: updatedTopic,
+      },
+    };
+    nextState.unlockedBadgeIds = computeUnlockedBadges(nextState);
+    setProgress(nextState);
+    triggerCelebrationIfEarned(prevBadges, nextState.unlockedBadgeIds, nextState.profile.name);
 
     return {
       adjustment,
@@ -127,36 +150,36 @@ export default function App() {
   }) => {
     const lesson = getLessonById(params.lessonId);
     const scorePercent = Math.round((params.correctCount / Math.max(1, params.totalCount)) * 100);
-    setProgress((prev) => {
-      const topic = prev.topics[params.lessonId];
-      const nextState: StudentProgressState = {
-        ...prev,
-        topics: {
-          ...prev.topics,
-          [params.lessonId]: {
-            ...topic,
-            lessonsCompleted: topic.lessonsCompleted + 1,
-            lastPracticedAt: new Date().toISOString(),
-          },
+    const prevBadges = progress.unlockedBadgeIds;
+    const topic = progress.topics[params.lessonId];
+    const nextState: StudentProgressState = {
+      ...progress,
+      topics: {
+        ...progress.topics,
+        [params.lessonId]: {
+          ...topic,
+          lessonsCompleted: topic.lessonsCompleted + 1,
+          lastPracticedAt: new Date().toISOString(),
         },
-        activityLog: appendActivityLog(prev.activityLog, {
-          id: `latihan-${Date.now()}`,
-          timestamp: new Date().toISOString(),
-          type: 'latihan',
-          lessonId: params.lessonId,
-          title: `Latihan ${lesson.code}: ${lesson.shortTitle}`,
-          scorePercent,
-          correctCount: params.correctCount,
-          totalCount: params.totalCount,
-          xpEarned: params.xpEarned,
-          starsEarned: params.starsEarned,
-          difficulty: params.difficulty,
-          hintsUsed: params.hintsUsed,
-        }),
-      };
-      nextState.unlockedBadgeIds = computeUnlockedBadges(nextState);
-      return nextState;
-    });
+      },
+      activityLog: appendActivityLog(progress.activityLog, {
+        id: `latihan-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+        type: 'latihan',
+        lessonId: params.lessonId,
+        title: `Latihan ${lesson.code}: ${lesson.shortTitle}`,
+        scorePercent,
+        correctCount: params.correctCount,
+        totalCount: params.totalCount,
+        xpEarned: params.xpEarned,
+        starsEarned: params.starsEarned,
+        difficulty: params.difficulty,
+        hintsUsed: params.hintsUsed,
+      }),
+    };
+    nextState.unlockedBadgeIds = computeUnlockedBadges(nextState);
+    setProgress(nextState);
+    triggerCelebrationIfEarned(prevBadges, nextState.unlockedBadgeIds, nextState.profile.name);
   };
 
   const handleCompleteQuiz = (params: {
@@ -170,42 +193,47 @@ export default function App() {
     hintsUsed: number;
     difficulty: DifficultyLevel;
   }) => {
-    setProgress((prev) => {
-      const updatedTopics = { ...prev.topics };
-      if (params.target !== 'bab-1') {
-        const existing = updatedTopics[params.target];
-        updatedTopics[params.target] = {
-          ...existing,
-          bestQuizScore: Math.max(existing.bestQuizScore, params.scorePercent),
-          lastPracticedAt: new Date().toISOString(),
-        };
-      }
-
-      const nextState: StudentProgressState = {
-        ...prev,
-        xp: prev.xp + params.xpEarned,
-        weeklyXp: prev.weeklyXp + params.xpEarned,
-        stars: prev.stars + params.starsEarned,
-        todayQuestionsSolved: prev.todayQuestionsSolved + params.totalCount,
-        topics: updatedTopics,
-        activityLog: appendActivityLog(prev.activityLog, {
-          id: `kuis-${Date.now()}`,
-          timestamp: new Date().toISOString(),
-          type: 'kuis',
-          lessonId: params.target,
-          title: params.title,
-          scorePercent: params.scorePercent,
-          correctCount: params.correctCount,
-          totalCount: params.totalCount,
-          xpEarned: params.xpEarned,
-          starsEarned: params.starsEarned,
-          difficulty: params.difficulty,
-          hintsUsed: params.hintsUsed,
-        }),
+    const prevBadges = progress.unlockedBadgeIds;
+    const updatedTopics = { ...progress.topics };
+    if (params.target !== 'bab-1') {
+      const existing = updatedTopics[params.target];
+      updatedTopics[params.target] = {
+        ...existing,
+        bestQuizScore: Math.max(existing.bestQuizScore, params.scorePercent),
+        lastPracticedAt: new Date().toISOString(),
       };
-      nextState.unlockedBadgeIds = computeUnlockedBadges(nextState);
-      return nextState;
-    });
+    }
+
+    const nextState: StudentProgressState = {
+      ...progress,
+      xp: progress.xp + params.xpEarned,
+      weeklyXp: progress.weeklyXp + params.xpEarned,
+      stars: progress.stars + params.starsEarned,
+      todayQuestionsSolved: progress.todayQuestionsSolved + params.totalCount,
+      topics: updatedTopics,
+      activityLog: appendActivityLog(progress.activityLog, {
+        id: `kuis-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+        type: 'kuis',
+        lessonId: params.target,
+        title: params.title,
+        scorePercent: params.scorePercent,
+        correctCount: params.correctCount,
+        totalCount: params.totalCount,
+        xpEarned: params.xpEarned,
+        starsEarned: params.starsEarned,
+        difficulty: params.difficulty,
+        hintsUsed: params.hintsUsed,
+      }),
+    };
+    nextState.unlockedBadgeIds = computeUnlockedBadges(nextState);
+    setProgress(nextState);
+    triggerCelebrationIfEarned(
+      prevBadges,
+      nextState.unlockedBadgeIds,
+      nextState.profile.name,
+      params.scorePercent,
+    );
   };
 
   const handleUpdateProfile = (patch: Partial<StudentProfile>) => {
@@ -240,6 +268,7 @@ export default function App() {
   const handleResetAll = () => {
     const fresh = resetProgressState();
     setProgress(fresh);
+    setCelebration(null);
   };
 
   return (
@@ -252,6 +281,8 @@ export default function App() {
         stars={progress.stars}
         onQuickStartLesson={handleQuickStart}
       />
+
+      <CelebrationOverlay celebration={celebration} onDismiss={handleDismissCelebration} />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-24 md:pb-12">
         {activeView === 'belajar' && (

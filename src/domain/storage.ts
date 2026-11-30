@@ -17,12 +17,18 @@ export function loadProgressState(): StudentProgressState {
     if (!parsed || !parsed.profile || !parsed.topics) {
       return fallback;
     }
+    const migratedName =
+      !parsed.profile.name || parsed.profile.name === 'Rafi'
+        ? fallback.profile.name
+        : parsed.profile.name;
+
     return {
       ...fallback,
       ...parsed,
       profile: {
         ...fallback.profile,
         ...parsed.profile,
+        name: migratedName,
       },
       topics: {
         ...fallback.topics,

@@ -310,7 +310,7 @@ export function createInitialProgressState(): StudentProgressState {
 
   const initial: StudentProgressState = {
     profile: {
-      name: 'Rafi',
+      name: 'Nayra',
       className: 'Kelas 3A',
       avatarColor: 'sky',
       dailyGoalQuestions: 10,

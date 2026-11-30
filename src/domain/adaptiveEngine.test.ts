@@ -76,11 +76,12 @@ test('reward and quiz summary calculators compute accurate XP and stars', () => 
 
 test('leaderboard ranks student dynamically based on live XP', () => {
   const state = createInitialProgressState();
+  assert.equal(state.profile.name, 'Nayra');
   state.xp = 900;
   state.weeklyXp = 500;
   const rankedAll = buildRankedLeaderboard(state, 'all-time');
   assert.equal(rankedAll[0].isCurrentUser, true);
-  assert.equal(rankedAll[0].name, state.profile.name);
+  assert.equal(rankedAll[0].name, 'Nayra');
 
   const rankedWeekly = buildRankedLeaderboard(state, 'weekly');
   assert.equal(rankedWeekly[0].isCurrentUser, true);
