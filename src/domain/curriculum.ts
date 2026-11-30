@@ -1,4 +1,4 @@
-import type { BadgeDefinition, LessonDefinition, SubjectInfo } from './types';
+import type { BadgeDefinition, LessonDefinition, SubjectInfo, TextbookPageRef } from './types';
 
 export const SUBJECTS: SubjectInfo[] = [
   {
@@ -6,10 +6,10 @@ export const SUBJECTS: SubjectInfo[] = [
     name: 'Matematika',
     gradeLabel: 'SD Kelas 3',
     description:
-      'Bab 1: Membaca, menulis, mengurai nilai tempat, membandingkan, dan mengurutkan bilangan cacah sampai dengan 1.000.',
+      'Bab 1: Membaca, menulis, mengurai nilai tempat, membandingkan, mengurutkan, penjumlahan, dan pengurangan bilangan cacah sampai 1.000.',
     available: true,
     chapterTitle: 'Bilangan Cacah Sampai dengan 1.000',
-    lessonCount: 7,
+    lessonCount: 12,
   },
   {
     id: 'bahasa-indonesia',
@@ -341,9 +341,243 @@ export const TEXTBOOK_PAGES = {
     demoNumbers: [297, 221, 243, 233, 265, 465, 105, 113, 125],
     relatedLessonId: 'mengurutkan-bilangan' as const,
   },
+  page40: {
+    pageNumber: 40,
+    title: 'Hal. 40 — Latihan 1.8 & Penjumlahan dengan Menyimpan',
+    sectionLabel: 'Latihan Bersusun Tanpa Menyimpan & Taman Bermain',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.07.42_PM_a811f3d6.jpeg',
+    explanation:
+      'Halaman 40 menyajikan Latihan 1.8 untuk penjumlahan bersusun panjang dan pendek tanpa menyimpan, lalu membuka bagian 2 Penjumlahan dengan Menyimpan melalui cerita Gambar 1.7 taman bermain (34 anak ditambah 18 anak).',
+    keyPoints: [
+      'Latihan 1.8 Susun Panjang: 24 + 13 = 37, 31 + 21 = 52, 35 + 14 = 49, dan 36 + 12 = 48.',
+      'Latihan 1.8 Susun Pendek & Cerita: 22 + 15 = 37, 55 + 24 = 79, 78 + 11 = 89; gambar karakter Fatma (45) + Maria (44) = 89.',
+      'Cerita Gambar 1.7: Di taman bermain terdapat 34 anak lalu datang lagi 18 anak untuk bermain bersama.',
+    ],
+    demoNumbers: [24, 13, 37, 45, 44, 89, 34, 18],
+    relatedLessonId: 'penjumlahan-tanpa-menyimpan' as const,
+  },
+  page41: {
+    pageNumber: 41,
+    title: 'Hal. 41 — Tabel 1.6 Penjumlahan dengan Menyimpan',
+    sectionLabel: 'Memindahkan 1 Puluhan ke Kelompok Puluhan',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.07.41_PM__1__222e6a25.jpeg',
+    explanation:
+      'Halaman 41 memvisualisasikan penjumlahan 34 + 18 pada Tabel 1.6 dengan mengelompokkan puluhan dan satuan anak sehingga terlihat jelas bagaimana 12 satuan berubah menjadi 1 puluhan dan 2 satuan.',
+    keyPoints: [
+      '34 anak = 3 puluhan + 4 satuan; 18 anak = 1 puluhan + 8 satuan.',
+      'Ketika satuan dijumlahkan: 4 satuan + 8 satuan = 12 satuan. Sepuluh anak (1 puluhan) dipindahkan ke kolom puluhan, menyisakan 2 satuan.',
+      'Total kelompok puluhan menjadi 3 + 1 + 1 = 5 puluhan dan 2 satuan, ditulis kalimat matematikanya 34 + 18 = 52.',
+    ],
+    demoNumbers: [34, 18, 12, 52],
+    relatedLessonId: 'penjumlahan-menyimpan' as const,
+  },
+  page42: {
+    pageNumber: 42,
+    title: 'Hal. 42 — Cara Susun Panjang & Pendek dengan Menyimpan',
+    sectionLabel: 'Langkah Menyimpan 1 Puluhan (34 + 18 = 52)',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.07.41_PM_5e9b251f.jpeg',
+    explanation:
+      'Halaman 42 menjelaskan langkah demi langkah menyelesaikan 34 + 18 menggunakan cara bersusun panjang (mengurai 12 menjadi 10 + 2) dan cara bersusun pendek (menyimpan angka 1 kecil di atas puluhan).',
+    keyPoints: [
+      'Susun panjang: (30 + 10) + (4 + 8) = 40 + 12 = 40 + (10 + 2) = (40 + 10) + 2 = 50 + 2 = 52.',
+      'Susun pendek: jumlahkan satuan 4 + 8 = 12 -> tulis 2 di bawah satuan, simpan 1 puluhan di atas angka 3.',
+      'Jumlahkan seluruh angka di kolom puluhan: 1 (simpanan) + 3 + 1 = 5 -> hasil akhir 52.',
+    ],
+    demoNumbers: [34, 18, 40, 12, 52],
+    relatedLessonId: 'penjumlahan-menyimpan' as const,
+  },
+  page43: {
+    pageNumber: 43,
+    title: 'Hal. 43 — Contoh Soal 1.6 & Berpikir Kritis',
+    sectionLabel: 'Penjumlahan Menyimpan 37 + 15 dan 42 + 19',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.07.40_PM__1__f59bed45.jpeg',
+    explanation:
+      'Halaman 43 mengajak siswa berpikir kritis tentang penjumlahan ke samping serta menampilkan Contoh Soal 1.6 untuk menghitung 37 + 15 = 52 dan 42 + 19 = 61 dengan cara susun panjang dan susun pendek.',
+    keyPoints: [
+      'Berpikir kritis: penjumlahan menyimpan juga bisa dilakukan ke samping dengan menjumlahkan satuan lalu puluhannya secara bertahap.',
+      'Contoh 1.6a: 37 + 15 = (30 + 10) + (7 + 5) = 40 + 12 = 52.',
+      'Contoh 1.6b: 42 + 19 = (40 + 10) + (2 + 9) = 50 + 11 = 61.',
+    ],
+    demoNumbers: [37, 15, 52, 42, 19, 61],
+    relatedLessonId: 'penjumlahan-menyimpan' as const,
+  },
+  page44: {
+    pageNumber: 44,
+    title: 'Hal. 44 — Aktivitas Mandiri 1.3 & Latihan 1.9',
+    sectionLabel: 'Kelereng Amir (29 + 15) & Latihan Menyimpan',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.07.40_PM_d518e0c2.jpeg',
+    explanation:
+      'Halaman 44 menyajikan cerita Aktivitas Mandiri 1.3 tentang kelereng Amir (29 kelereng ditambah 15 kelereng dari ibu) dan latihan soal Latihan 1.9 nomor 1 dan 2 dengan cara susun panjang maupun susun pendek.',
+    keyPoints: [
+      'Kelereng Amir: 29 + 15 -> satuan 9 + 5 = 14 (tulis 4, simpan 1) -> puluhan 1 + 2 + 1 = 4 -> 44 kelereng.',
+      'Latihan 1.9 Susun Panjang: 23 + 28 = 51, 67 + 27 = 94, 78 + 13 = 91, dan 35 + 47 = 82.',
+      'Latihan 1.9 Susun Pendek: 28 + 79 = 107, 57 + 38 = 95, 66 + 26 = 92, dan 71 + 29 = 100.',
+    ],
+    demoNumbers: [29, 15, 44, 51, 94, 95, 100, 107],
+    relatedLessonId: 'penjumlahan-menyimpan' as const,
+  },
+  page45: {
+    pageNumber: 45,
+    title: 'Hal. 45 — Soal Cerita Latihan 1.9 & Sifat Penjumlahan',
+    sectionLabel: 'Donat Fatma, Bingkisan Anto & Aktivitas Mandiri 1.4',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.07.39_PM__1__e634a9bb.jpeg',
+    explanation:
+      'Halaman 45 menuntaskan soal cerita Latihan 1.9 (Dayu & Kevin, donat Fatma, bingkisan Anto), lalu membuka Subbab 3 Sifat-Sifat Operasi Hitung Penjumlahan melalui cerita jepit rambut Dayu.',
+    keyPoints: [
+      'Soal cerita Latihan 1.9: kertas Dayu & Kevin = 14 + 28 = 42; donat Fatma = 34 + 29 = 63; bingkisan Anto = 24 + 37 = 61.',
+      'Aktivitas Mandiri 1.4: Dayu memiliki 8 jepit merah, 5 jepit biru, dan 2 jepit hijau.',
+      'Penjumlahan 8 + 5 + 2 dan 5 + 8 + 2 sama-sama menghasilkan 15 walaupun urutan bilangannya ditukar.',
+    ],
+    demoNumbers: [42, 63, 61, 8, 5, 2, 15],
+    relatedLessonId: 'sifat-penjumlahan' as const,
+  },
+  page46: {
+    pageNumber: 46,
+    title: 'Hal. 46 — Sifat Komutatif (Pertukaran) & Asosiatif',
+    sectionLabel: 'Pertukaran, Pengelompokkan, Identitas & Tertutup',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.07.39_PM_938ee772.jpeg',
+    explanation:
+      'Halaman 46 merangkum sifat operasi hitung penjumlahan: Sifat Pertukaran (komutatif), Sifat Pengelompokkan (asosiatif), serta pengantar Sifat Identitas (unsur nol) dan Sifat Tertutup.',
+    keyPoints: [
+      'Sifat Pertukaran (Komutatif): hasil penjumlahan tetap sama walau urutan bilangannya ditukar (7 + 2 = 9 dan 2 + 7 = 9).',
+      'Sifat Pengelompokkan (Asosiatif): hasil penjumlahan 3 bilangan tetap sama walau dikelompokkan berbeda ((3 + 5) + 4 = 12 dan 3 + (5 + 4) = 12).',
+      'Dari Aktivitas 1.4: (8 + 5) + 2 = 15 dan 8 + (5 + 2) = 15 menunjukkan pengelompokan mempermudah hitung cepat.',
+    ],
+    demoNumbers: [7, 2, 9, 3, 5, 4, 12, 15],
+    relatedLessonId: 'sifat-penjumlahan' as const,
+  },
+  page47: {
+    pageNumber: 47,
+    title: 'Hal. 47 — Sifat Identitas, Tertutup & Contoh Soal 1.7',
+    sectionLabel: 'Karet Gelang Anto (15 + 30 + 25 = 70) & Latihan 1.10',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.07.38_PM_ffa54ae5.jpeg',
+    explanation:
+      'Halaman 47 menjelaskan Sifat Identitas (ditambah nol tetap bilangan itu sendiri) dan Sifat Tertutup (jumlah dua bilangan cacah selalu bilangan cacah), disertai Contoh Soal 1.7 dan awal Latihan 1.10.',
+    keyPoints: [
+      'Sifat Identitas (unsur nol): 8 + 0 = 8 dan 0 + 8 = 8. Sifat Tertutup: 15 + 13 = 28 tetap merupakan bilangan cacah.',
+      'Contoh Soal 1.7: karet gelang Anto 15 + 30 + 25 = 30 + 15 + 25 = 70 (komutatif) dan (15 + 30) + 25 = 15 + (30 + 25) = 70 (asosiatif).',
+      'Latihan 1.10 Soal 1 (komutatif): 17 + 23 = 40, 33 + 45 = 78, 12 + 18 + 26 = 56, dan 21 + 32 + 27 = 80.',
+    ],
+    demoNumbers: [8, 15, 13, 28, 30, 25, 70, 56, 80],
+    relatedLessonId: 'sifat-penjumlahan' as const,
+  },
+  page48: {
+    pageNumber: 48,
+    title: 'Hal. 48 — Latihan 1.10 & Asesmen 1.5 Telur Pak Rudi',
+    sectionLabel: 'Sifat Asosiatif Panen Buah & Tabel Telur 5 Hari',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.07.37_PM__1__5eeb0d46.jpeg',
+    explanation:
+      'Halaman 48 menyelesaikan Latihan 1.10 (sifat asosiatif & soal cerita pensil Fatma serta panen buah ayah) dan memulai Asesmen 1.5 menggunakan tabel hasil telur peternakan Pak Rudi selama 5 hari.',
+    keyPoints: [
+      'Latihan 1.10: (13 + 23) + 33 = 69, 28 + (16 + 37) = 81; pensil Fatma 20 + 19 = 39; panen ayah 23 + 27 + 30 = 80.',
+      'Data Asesmen 1.5 telur Pak Rudi: Senin 45, Selasa 44, Rabu 32, Kamis 39, dan Jumat 34 butir.',
+      'Jumlah telur Senin + Selasa = 45 + 44 = 89 butir (benar baik cara susun panjang maupun bersusun pendek).',
+    ],
+    demoNumbers: [69, 81, 39, 80, 45, 44, 32, 89],
+    relatedLessonId: 'penjumlahan-tanpa-menyimpan' as const,
+  },
+  page49: {
+    pageNumber: 49,
+    title: 'Hal. 49 — Lanjutan Asesmen 1.5: Menjodohkan Telur Harian',
+    sectionLabel: 'Susun Pendek 44 + 39 & Komutatif 45 + 34',
+    imagePath: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_6.07.37_PM_20a5581e.jpeg',
+    explanation:
+      'Halaman 49 menuntaskan Asesmen 1.5 nomor 2–4: mengenali cara bersusun pendek pada 44 + 39 = 83, menjodohkan penjumlahan dua hari, dan menghitung Senin + Jumat dengan sifat komutatif.',
+    keyPoints: [
+      'Soal 2: 44 + 39 = 83 dihitung menggunakan cara bersusun pendek (dengan menyimpan 1 puluhan dari 4 + 9 = 13).',
+      'Soal 3 menjodohkan hari: Selasa + Rabu = 76, Senin + Rabu = 77, Rabu + Kamis = 71, dan Rabu + Jumat = 66.',
+      'Soal 4 sifat komutatif: Senin (45) + Jumat (34) = 34 + 45 = 79 butir telur.',
+    ],
+    demoNumbers: [44, 39, 83, 76, 77, 71, 66, 79],
+    relatedLessonId: 'sifat-penjumlahan' as const,
+  },
+  page50: {
+    pageNumber: 50,
+    title: 'Hal. 50 — Subbab F: Pengurangan Bilangan Cacah (Naik Bus)',
+    sectionLabel: '1. Pengurangan Tanpa Meminjam · Gambar 1.8',
+    explanation:
+      'Halaman 50 membuka Subbab F tentang Pengurangan Bilangan Cacah Sampai dengan 100. Siswa diajak menghitung sisa murid yang belum naik bus karya wisata dari 48 murid jika 15 murid sudah masuk ke dalam bus.',
+    keyPoints: [
+      'Ada dua cara pengurangan bilangan cacah: pengurangan tanpa meminjam dan pengurangan dengan meminjam.',
+      'Cerita Gambar 1.8: Total murid Kelas III adalah 48 orang, dan 15 murid sudah berada di dalam bus.',
+      'Untuk mencari banyak murid yang belum naik bus digunakan operasi pengurangan: 48 − 15.',
+    ],
+    demoNumbers: [48, 15, 33],
+    relatedLessonId: 'pengurangan-tanpa-meminjam' as const,
+  },
+  page51: {
+    pageNumber: 51,
+    title: 'Hal. 51 — Tabel 1.7 Pengurangan Tanpa Meminjam (48 − 15 = 33)',
+    sectionLabel: 'Mengurai Puluhan & Satuan pada Pengurangan',
+    explanation:
+      'Halaman 51 menjelaskan pengurangan 48 − 15 lewat Tabel 1.7. Kelompok puluhan dan satuan dikurangi masing-masing secara terpisah sehingga langsung terlihat hasilnya 33 murid.',
+    keyPoints: [
+      '48 murid = 4 puluhan murid + 8 satuan murid; 15 murid = 1 puluhan murid + 5 satuan murid.',
+      'Kurangi puluhan: 4 puluhan − 1 puluhan = 3 puluhan murid (30). Kurangi satuan: 8 satuan − 5 satuan = 3 satuan murid (3).',
+      'Penulisan kalimat matematikanya adalah 48 − 15 = 33, jadi ada 33 murid yang belum naik bus.',
+    ],
+    demoNumbers: [48, 15, 33],
+    relatedLessonId: 'pengurangan-tanpa-meminjam' as const,
+  },
+  page52: {
+    pageNumber: 52,
+    title: 'Hal. 52 — Aktivitas Kelompok 1.5: Tiga Cara Pengurangan',
+    sectionLabel: 'Susun Panjang, Susun Pendek & Cara Samping',
+    explanation:
+      'Halaman 52 membimbing siswa mengerjakan 48 − 15 menggunakan tiga cara berbeda: Cara Pertama (bersusun panjang), Cara Kedua (bersusun pendek), dan Cara Ketiga (cara samping).',
+    keyPoints: [
+      'Cara Pertama (Susun Panjang): uraikan 48 = 40 + 8 dan 15 = 10 + 5, lalu hitung (40 − 10) + (8 − 5) = 30 + 3 = 33.',
+      'Cara Kedua (Susun Pendek): kurangi satuannya terlebih dahulu (8 − 5 = 3), lalu kurangi puluhannya (4 − 1 = 3) -> 33.',
+      'Cara Ketiga (Cara Samping): langsung kurangkan satuan (8 − 5 = 3) dan puluhan (4 − 1 = 3) pada baris mendatar.',
+    ],
+    demoNumbers: [48, 15, 33],
+    relatedLessonId: 'pengurangan-tanpa-meminjam' as const,
+  },
+  page53: {
+    pageNumber: 53,
+    title: 'Hal. 53 — Berpikir Kritis & Contoh Soal 1.8 (56 − 44 = 12)',
+    sectionLabel: 'Cara Bersusun Panjang 56 − 44',
+    explanation:
+      'Halaman 53 melanjutkan diskusi kesamaan ketiga cara pengurangan, mengajak siswa berpikir kritis jika satuan lebih kecil dari pengurangnya, lalu memberi Contoh Soal 1.8 menghitung 56 − 44 = 12.',
+    keyPoints: [
+      'Susun panjang, susun pendek, dan cara samping sama-sama mengurangkan satuan dengan satuan dan puluhan dengan puluhan.',
+      'Contoh Soal 1.8 (Susun Panjang): 56 = 50 + 6 dan 44 = 40 + 4.',
+      'Hasilnya (50 − 40) + (6 − 4) = 10 + 2 = 12.',
+    ],
+    demoNumbers: [56, 44, 12],
+    relatedLessonId: 'pengurangan-tanpa-meminjam' as const,
+  },
+  page54: {
+    pageNumber: 54,
+    title: 'Hal. 54 — Susun Pendek 56 − 44 & Latihan 1.11',
+    sectionLabel: 'Latihan Susun Panjang, Pendek & Soal Cerita',
+    explanation:
+      'Halaman 54 menuntaskan Contoh 1.8 dengan cara susun pendek dan cara samping, diikuti Latihan 1.11 nomor 1–5 yang berisi latihan berhitung serta soal cerita pensil koperasi, komik Fatma, dan porsi bakso.',
+    keyPoints: [
+      'Latihan 1.11 Susun Panjang: 39 − 22 = 17, 65 − 35 = 30, 78 − 60 = 18, dan 87 − 56 = 31.',
+      'Latihan 1.11 Susun Pendek: 47 − 15 = 32, 52 − 21 = 31, 83 − 42 = 41, dan 98 − 55 = 43.',
+      'Soal cerita: sisa pensil koperasi = 43 − 22 = 21; sisa komik Fatma = 96 − 74 = 22; sisa porsi bakso = 85 − 63 = 22.',
+    ],
+    demoNumbers: [39, 22, 17, 43, 21, 96, 74, 85, 63],
+    relatedLessonId: 'pengurangan-tanpa-meminjam' as const,
+  },
+  page55: {
+    pageNumber: 55,
+    title: 'Hal. 55 — 2. Pengurangan dengan Meminjam (Tabel 1.8)',
+    sectionLabel: 'Hana Membantu Ibu Berjualan Lontong (56 − 38 = 18)',
+    explanation:
+      'Halaman 55 memperkenalkan teknik Pengurangan dengan Meminjam melalui cerita Gambar 1.9 saat ibu menyediakan 56 lontong dan 38 lontong telah terjual, divisualisasikan langkah demi langkah dalam Tabel 1.8.',
+    keyPoints: [
+      'Karena 6 satuan lebih kecil dari 8 satuan pada 56 − 38, angka satuan 6 belum cukup dikurangi 8.',
+      'Pinjam 1 puluhan (10 satuan) dari 5 puluhan: 5 puluhan menjadi 4 puluhan, sedangkan 6 satuan menjadi 10 + 6 = 16 satuan.',
+      'Kurangi satuan (16 − 8 = 8) lalu kurangi puluhan yang tersisa (4 − 3 = 1), sehingga tersisa 18 lontong.',
+    ],
+    demoNumbers: [56, 38, 18, 16],
+    relatedLessonId: 'pengurangan-meminjam' as const,
+  },
 };
 
-export const ORDERED_TEXTBOOK_PAGES = [
+export const ORDERED_TEXTBOOK_PAGES: TextbookPageRef[] = [
   TEXTBOOK_PAGES.page4,
   TEXTBOOK_PAGES.page5,
   TEXTBOOK_PAGES.page6,
@@ -364,6 +598,22 @@ export const ORDERED_TEXTBOOK_PAGES = [
   TEXTBOOK_PAGES.page21,
   TEXTBOOK_PAGES.page22,
   TEXTBOOK_PAGES.page23,
+  TEXTBOOK_PAGES.page40,
+  TEXTBOOK_PAGES.page41,
+  TEXTBOOK_PAGES.page42,
+  TEXTBOOK_PAGES.page43,
+  TEXTBOOK_PAGES.page44,
+  TEXTBOOK_PAGES.page45,
+  TEXTBOOK_PAGES.page46,
+  TEXTBOOK_PAGES.page47,
+  TEXTBOOK_PAGES.page48,
+  TEXTBOOK_PAGES.page49,
+  TEXTBOOK_PAGES.page50,
+  TEXTBOOK_PAGES.page51,
+  TEXTBOOK_PAGES.page52,
+  TEXTBOOK_PAGES.page53,
+  TEXTBOOK_PAGES.page54,
+  TEXTBOOK_PAGES.page55,
 ];
 
 export const LESSONS: LessonDefinition[] = [
@@ -640,6 +890,200 @@ export const LESSONS: LessonDefinition[] = [
     parentHomeTip:
       'Minta anak mengurutkan 3 atau 4 label harga/nomor rumah di sekitar rumah dari yang terkecil ke terbesar, lalu dibalik dari yang terbesar.',
   },
+  {
+    id: 'penjumlahan-tanpa-menyimpan',
+    order: 8,
+    code: 'Pelajaran 08',
+    title: 'Penjumlahan Bersusun Tanpa Menyimpan',
+    shortTitle: 'Tambah Tanpa Simpan',
+    summary:
+      'Menghitung penjumlahan dengan cara bersusun panjang dan bersusun pendek tanpa menyimpan dari Latihan 1.8 serta telur Pak Rudi.',
+    estimatedMinutes: 7,
+    textbookPages: [TEXTBOOK_PAGES.page40, TEXTBOOK_PAGES.page48, TEXTBOOK_PAGES.page49],
+    slides: [
+      {
+        id: 'susun-panjang-pendek-tanpa-simpan',
+        title: 'Cara Susun Panjang & Susun Pendek (Hal. 40)',
+        storyTitle: 'Latihan 1.8 & Gambar Karakter Fatma–Maria',
+        storyBody:
+          'Untuk menjumlahkan 24 + 13, uraikan menjadi (20 + 10) + (4 + 3) = 30 + 7 = 37. Dengan cara susun pendek, jumlahkan kolom satuan dari kanan (4 + 3 = 7), lalu puluhan di kiri (2 + 1 = 3).',
+        highlightNumbers: [24, 13, 37, 45, 44, 89],
+        keyTakeaway: 'Selalu sejajarkan Satuan dengan Satuan, Puluhan dengan Puluhan, dan hitung dari kolom kanan dulu.',
+        interactiveDemoNumber: 89,
+      },
+      {
+        id: 'telur-pak-rudi',
+        title: 'Asesmen 1.5: Peternakan Telur Pak Rudi (Hal. 48)',
+        storyTitle: 'Menghitung Hasil Telur Harian',
+        storyBody:
+          'Pada hari Senin ayam Pak Rudi menghasilkan 45 butir telur dan Selasa 44 butir. Karena 5 + 4 = 9 (kurang dari 10) dan 40 + 40 = 80, hasilnya langsung 89 butir tanpa perlu menyimpan!',
+        highlightNumbers: [45, 44, 89, 32, 77],
+        keyTakeaway: 'Jika jumlah kolom satuan kurang dari 10, langsung tulis hasilnya tanpa menyimpan.',
+        interactiveDemoNumber: 77,
+      },
+    ],
+    parentHomeTip:
+      'Gunakan kertas berpetak atau buat garis pemisah kolom Puluhan dan Satuan saat anak berlatih menjumlahkan 2 bilangan agar posisi angka tidak miring.',
+  },
+  {
+    id: 'penjumlahan-menyimpan',
+    order: 9,
+    code: 'Pelajaran 09',
+    title: 'Penjumlahan dengan Menyimpan',
+    shortTitle: 'Tambah Menyimpan',
+    summary:
+      'Menguasai teknik menyimpan 1 puluhan saat jumlah satuan mencapai 10 atau lebih lewat cerita taman bermain (34 + 18), Contoh 1.6, dan Latihan 1.9.',
+    estimatedMinutes: 8,
+    textbookPages: [
+      TEXTBOOK_PAGES.page40,
+      TEXTBOOK_PAGES.page41,
+      TEXTBOOK_PAGES.page42,
+      TEXTBOOK_PAGES.page43,
+      TEXTBOOK_PAGES.page44,
+      TEXTBOOK_PAGES.page45,
+    ],
+    slides: [
+      {
+        id: 'taman-bermain-34-18',
+        title: 'Tabel 1.6: 34 Anak + 18 Anak di Taman Bermain',
+        storyTitle: 'Mengapa Harus Menyimpan 1 Puluhan? (Hal. 41 – 42)',
+        storyBody:
+          'Saat menjumlahkan 34 + 18, satuannya 4 + 8 = 12. Karena 12 = 10 + 2, 1 puluhan dipindahkan (disimpan) ke atas kolom puluhan dan 2 satuan ditulis di bawah satuan. Lalu 1 + 3 + 1 = 5 puluhan, jadi hasilnya 52!',
+        highlightNumbers: [34, 18, 12, 52],
+        keyTakeaway: 'Saat satuan berjumlah 10 atau lebih, tulis angka satuannya saja di bawah dan simpan 1 puluhan di atas puluhan.',
+        interactiveDemoNumber: 52,
+      },
+      {
+        id: 'kelereng-amir-dan-donat',
+        title: 'Contoh Soal 1.6 & Kelereng Amir (Hal. 43 – 45)',
+        storyTitle: 'Berlatih 37 + 15, 42 + 19, dan 29 + 15',
+        storyBody:
+          'Pada 37 + 15: 7 + 5 = 12 (tulis 2, simpan 1), lalu 1 + 3 + 1 = 5 -> 52. Pada kelereng Amir 29 + 15: 9 + 5 = 14 (tulis 4, simpan 1), lalu 1 + 2 + 1 = 4 -> 44 kelereng.',
+        highlightNumbers: [37, 15, 42, 19, 61, 29, 44],
+        keyTakeaway: 'Jangan lupa ikut menjumlahkan angka 1 simpanan di kolom puluhan!',
+        interactiveDemoNumber: 61,
+      },
+    ],
+    parentHomeTip:
+      'Minta anak menuliskan angka "1" kecil dengan warna berbeda di atas kolom puluhan sebagai pengingat agar angka simpanan tidak terlupa.',
+  },
+  {
+    id: 'sifat-penjumlahan',
+    order: 10,
+    code: 'Pelajaran 10',
+    title: 'Sifat Operasi Hitung Penjumlahan',
+    shortTitle: 'Sifat Penjumlahan',
+    summary:
+      'Mengenal sifat komutatif (pertukaran), asosiatif (pengelompokan), identitas nol, dan tertutup dari jepit Dayu serta karet gelang Anto.',
+    estimatedMinutes: 7,
+    textbookPages: [
+      TEXTBOOK_PAGES.page45,
+      TEXTBOOK_PAGES.page46,
+      TEXTBOOK_PAGES.page47,
+      TEXTBOOK_PAGES.page48,
+      TEXTBOOK_PAGES.page49,
+    ],
+    slides: [
+      {
+        id: 'komutatif-asosiatif',
+        title: 'Sifat Pertukaran (Komutatif) & Pengelompokan (Asosiatif)',
+        storyTitle: 'Jepit Rambut Dayu (Hal. 45 – 46)',
+        storyBody:
+          'Dayu punya 8 jepit merah, 5 biru, dan 2 hijau. Mau dihitung 8 + 5 + 2 atau 5 + 8 + 2 hasilnya tetap 15 (Komutatif). Mau dikelompokkan (8 + 5) + 2 atau 8 + (5 + 2) hasilnya juga tetap 15 (Asosiatif)!',
+        highlightNumbers: [8, 5, 2, 15, 7, 9, 12],
+        keyTakeaway: 'Komutatif = menukar urutan; Asosiatif = mengubah tanda kurung pengelompokan tanpa mengubah hasil.',
+        interactiveDemoNumber: 15,
+      },
+      {
+        id: 'identitas-tertutup-anto',
+        title: 'Sifat Identitas, Tertutup & Karet Gelang Anto (Hal. 47)',
+        storyTitle: 'Hitung Cepat 15 + 30 + 25 = 70',
+        storyBody:
+          'Bilangan berapa pun ditambah 0 hasilnya tetap bilangan itu sendiri (Sifat Identitas, misal 8 + 0 = 8). Jumlah dua bilangan cacah selalu bilangan cacah (Sifat Tertutup). Anto menghitung 15 + 30 + 25 = (15 + 25) + 30 = 40 + 30 = 70.',
+        highlightNumbers: [8, 15, 30, 25, 70, 80],
+        keyTakeaway: 'Kelompokkan dua bilangan yang satuannya berjumlah 10 terlebih dahulu agar penjumlahan 3 angka jauh lebih cepat.',
+        interactiveDemoNumber: 70,
+      },
+    ],
+    parentHomeTip:
+      'Tantang anak mencari pasangan angka sahabat 10 (seperti 23 + 27 = 50 lalu + 30 = 80) saat menjumlahkan tiga bilangan sekaligus.',
+  },
+  {
+    id: 'pengurangan-tanpa-meminjam',
+    order: 11,
+    code: 'Pelajaran 11',
+    title: 'Pengurangan Bersusun Tanpa Meminjam',
+    shortTitle: 'Kurang Tanpa Pinjam',
+    summary:
+      'Menghitung pengurangan bilangan dengan cara susun panjang, susun pendek, dan cara samping tanpa meminjam dari cerita naik bus 48 − 15 serta Latihan 1.11.',
+    estimatedMinutes: 7,
+    textbookPages: [
+      TEXTBOOK_PAGES.page50,
+      TEXTBOOK_PAGES.page51,
+      TEXTBOOK_PAGES.page52,
+      TEXTBOOK_PAGES.page53,
+      TEXTBOOK_PAGES.page54,
+    ],
+    slides: [
+      {
+        id: 'bus-karya-wisata-48-15',
+        title: 'Gambar 1.8 & Tabel 1.7: 48 Murid Naik Bus (Hal. 50 – 52)',
+        storyTitle: 'Susun Panjang, Susun Pendek & Cara Samping',
+        storyBody:
+          'Dari 48 murid Kelas III, sudah 15 murid naik ke bus. Kita uraikan 48 = 40 + 8 dan 15 = 10 + 5. Kurangkan satuan dulu (8 − 5 = 3), lalu puluhannya (40 − 10 = 30), sehingga tersisa 33 murid.',
+        highlightNumbers: [48, 15, 33, 56, 44, 12],
+        keyTakeaway: 'Selalu kurangkan kolom Satuan (kanan) lebih dulu, baru kolom Puluhan (kiri).',
+        interactiveDemoNumber: 33,
+      },
+      {
+        id: 'latihan-1-11-cerita',
+        title: 'Contoh Soal 1.8 & Soal Cerita Latihan 1.11 (Hal. 53 – 54)',
+        storyTitle: 'Pensil Koperasi, Komik Fatma & Bakso',
+        storyBody:
+          'Di koperasi ada 43 pensil dan terjual 22 pensil, sisanya 43 − 22 = 21 pensil. Fatma membaca 74 dari 96 halaman komik, tersisa 96 − 74 = 22 halaman yang belum dibaca!',
+        highlightNumbers: [43, 22, 21, 96, 74, 85, 63],
+        keyTakeaway: 'Jika angka satuan di atas sama atau lebih besar dari di bawah, langsung kurangkan tanpa meminjam.',
+        interactiveDemoNumber: 22,
+      },
+    ],
+    parentHomeTip:
+      'Ingatkan anak bahwa pengurangan selalu dimulai dari kanan (satuan), lalu cek kembali hasilnya dengan penjumlahan balik (misal 33 + 15 = 48).',
+  },
+  {
+    id: 'pengurangan-meminjam',
+    order: 12,
+    code: 'Pelajaran 12',
+    title: 'Pengurangan dengan Meminjam',
+    shortTitle: 'Kurang Meminjam',
+    summary:
+      'Menguasai teknik meminjam 1 puluhan (= 10 satuan) saat angka satuan tidak cukup dikurangi, lewat cerita lontong ibu Hana 56 − 38 (Tabel 1.8).',
+    estimatedMinutes: 8,
+    textbookPages: [TEXTBOOK_PAGES.page55],
+    slides: [
+      {
+        id: 'lontong-hana-56-38',
+        title: 'Gambar 1.9 & Tabel 1.8: Lontong Ibu Hana (Hal. 55)',
+        storyTitle: 'Mengapa Harus Meminjam 1 Puluhan?',
+        storyBody:
+          'Ibu menyediakan 56 lontong dan 38 lontong telah terjual. Pada satuan, 6 tidak bisa langsung dikurangi 8! Jadi kita pinjam 1 puluhan (10 satuan) dari 5 puluhan: 5 puluhan menjadi 4 puluhan dan 6 satuan menjadi 16 satuan.',
+        highlightNumbers: [56, 38, 16, 18],
+        keyTakeaway: 'Saat satuan atas < satuan bawah, pinjam 1 puluhan agar satuan bertambah 10 dan puluhan atas berkurang 1.',
+        interactiveDemoNumber: 18,
+      },
+      {
+        id: 'langkah-kurang-meminjam',
+        title: 'Hitung Cepat Pengurangan Meminjam',
+        storyTitle: '16 − 8 = 8 dan 4 − 3 = 1',
+        storyBody:
+          'Setelah meminjam pada 56 − 38, kurangi satuannya: 16 − 8 = 8. Lalu kurangi puluhan yang tersisa (ingat bukan 5 lagi, tetapi 4!): 4 − 3 = 1. Hasilnya adalah 18 lontong.',
+        highlightNumbers: [56, 38, 18, 42, 17, 25],
+        keyTakeaway: 'Selalu kurangi angka puluhan atas sebanyak 1 setelah dipinjam oleh kolom satuan!',
+        interactiveDemoNumber: 25,
+      },
+    ],
+    parentHomeTip:
+      'Latih anak mencoret angka puluhan atas dan menuliskan angka baru (dikurangi 1) setiap kali meminjam ke satuan agar tidak lupa saat menghitung.',
+  },
 ];
 
 export const BADGES: BadgeDefinition[] = [
@@ -691,6 +1135,41 @@ export const BADGES: BadgeDefinition[] = [
     description: 'Menyelesaikan latihan Mengurutkan Bilangan Cacah.',
     iconName: 'list',
     accent: 'amber',
+  },
+  {
+    id: 'penjumlah-rapi',
+    title: 'Penjumlah Rapi',
+    description: 'Menyelesaikan latihan Penjumlahan Bersusun Tanpa Menyimpan.',
+    iconName: 'plus',
+    accent: 'sky',
+  },
+  {
+    id: 'ahli-menyimpan',
+    title: 'Ahli Menyimpan',
+    description: 'Menyelesaikan latihan Penjumlahan dengan Menyimpan.',
+    iconName: 'sparkles',
+    accent: 'emerald',
+  },
+  {
+    id: 'master-sifat-hitung',
+    title: 'Master Sifat Hitung',
+    description: 'Menyelesaikan latihan Sifat Operasi Hitung Penjumlahan.',
+    iconName: 'puzzle',
+    accent: 'indigo',
+  },
+  {
+    id: 'pengurang-cermat',
+    title: 'Pengurang Cermat',
+    description: 'Menyelesaikan latihan Pengurangan Bersusun Tanpa Meminjam.',
+    iconName: 'minus',
+    accent: 'sky',
+  },
+  {
+    id: 'ahli-meminjam',
+    title: 'Ahli Meminjam',
+    description: 'Menyelesaikan latihan Pengurangan dengan Meminjam.',
+    iconName: 'shield',
+    accent: 'emerald',
   },
   {
     id: 'runtunan-api',

@@ -91,6 +91,41 @@ export const DAILY_LEARNING_TIPS: DailyLearningTip[] = [
     body: 'Sebelum mengurutkan bilangan, baca pertanyaannya baik-baik apakah diminta dari yang paling kecil (naik) atau paling besar (turun).',
     example: '125, 105, 113 paling sedikit -> 105, 113, 125',
   },
+  {
+    id: 'tip-susun-pendek',
+    topicTag: 'Penjumlahan Bersusun',
+    title: 'Selalu Jumlahkan dari Kanan (Satuan) Dulu',
+    body: 'Saat menghitung penjumlahan bersusun pendek, sejajarkan satuan dengan satuan dan puluhan dengan puluhan, lalu mulai menjumlahkan dari kolom satuan di kanan.',
+    example: '24 + 13 -> satuan 4+3=7, puluhan 2+1=3 -> 37',
+  },
+  {
+    id: 'tip-menyimpan-sepuluh',
+    topicTag: 'Penjumlahan Menyimpan',
+    title: 'Jika Satuan 10 atau Lebih, Simpan 1 Puluhan!',
+    body: 'Ketika jumlah angka satuan mencapai 10 atau lebih (misalnya 4 + 8 = 12), tulis satuannya (2) di bawah satuan dan simpan 1 puluhan di atas kolom puluhan.',
+    example: '34 + 18 -> 4+8=12 (tulis 2, simpan 1) -> 1+3+1=5 -> 52',
+  },
+  {
+    id: 'tip-sifat-penjumlahan',
+    topicTag: 'Sifat Penjumlahan',
+    title: 'Tukar atau Kelompokkan Agar Lebih Mudah',
+    body: 'Pada penjumlahan, urutan bilangan boleh ditukar (komutatif) atau dikelompokkan berbeda (asosiatif) untuk mencari pasangan yang berjumlah puluhan bulat seperti 10 atau 50.',
+    example: '15 + 30 + 25 = (15 + 25) + 30 = 40 + 30 = 70',
+  },
+  {
+    id: 'tip-kurang-tanpa-pinjam',
+    topicTag: 'Pengurangan Bersusun',
+    title: 'Kurangi dari Kanan (Satuan) Dulu',
+    body: 'Sama seperti penjumlahan, pada pengurangan bersusun selalu kurangi angka satuan di kanan terlebih dahulu, baru kurangi angka puluhan di sebelah kiri.',
+    example: '48 - 15 -> satuan 8 - 5 = 3, puluhan 4 - 1 = 3 -> 33',
+  },
+  {
+    id: 'tip-kurang-meminjam',
+    topicTag: 'Pengurangan Meminjam',
+    title: 'Pinjam 1 Puluhan Saat Satuan Kurang!',
+    body: 'Jika satuan di atas lebih kecil daripada di bawah (misalnya 6 - 8), pinjam 1 puluhan (= 10 satuan) sehingga satuannya bertambah 10 dan puluhannya berkurang 1.',
+    example: '56 - 38 -> pinjam 1 puluhan jadi 4 puluhan + 16 satuan -> 16 - 8 = 8, 4 - 3 = 1 -> 18',
+  },
 ];
 
 const VISIT_COUNTER_KEY = 'pintarhitung_sd3_tip_visit_v1';

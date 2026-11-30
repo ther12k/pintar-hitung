@@ -9,8 +9,13 @@ import {
   Layers,
   ListOrdered,
   Lock,
+  Minus,
   Pencil,
+  Plus,
+  Puzzle,
   Scale,
+  ShieldCheck,
+  Sparkles,
   Star,
   Target,
   Trophy,
@@ -48,6 +53,16 @@ function renderBadgeIcon(name: BadgeDefinition['iconName']) {
       return <Scale className="w-6 h-6" />;
     case 'list':
       return <ListOrdered className="w-6 h-6" />;
+    case 'plus':
+      return <Plus className="w-6 h-6" />;
+    case 'sparkles':
+      return <Sparkles className="w-6 h-6" />;
+    case 'puzzle':
+      return <Puzzle className="w-6 h-6" />;
+    case 'minus':
+      return <Minus className="w-6 h-6" />;
+    case 'shield':
+      return <ShieldCheck className="w-6 h-6" />;
     case 'flame':
       return <Flame className="w-6 h-6" />;
     case 'trophy':

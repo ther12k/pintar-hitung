@@ -52,6 +52,31 @@ const POOLS: Record<LessonId, NumberPoolByDifficulty> = {
     2: [105, 113, 120, 136, 140, 162],
     3: [109, 309, 507, 701, 707, 909],
   },
+  'penjumlahan-tanpa-menyimpan': {
+    1: [37, 52, 49, 48, 46],
+    2: [79, 89, 77, 76, 66],
+    3: [359, 458, 676, 678],
+  },
+  'penjumlahan-menyimpan': {
+    1: [52, 61, 44, 51],
+    2: [94, 91, 82, 95, 92, 63, 83, 71],
+    3: [107, 100, 383, 395],
+  },
+  'sifat-penjumlahan': {
+    1: [9, 12, 15, 40, 78, 79],
+    2: [70, 56, 80, 69, 81, 39],
+    3: [8, 28, 70, 80, 100],
+  },
+  'pengurangan-tanpa-meminjam': {
+    1: [33, 12, 17, 32, 31],
+    2: [30, 18, 41, 43, 21, 22],
+    3: [244, 344, 355, 533],
+  },
+  'pengurangan-meminjam': {
+    1: [18, 25, 27, 35],
+    2: [36, 43, 39, 28, 46],
+    3: [44, 15, 125, 215],
+  },
 };
 
 function seededPick<T>(items: T[], seed: number): T {
@@ -811,141 +836,782 @@ export function generateQuestionForLesson(
     };
   }
 
-  // Lesson 7: mengurutkan-bilangan
-  const orderSetsByDiff: Record<
+  if (lessonId === 'mengurutkan-bilangan') {
+    const orderSetsByDiff: Record<
+      DifficultyLevel,
+      Array<{
+        numbers: number[];
+        direction: 'asc' | 'desc';
+        context: string;
+        labels?: Record<number, string>;
+      }>
+    > = {
+      1: [
+        {
+          numbers: [125, 105, 113],
+          direction: 'asc',
+          context: 'Aktivitas Kelompok 1.3 (Hal. 23): Urutkan isi botol dari yang paling sedikit!',
+          labels: { 125: 'Kacang', 105: 'Kerikil', 113: 'Kelereng' },
+        },
+        {
+          numbers: [125, 105, 113],
+          direction: 'desc',
+          context: 'Aktivitas Kelompok 1.3 (Hal. 23): Urutkan isi botol dari yang paling banyak!',
+          labels: { 125: 'Kacang', 105: 'Kerikil', 113: 'Kelereng' },
+        },
+        {
+          numbers: [358, 125, 249],
+          direction: 'asc',
+          context: 'Rak buku perpustakaan Dayu (Hal. 4): Urutkan dari yang paling sedikit!',
+        },
+        {
+          numbers: [250, 431, 170],
+          direction: 'desc',
+          context: 'Kandang bebek Kakek Amir (Hal. 9): Urutkan dari yang paling banyak!',
+        },
+      ],
+      2: [
+        {
+          numbers: [120, 105, 140, 136],
+          direction: 'asc',
+          context: 'Waktu mendaki bukit (Asesmen 1.2 Hal. 19): Urutkan dari waktu tercepat (paling sedikit)!',
+        },
+        {
+          numbers: [249, 241, 245, 243],
+          direction: 'asc',
+          context: 'Bilangan Contoh Soal 1.1 (Hal. 22): Urutkan dari yang paling kecil!',
+        },
+        {
+          numbers: [325, 170, 431, 250],
+          direction: 'desc',
+          context: 'Kandang bebek Kakek Amir (Hal. 9): Urutkan dari yang paling banyak!',
+        },
+        {
+          numbers: [470, 249, 358, 125],
+          direction: 'desc',
+          context: 'Rak buku perpustakaan Dayu (Hal. 4): Urutkan dari yang paling banyak!',
+        },
+      ],
+      3: [
+        {
+          numbers: [707, 770, 701, 710],
+          direction: 'asc',
+          context: 'Tantangan angka nol! Urutkan dari yang paling kecil ke paling besar.',
+        },
+        {
+          numbers: [309, 390, 300, 399],
+          direction: 'desc',
+          context: 'Tantangan angka nol! Urutkan dari yang paling besar ke paling kecil.',
+        },
+        {
+          numbers: [909, 990, 1000, 899],
+          direction: 'asc',
+          context: 'Tantangan hingga 1.000! Urutkan dari yang paling kecil.',
+        },
+        {
+          numbers: [507, 570, 517, 571],
+          direction: 'desc',
+          context: 'Tantangan posisi angka! Urutkan dari yang paling besar.',
+        },
+      ],
+    };
+
+    const orderPool = orderSetsByDiff[difficulty];
+    const filteredOrder = orderPool.filter((o) => !excludeNumbers.includes(o.numbers[0]));
+    const chosenOrder = seededPick(filteredOrder.length > 0 ? filteredOrder : orderPool, seed);
+    const sortedNumbers = [...chosenOrder.numbers].sort((a, b) =>
+      chosenOrder.direction === 'asc' ? a - b : b - a,
+    );
+    const formattedSorted = sortedNumbers.map((n) => formatLambangBilangan(n)).join(', ');
+    const directionLabel =
+      chosenOrder.direction === 'asc'
+        ? 'paling sedikit (terkecil) ke paling banyak (terbesar)'
+        : 'paling banyak (terbesar) ke paling sedikit (terkecil)';
+
+    const firstInfo = uraiNilaiTempat(sortedNumbers[0]);
+    const lastInfo = uraiNilaiTempat(sortedNumbers[sortedNumbers.length - 1]);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: 'order-sequence',
+      prompt: `Urutkan bilangan berikut dari yang ${directionLabel}!`,
+      contextNote: chosenOrder.context,
+      targetNumber: chosenOrder.numbers[0],
+      orderVisual: {
+        numbers: deterministicShuffle(chosenOrder.numbers, seed + 5),
+        direction: chosenOrder.direction,
+        labels: chosenOrder.labels,
+      },
+      correctAnswer: formattedSorted,
+      acceptedAnswers: [
+        formattedSorted,
+        sortedNumbers.map((n) => String(n)).join(', '),
+        sortedNumbers.map((n) => String(n)).join(','),
+      ],
+      hints: [
+        {
+          stepNumber: 1,
+          title: 'Bandingkan angka Ratusan setiap bilangan',
+          explanation: `Perhatikan angka paling kiri dari ${chosenOrder.numbers.map((n) => formatLambangBilangan(n)).join(', ')}. Cari nilai yang ${chosenOrder.direction === 'asc' ? 'paling kecil' : 'paling besar'} untuk diletakkan paling awal.`,
+          focusPlace: 'ratusan',
+        },
+        {
+          stepNumber: 2,
+          title: 'Bandingkan Puluhan dan Satuan jika Ratusan sama',
+          explanation: `Jika ratusan sama, lihat angka puluhan lalu satuannya. Bilangan pertama harus ${firstInfo.formattedNumber} dan yang paling akhir ${lastInfo.formattedNumber}.`,
+          focusPlace: 'puluhan',
+        },
+        {
+          stepNumber: 3,
+          title: 'Susun urutan lengkapnya',
+          explanation: `Ketuk kartu angka secara berurutan: ${formattedSorted}.`,
+          focusPlace: 'all',
+        },
+      ],
+      successExplanation: `Luar biasa! Urutan yang tepat dari ${directionLabel} adalah ${formattedSorted}.`,
+    };
+  }
+
+  if (lessonId === 'penjumlahan-tanpa-menyimpan') {
+    const pairsByDiff: Record<
+      DifficultyLevel,
+      Array<{ a: number; b: number; story: string; mode: 'susun-panjang' | 'susun-pendek' }>
+    > = {
+      1: [
+        { a: 24, b: 13, story: 'Latihan 1.8 No. 1a (Hal. 40): Cara bersusun panjang.', mode: 'susun-panjang' },
+        { a: 31, b: 21, story: 'Latihan 1.8 No. 1b (Hal. 40): Cara bersusun panjang.', mode: 'susun-panjang' },
+        { a: 35, b: 14, story: 'Latihan 1.8 No. 1c (Hal. 40): Cara bersusun panjang.', mode: 'susun-panjang' },
+        { a: 36, b: 12, story: 'Latihan 1.8 No. 1d (Hal. 40): Cara bersusun panjang.', mode: 'susun-panjang' },
+        { a: 22, b: 15, story: 'Latihan 1.8 No. 2a (Hal. 40): Cara bersusun pendek.', mode: 'susun-pendek' },
+        { a: 14, b: 32, story: 'Latihan 1.8 No. 2b (Hal. 40): Cara bersusun pendek.', mode: 'susun-pendek' },
+      ],
+      2: [
+        { a: 55, b: 24, story: 'Latihan 1.8 No. 2c (Hal. 40): Cara bersusun pendek.', mode: 'susun-pendek' },
+        { a: 78, b: 11, story: 'Latihan 1.8 No. 2d (Hal. 40): Cara bersusun pendek.', mode: 'susun-pendek' },
+        { a: 45, b: 44, story: 'Latihan 1.8 No. 3 (Hal. 40): Gambar karakter Fatma (45) dan Maria (44).', mode: 'susun-pendek' },
+        { a: 45, b: 32, story: 'Asesmen 1.5 (Hal. 48–49): Telur Pak Rudi hari Senin (45) dan Rabu (32).', mode: 'susun-panjang' },
+        { a: 44, b: 32, story: 'Asesmen 1.5 (Hal. 48–49): Telur Pak Rudi hari Selasa (44) dan Rabu (32).', mode: 'susun-pendek' },
+        { a: 32, b: 34, story: 'Asesmen 1.5 (Hal. 48–49): Telur Pak Rudi hari Rabu (32) dan Jumat (34).', mode: 'susun-pendek' },
+      ],
+      3: [
+        { a: 124, b: 235, story: 'Tantangan 3 angka tanpa menyimpan!', mode: 'susun-panjang' },
+        { a: 312, b: 146, story: 'Tantangan 3 angka tanpa menyimpan!', mode: 'susun-pendek' },
+        { a: 425, b: 251, story: 'Tantangan 3 angka tanpa menyimpan!', mode: 'susun-pendek' },
+        { a: 530, b: 148, story: 'Tantangan 3 angka dengan angka nol di satuan!', mode: 'susun-panjang' },
+      ],
+    };
+
+    const poolAdd = pairsByDiff[difficulty];
+    const filtered = poolAdd.filter((p) => !excludeNumbers.includes(p.a + p.b));
+    const pair = seededPick(filtered.length > 0 ? filtered : poolAdd, seed);
+    const sum = pair.a + pair.b;
+    const aInfo = uraiNilaiTempat(pair.a);
+    const bInfo = uraiNilaiTempat(pair.b);
+    const sumInfo = uraiNilaiTempat(sum);
+    const useInput = seed % 2 === 1;
+
+    const unitSum = aInfo.satuan + bInfo.satuan;
+    const tensSum = aInfo.puluhan + bInfo.puluhan;
+    const hundredsSum = aInfo.ratusan + bInfo.ratusan;
+
+    const hints: StepHint[] =
+      pair.a >= 100
+        ? [
+            {
+              stepNumber: 1,
+              title: 'Jumlahkan kolom Satuan (kanan)',
+              explanation: `${aInfo.satuan} + ${bInfo.satuan} = ${unitSum} satuan.`,
+              focusPlace: 'satuan',
+            },
+            {
+              stepNumber: 2,
+              title: 'Jumlahkan kolom Puluhan (tengah)',
+              explanation: `${aInfo.puluhan} + ${bInfo.puluhan} = ${tensSum} puluhan (${tensSum * 10}).`,
+              focusPlace: 'puluhan',
+            },
+            {
+              stepNumber: 3,
+              title: 'Jumlahkan Ratusan & gabungkan',
+              explanation: `${aInfo.ratusan} + ${bInfo.ratusan} = ${hundredsSum} ratusan (${hundredsSum * 100}). Jadi ${pair.a} + ${pair.b} = ${sumInfo.formattedNumber}.`,
+              focusPlace: 'ratusan',
+            },
+          ]
+        : [
+            {
+              stepNumber: 1,
+              title: 'Jumlahkan Satuan (kolom kanan)',
+              explanation: `${aInfo.satuan} + ${bInfo.satuan} = ${unitSum} (kurang dari 10, jadi tidak perlu menyimpan).`,
+              focusPlace: 'satuan',
+            },
+            {
+              stepNumber: 2,
+              title: 'Jumlahkan Puluhan (kolom kiri)',
+              explanation: `${aInfo.puluhanValue} + ${bInfo.puluhanValue} = ${tensSum * 10} (atau ${aInfo.puluhan} + ${bInfo.puluhan} = ${tensSum} puluhan).`,
+              focusPlace: 'puluhan',
+            },
+            {
+              stepNumber: 3,
+              title: 'Gabungkan Puluhan dan Satuan',
+              explanation: `${tensSum * 10} + ${unitSum} = ${sumInfo.formattedNumber}.`,
+              focusPlace: 'all',
+            },
+          ];
+
+    const distractorCandidates = new Set<string>([
+      sumInfo.formattedNumber,
+      formatLambangBilangan(sum + 10),
+      formatLambangBilangan(Math.max(10, sum - 10)),
+      formatLambangBilangan(sum + 1),
+      formatLambangBilangan(Math.max(10, sum - 2)),
+    ]);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: useInput ? 'addition-input' : 'addition-compute',
+      prompt: `Hitunglah hasil penjumlahan ${formatLambangBilangan(pair.a)} + ${formatLambangBilangan(pair.b)}!`,
+      contextNote: pair.story,
+      targetNumber: sum,
+      additionVisual: {
+        a: pair.a,
+        b: pair.b,
+        mode: pair.mode,
+        showCarryHint: false,
+      },
+      options: useInput ? undefined : deterministicShuffle(Array.from(distractorCandidates).slice(0, 4), seed + 17),
+      correctAnswer: sumInfo.formattedNumber,
+      acceptedAnswers: [String(sum), sumInfo.formattedNumber],
+      hints,
+      successExplanation: `Tepat! ${formatLambangBilangan(pair.a)} + ${formatLambangBilangan(pair.b)} = ${sumInfo.formattedNumber}.`,
+    };
+  }
+
+  if (lessonId === 'penjumlahan-menyimpan') {
+    const carryPairsByDiff: Record<
+      DifficultyLevel,
+      Array<{ a: number; b: number; story: string; mode: 'susun-panjang' | 'susun-pendek' }>
+    > = {
+      1: [
+        { a: 34, b: 18, story: 'Gambar 1.7 & Tabel 1.6 (Hal. 40–42): 34 anak di taman lalu datang 18 anak.', mode: 'susun-panjang' },
+        { a: 37, b: 15, story: 'Contoh Soal 1.6a (Hal. 43): Penjumlahan dengan menyimpan.', mode: 'susun-pendek' },
+        { a: 42, b: 19, story: 'Contoh Soal 1.6b (Hal. 43): Penjumlahan dengan menyimpan.', mode: 'susun-pendek' },
+        { a: 29, b: 15, story: 'Aktivitas Mandiri 1.3 (Hal. 44): Kelereng Amir 29 ditambah 15 dari ibu.', mode: 'susun-pendek' },
+        { a: 23, b: 28, story: 'Latihan 1.9 No. 1a (Hal. 44): Cara bersusun panjang.', mode: 'susun-panjang' },
+      ],
+      2: [
+        { a: 67, b: 27, story: 'Latihan 1.9 No. 1b (Hal. 44): Cara bersusun panjang.', mode: 'susun-panjang' },
+        { a: 78, b: 13, story: 'Latihan 1.9 No. 1c (Hal. 44): Cara bersusun panjang.', mode: 'susun-panjang' },
+        { a: 35, b: 47, story: 'Latihan 1.9 No. 1d (Hal. 44): Cara bersusun panjang.', mode: 'susun-panjang' },
+        { a: 57, b: 38, story: 'Latihan 1.9 No. 2b (Hal. 44): Cara bersusun pendek.', mode: 'susun-pendek' },
+        { a: 66, b: 26, story: 'Latihan 1.9 No. 2c (Hal. 44): Cara bersusun pendek.', mode: 'susun-pendek' },
+        { a: 34, b: 29, story: 'Latihan 1.9 No. 4 (Hal. 45): Fatma membawa 34 donat cokelat dan 29 keju.', mode: 'susun-pendek' },
+        { a: 24, b: 37, story: 'Latihan 1.9 No. 5 (Hal. 45): Anto memberi 24 bingkisan alat tulis dan 37 ibadah.', mode: 'susun-pendek' },
+        { a: 44, b: 39, story: 'Asesmen 1.5 No. 2 (Hal. 49): Telur Pak Rudi hari Selasa (44) dan Kamis (39).', mode: 'susun-pendek' },
+      ],
+      3: [
+        { a: 28, b: 79, story: 'Latihan 1.9 No. 2a (Hal. 44): Hasil melebihi 100 dengan menyimpan!', mode: 'susun-pendek' },
+        { a: 71, b: 29, story: 'Latihan 1.9 No. 2d (Hal. 44): Satuan menjadi 10 dan puluhan menjadi 100!', mode: 'susun-pendek' },
+        { a: 148, b: 235, story: 'Tantangan 3 angka dengan menyimpan 1 puluhan!', mode: 'susun-pendek' },
+        { a: 267, b: 128, story: 'Tantangan 3 angka dengan menyimpan 1 puluhan!', mode: 'susun-panjang' },
+      ],
+    };
+
+    const poolCarry = carryPairsByDiff[difficulty];
+    const filtered = poolCarry.filter((p) => !excludeNumbers.includes(p.a + p.b));
+    const pair = seededPick(filtered.length > 0 ? filtered : poolCarry, seed);
+    const sum = pair.a + pair.b;
+    const aInfo = uraiNilaiTempat(pair.a);
+    const bInfo = uraiNilaiTempat(pair.b);
+    const sumInfo = uraiNilaiTempat(sum);
+    const unitSum = aInfo.satuan + bInfo.satuan;
+    const unitRemainder = unitSum % 10;
+    const useInput = seed % 2 === 1;
+
+    const hints: StepHint[] = [
+      {
+        stepNumber: 1,
+        title: 'Jumlahkan Satuan dulu',
+        explanation: `${aInfo.satuan} + ${bInfo.satuan} = ${unitSum}. Karena ${unitSum} ≥ 10, uraikan menjadi 10 + ${unitRemainder}.`,
+        focusPlace: 'satuan',
+      },
+      {
+        stepNumber: 2,
+        title: 'Tulis satuan & simpan 1 puluhan',
+        explanation: `Tulis angka ${unitRemainder} di bawah kolom satuan, lalu simpan 1 puluhan di atas kolom puluhan.`,
+        focusPlace: 'puluhan',
+      },
+      {
+        stepNumber: 3,
+        title: 'Jumlahkan Puluhan beserta simpanannya',
+        explanation:
+          pair.a >= 100
+            ? `Puluhan: 1 + ${aInfo.puluhan} + ${bInfo.puluhan} = ${1 + aInfo.puluhan + bInfo.puluhan}, ratusan: ${aInfo.ratusan + bInfo.ratusan}. Hasilnya ${sumInfo.formattedNumber}.`
+            : `Puluhan: 1 (simpanan) + ${aInfo.puluhan} + ${bInfo.puluhan} = ${1 + aInfo.puluhan + bInfo.puluhan} puluhan. Jadi hasilnya ${sumInfo.formattedNumber}.`,
+        focusPlace: 'all',
+      },
+    ];
+
+    // Jebakan klasik lupa menyimpan 1 puluhan (misal 34+18 = 42) atau salah tulis 412
+    const forgotCarry = Math.max(10, sum - 10);
+    const rawDigitTrap = (aInfo.puluhan + bInfo.puluhan) * 100 + unitSum;
+    const distractorCandidates = new Set<string>([
+      sumInfo.formattedNumber,
+      formatLambangBilangan(forgotCarry),
+      formatLambangBilangan(sum + 10),
+      formatLambangBilangan(rawDigitTrap <= 1000 ? rawDigitTrap : sum + 2),
+    ]);
+    const extraFallback = [sum + 1, sum - 1, sum + 11];
+    for (const v of extraFallback) {
+      if (distractorCandidates.size >= 4) break;
+      if (v > 0) distractorCandidates.add(formatLambangBilangan(v));
+    }
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: useInput ? 'addition-input' : 'addition-compute',
+      prompt: `Hitunglah ${formatLambangBilangan(pair.a)} + ${formatLambangBilangan(pair.b)} dengan teknik menyimpan!`,
+      contextNote: pair.story,
+      targetNumber: sum,
+      additionVisual: {
+        a: pair.a,
+        b: pair.b,
+        mode: pair.mode,
+        showCarryHint: true,
+      },
+      options: useInput ? undefined : deterministicShuffle(Array.from(distractorCandidates).slice(0, 4), seed + 23),
+      correctAnswer: sumInfo.formattedNumber,
+      acceptedAnswers: [String(sum), sumInfo.formattedNumber],
+      hints,
+      successExplanation: `Hebat! ${aInfo.satuan} + ${bInfo.satuan} = ${unitSum} (simpan 1 puluhan), sehingga ${formatLambangBilangan(pair.a)} + ${formatLambangBilangan(pair.b)} = ${sumInfo.formattedNumber}.`,
+    };
+  }
+
+  // Lesson 10: sifat-penjumlahan (Hal. 45 - 49)
+  const propQuestionsByDiff: Record<
     DifficultyLevel,
     Array<{
-      numbers: number[];
-      direction: 'asc' | 'desc';
+      prompt: string;
       context: string;
-      labels?: Record<number, string>;
+      targetNumber: number;
+      visual: { a: number; b: number; c?: number; propertyLabel: string };
+      options: string[];
+      correctAnswer: string;
+      hints: StepHint[];
+      successExplanation: string;
     }>
   > = {
     1: [
       {
-        numbers: [125, 105, 113],
-        direction: 'asc',
-        context: 'Aktivitas Kelompok 1.3 (Hal. 23): Urutkan isi botol dari yang paling sedikit!',
-        labels: { 125: 'Kacang', 105: 'Kerikil', 113: 'Kelereng' },
+        prompt: 'Sifat apakah yang ditunjukkan oleh 7 + 2 = 2 + 7 = 9?',
+        context: 'Materi Hal. 46: Sifat-Sifat Operasi Hitung Penjumlahan',
+        targetNumber: 9,
+        visual: { a: 7, b: 2, propertyLabel: '7 + 2 = 2 + 7' },
+        options: [
+          'Sifat Pertukaran (Komutatif)',
+          'Sifat Pengelompokkan (Asosiatif)',
+          'Sifat Identitas (Unsur Nol)',
+          'Sifat Menyimpan Puluhan',
+        ],
+        correctAnswer: 'Sifat Pertukaran (Komutatif)',
+        hints: [
+          { stepNumber: 1, title: 'Amati perubahan posisi angka', explanation: 'Angka 7 dan 2 hanya bertukar tempat dari kiri ke kanan.', focusPlace: 'all' },
+          { stepNumber: 2, title: 'Cek hasil akhirnya', explanation: '7 + 2 = 9 dan 2 + 7 juga = 9 (hasil tidak berubah).', focusPlace: 'all' },
+          { stepNumber: 3, title: 'Ingat istilah sifatnya', explanation: 'Menukar urutan bilangan pada penjumlahan disebut Sifat Pertukaran (Komutatif).', focusPlace: 'all' },
+        ],
+        successExplanation: 'Benar! Menukar urutan bilangan tanpa mengubah hasil disebut Sifat Pertukaran (Komutatif).',
       },
       {
-        numbers: [125, 105, 113],
-        direction: 'desc',
-        context: 'Aktivitas Kelompok 1.3 (Hal. 23): Urutkan isi botol dari yang paling banyak!',
-        labels: { 125: 'Kacang', 105: 'Kerikil', 113: 'Kelereng' },
+        prompt: 'Berdasarkan sifat komutatif, lengkapilah titik-titik berikut: 45 + 34 = ... + 45',
+        context: 'Asesmen 1.5 No. 4 (Hal. 49): Telur Pak Rudi Senin (45) dan Jumat (34)',
+        targetNumber: 79,
+        visual: { a: 45, b: 34, propertyLabel: '45 + 34 = ? + 45' },
+        options: ['34', '45', '79', '11'],
+        correctAnswer: '34',
+        hints: [
+          { stepNumber: 1, title: 'Perhatikan kedua sisi tanda sama dengan (=)', explanation: 'Di sebelah kiri ada bilangan 45 dan 34.', focusPlace: 'all' },
+          { stepNumber: 2, title: 'Tukar posisinya dengan sifat komutatif', explanation: 'Bilangan 45 sudah tertulis di sebelah kanan, sehingga yang belum tertulis adalah 34.', focusPlace: 'all' },
+          { stepNumber: 3, title: 'Pastikan hasil keduanya sama', explanation: '45 + 34 = 79 dan 34 + 45 juga 79!', focusPlace: 'all' },
+        ],
+        successExplanation: 'Tepat! Dengan sifat pertukaran (komutatif), 45 + 34 = 34 + 45 = 79.',
       },
       {
-        numbers: [358, 125, 249],
-        direction: 'asc',
-        context: 'Rak buku perpustakaan Dayu (Hal. 4): Urutkan dari yang paling sedikit!',
-      },
-      {
-        numbers: [250, 431, 170],
-        direction: 'desc',
-        context: 'Kandang bebek Kakek Amir (Hal. 9): Urutkan dari yang paling banyak!',
+        prompt: 'Sifat apakah yang ditunjukkan oleh (3 + 5) + 4 = 3 + (5 + 4) = 12?',
+        context: 'Materi Hal. 46: Mengubah tanda kurung pengelompokan',
+        targetNumber: 12,
+        visual: { a: 3, b: 5, c: 4, propertyLabel: '(3 + 5) + 4 = 3 + (5 + 4)' },
+        options: [
+          'Sifat Pengelompokkan (Asosiatif)',
+          'Sifat Pertukaran (Komutatif)',
+          'Sifat Identitas (Unsur Nol)',
+          'Sifat Tertutup',
+        ],
+        correctAnswer: 'Sifat Pengelompokkan (Asosiatif)',
+        hints: [
+          { stepNumber: 1, title: 'Perhatikan tanda kurung (...)', explanation: 'Urutan 3, 5, 4 tetap sama, yang berpindah adalah tanda kurung pengelompokannya.', focusPlace: 'all' },
+          { stepNumber: 2, title: 'Hitung kedua sisi', explanation: '(3 + 5) + 4 = 8 + 4 = 12 dan 3 + (5 + 4) = 3 + 9 = 12.', focusPlace: 'all' },
+          { stepNumber: 3, title: 'Tentukan nama sifatnya', explanation: 'Mengubah pengelompokan tanda kurung disebut Sifat Pengelompokkan (Asosiatif).', focusPlace: 'all' },
+        ],
+        successExplanation: 'Hebat! Mengubah kelompok tanda kurung pada penjumlahan disebut Sifat Pengelompokkan (Asosiatif).',
       },
     ],
     2: [
       {
-        numbers: [120, 105, 140, 136],
-        direction: 'asc',
-        context: 'Waktu mendaki bukit (Asesmen 1.2 Hal. 19): Urutkan dari waktu tercepat (paling sedikit)!',
+        prompt: 'Anto punya 15 karet hijau, 30 kuning, dan 25 merah. Berapa jumlah seluruh karet gelang Anto?',
+        context: 'Contoh Soal 1.7 (Hal. 47): Gunakan sifat komutatif & asosiatif agar cepat!',
+        targetNumber: 70,
+        visual: { a: 15, b: 30, c: 25, propertyLabel: '15 + 30 + 25 = (15 + 25) + 30' },
+        options: ['70', '60', '65', '75'],
+        correctAnswer: '70',
+        hints: [
+          { stepNumber: 1, title: 'Tukarkan posisi agar mudah dijumlahkan', explanation: 'Pasangkan 15 + 25 terlebih dahulu karena satuannya 5 + 5 = 10.', focusPlace: 'satuan' },
+          { stepNumber: 2, title: 'Kelompokkan pasangan puluhan bulat', explanation: '15 + 25 = 40.', focusPlace: 'puluhan' },
+          { stepNumber: 3, title: 'Tambahkan bilangan ketiganya', explanation: '40 + 30 = 70 karet gelang.', focusPlace: 'all' },
+        ],
+        successExplanation: 'Cerdas! (15 + 25) + 30 = 40 + 30 = 70 karet gelang.',
       },
       {
-        numbers: [249, 241, 245, 243],
-        direction: 'asc',
-        context: 'Bilangan Contoh Soal 1.1 (Hal. 22): Urutkan dari yang paling kecil!',
+        prompt: 'Ayah memanen 23 mangga, 27 jeruk, dan 30 apel. Hitung jumlah buah panen ayah menggunakan sifat asosiatif!',
+        context: 'Latihan 1.10 No. 4 (Hal. 48)',
+        targetNumber: 80,
+        visual: { a: 23, b: 27, c: 30, propertyLabel: '(23 + 27) + 30' },
+        options: ['80', '70', '83', '90'],
+        correctAnswer: '80',
+        hints: [
+          { stepNumber: 1, title: 'Kelompokkan dua bilangan pertama', explanation: 'Kelompokkan (23 + 27) karena 3 + 7 = 10.', focusPlace: 'satuan' },
+          { stepNumber: 2, title: 'Hitung hasil di dalam kurung', explanation: '23 + 27 = 50.', focusPlace: 'puluhan' },
+          { stepNumber: 3, title: 'Tambahkan 30 apel', explanation: '50 + 30 = 80 buah.', focusPlace: 'all' },
+        ],
+        successExplanation: 'Mantap! (23 + 27) + 30 = 50 + 30 = 80 buah.',
       },
       {
-        numbers: [325, 170, 431, 250],
-        direction: 'desc',
-        context: 'Kandang bebek Kakek Amir (Hal. 9): Urutkan dari yang paling banyak!',
+        prompt: 'Hitunglah hasil penjumlahan dengan sifat asosiatif: (13 + 23) + 33 = ...',
+        context: 'Latihan 1.10 No. 2a (Hal. 48)',
+        targetNumber: 69,
+        visual: { a: 13, b: 23, c: 33, propertyLabel: '(13 + 23) + 33' },
+        options: ['69', '59', '79', '66'],
+        correctAnswer: '69',
+        hints: [
+          { stepNumber: 1, title: 'Hitung yang ada di dalam kurung dulu', explanation: '13 + 23 = 36.', focusPlace: 'all' },
+          { stepNumber: 2, title: 'Tambahkan bilangan ketiga', explanation: '36 + 33: satuannya 6 + 3 = 9, puluhannya 3 + 3 = 6.', focusPlace: 'satuan' },
+          { stepNumber: 3, title: 'Tulis hasil akhirnya', explanation: '36 + 33 = 69.', focusPlace: 'all' },
+        ],
+        successExplanation: 'Benar! (13 + 23) + 33 = 36 + 33 = 69.',
       },
       {
-        numbers: [470, 249, 358, 125],
-        direction: 'desc',
-        context: 'Rak buku perpustakaan Dayu (Hal. 4): Urutkan dari yang paling banyak!',
+        prompt: 'Hitunglah hasil penjumlahan: 21 + 32 + 27 = ... (gunakan pasangan yang tepat!)',
+        context: 'Latihan 1.10 No. 1d (Hal. 47)',
+        targetNumber: 80,
+        visual: { a: 21, b: 32, c: 27, propertyLabel: '21 + 32 + 27' },
+        options: ['80', '70', '79', '81'],
+        correctAnswer: '80',
+        hints: [
+          { stepNumber: 1, title: 'Jumlahkan dua bilangan dari kiri atau pasang satuan', explanation: '21 + 32 = 53 (atau 53 + 27).', focusPlace: 'satuan' },
+          { stepNumber: 2, title: 'Perhatikan satuannya 3 + 7 = 10', explanation: '53 + 27 -> satuan 3 + 7 = 10 (simpan 1).', focusPlace: 'puluhan' },
+          { stepNumber: 3, title: 'Hitung hasil akhirnya', explanation: '53 + 27 = 80.', focusPlace: 'all' },
+        ],
+        successExplanation: 'Luar biasa! 21 + 32 + 27 = 53 + 27 = 80.',
       },
     ],
     3: [
       {
-        numbers: [707, 770, 701, 710],
-        direction: 'asc',
-        context: 'Tantangan angka nol! Urutkan dari yang paling kecil ke paling besar.',
+        prompt: 'Pada penjumlahan 8 + 0 = 8 dan 0 + 8 = 8, angka 0 menunjukkan sifat apa?',
+        context: 'Materi Sifat Operasi Penjumlahan (Hal. 46–47)',
+        targetNumber: 8,
+        visual: { a: 8, b: 0, propertyLabel: '8 + 0 = 8' },
+        options: [
+          'Sifat Identitas (Unsur Nol)',
+          'Sifat Komutatif (Pertukaran)',
+          'Sifat Asosiatif (Pengelompokkan)',
+          'Sifat Pengurangan',
+        ],
+        correctAnswer: 'Sifat Identitas (Unsur Nol)',
+        hints: [
+          { stepNumber: 1, title: 'Amati bilangan yang ditambahkan', explanation: 'Bilangan 8 dijumlahkan dengan angka 0.', focusPlace: 'satuan' },
+          { stepNumber: 2, title: 'Perhatikan hasilnya', explanation: 'Hasilnya tetap bilangan itu sendiri, yaitu 8.', focusPlace: 'all' },
+          { stepNumber: 3, title: 'Ingat nama sifat unsur nol', explanation: 'Jika ditambah 0 hasilnya tetap bilangan itu sendiri, disebut Sifat Identitas (unsur nol).', focusPlace: 'all' },
+        ],
+        successExplanation: 'Tepat! Penjumlahan dengan angka 0 menghasilkan bilangan itu sendiri, disebut Sifat Identitas (unsur nol).',
       },
       {
-        numbers: [309, 390, 300, 399],
-        direction: 'desc',
-        context: 'Tantangan angka nol! Urutkan dari yang paling besar ke paling kecil.',
+        prompt: 'Hasil 15 + 13 = 28 selalu berupa bilangan cacah juga. Sifat apakah itu?',
+        context: 'Materi Sifat Penjumlahan (Hal. 47)',
+        targetNumber: 28,
+        visual: { a: 15, b: 13, propertyLabel: '15 + 13 = 28 (Bilangan Cacah)' },
+        options: [
+          'Sifat Tertutup',
+          'Sifat Identitas (Unsur Nol)',
+          'Sifat Komutatif',
+          'Sifat Asosiatif',
+        ],
+        correctAnswer: 'Sifat Tertutup',
+        hints: [
+          { stepNumber: 1, title: 'Kenali jenis bilangannya', explanation: '15 dan 13 sama-sama bilangan cacah.', focusPlace: 'all' },
+          { stepNumber: 2, title: 'Cek jenis hasil penjumlahannya', explanation: 'Hasilnya (28) juga merupakan bilangan cacah.', focusPlace: 'all' },
+          { stepNumber: 3, title: 'Namai sifatnya', explanation: 'Dua bilangan cacah dijumlahkan selalu menghasilkan bilangan cacah lagi disebut Sifat Tertutup.', focusPlace: 'all' },
+        ],
+        successExplanation: 'Hebat! Dua bilangan cacah yang dijumlahkan selalu menghasilkan bilangan cacah disebut Sifat Tertutup.',
       },
       {
-        numbers: [909, 990, 1000, 899],
-        direction: 'asc',
-        context: 'Tantangan hingga 1.000! Urutkan dari yang paling kecil.',
-      },
-      {
-        numbers: [507, 570, 517, 571],
-        direction: 'desc',
-        context: 'Tantangan posisi angka! Urutkan dari yang paling besar.',
+        prompt: 'Lengkapilah sifat asosiatif berikut: 28 + (16 + 37) = (28 + ...) + 37 = 81',
+        context: 'Latihan 1.10 No. 2b (Hal. 48)',
+        targetNumber: 81,
+        visual: { a: 28, b: 16, c: 37, propertyLabel: '28 + (16 + 37) = (28 + ?) + 37' },
+        options: ['16', '37', '28', '81'],
+        correctAnswer: '16',
+        hints: [
+          { stepNumber: 1, title: 'Bandingkan urutan ketiga bilangan', explanation: 'Di sebelah kiri urutannya adalah 28, 16, dan 37.', focusPlace: 'all' },
+          { stepNumber: 2, title: 'Amati pergeseran tanda kurung', explanation: 'Tanda kurung pindah mengelompokkan 28 dengan bilangan tengah.', focusPlace: 'all' },
+          { stepNumber: 3, title: 'Isi bilangan tengahnya', explanation: 'Bilangan tengahnya tetap 16, dan (28 + 16) + 37 = 44 + 37 = 81.', focusPlace: 'all' },
+        ],
+        successExplanation: 'Brilian! 28 + (16 + 37) = (28 + 16) + 37 = 81.',
       },
     ],
   };
 
-  const orderPool = orderSetsByDiff[difficulty];
-  const filteredOrder = orderPool.filter((o) => !excludeNumbers.includes(o.numbers[0]));
-  const chosenOrder = seededPick(filteredOrder.length > 0 ? filteredOrder : orderPool, seed);
-  const sortedNumbers = [...chosenOrder.numbers].sort((a, b) =>
-    chosenOrder.direction === 'asc' ? a - b : b - a,
-  );
-  const formattedSorted = sortedNumbers.map((n) => formatLambangBilangan(n)).join(', ');
-  const directionLabel =
-    chosenOrder.direction === 'asc'
-      ? 'paling sedikit (terkecil) ke paling banyak (terbesar)'
-      : 'paling banyak (terbesar) ke paling sedikit (terkecil)';
+  if (lessonId === 'sifat-penjumlahan') {
+    const propPool = propQuestionsByDiff[difficulty];
+    const filteredProp = propPool.filter((p) => !excludeNumbers.includes(p.targetNumber));
+    const chosenProp = seededPick(filteredProp.length > 0 ? filteredProp : propPool, seed);
 
-  const firstInfo = uraiNilaiTempat(sortedNumbers[0]);
-  const lastInfo = uraiNilaiTempat(sortedNumbers[sortedNumbers.length - 1]);
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: 'addition-property',
+      prompt: chosenProp.prompt,
+      contextNote: chosenProp.context,
+      targetNumber: chosenProp.targetNumber,
+      additionVisual: {
+        a: chosenProp.visual.a,
+        b: chosenProp.visual.b,
+        c: chosenProp.visual.c,
+        mode: 'sifat',
+        propertyLabel: chosenProp.visual.propertyLabel,
+      },
+      options: deterministicShuffle(chosenProp.options, seed + 29),
+      correctAnswer: chosenProp.correctAnswer,
+      hints: chosenProp.hints,
+      successExplanation: chosenProp.successExplanation,
+    };
+  }
+
+  if (lessonId === 'pengurangan-tanpa-meminjam') {
+    const subPairsByDiff: Record<
+      DifficultyLevel,
+      Array<{ a: number; b: number; story: string; mode: 'susun-panjang' | 'susun-pendek' | 'cara-samping' }>
+    > = {
+      1: [
+        { a: 48, b: 15, story: 'Gambar 1.8 & Tabel 1.7 (Hal. 50–52): 48 murid naik bus, 15 murid sudah di dalam bus.', mode: 'susun-panjang' },
+        { a: 56, b: 44, story: 'Contoh Soal 1.8 (Hal. 53–54): Pengurangan bersusun panjang.', mode: 'susun-panjang' },
+        { a: 39, b: 22, story: 'Latihan 1.11 No. 1a (Hal. 54): Cara bersusun panjang.', mode: 'susun-panjang' },
+        { a: 47, b: 15, story: 'Latihan 1.11 No. 2a (Hal. 54): Cara bersusun pendek.', mode: 'susun-pendek' },
+        { a: 52, b: 21, story: 'Latihan 1.11 No. 2b (Hal. 54): Cara bersusun pendek.', mode: 'susun-pendek' },
+      ],
+      2: [
+        { a: 65, b: 35, story: 'Latihan 1.11 No. 1b (Hal. 54): Cara bersusun panjang.', mode: 'susun-panjang' },
+        { a: 78, b: 60, story: 'Latihan 1.11 No. 1c (Hal. 54): Kurangkan bilangan puluhan bulat.', mode: 'cara-samping' },
+        { a: 87, b: 56, story: 'Latihan 1.11 No. 1d (Hal. 54): Cara bersusun panjang.', mode: 'susun-panjang' },
+        { a: 83, b: 42, story: 'Latihan 1.11 No. 2c (Hal. 54): Cara bersusun pendek.', mode: 'susun-pendek' },
+        { a: 98, b: 55, story: 'Latihan 1.11 No. 2d (Hal. 54): Cara bersusun pendek.', mode: 'susun-pendek' },
+        { a: 43, b: 22, story: 'Latihan 1.11 No. 3 (Hal. 54): Koperasi sekolah punya 43 pensil, dibeli 22 pensil.', mode: 'susun-pendek' },
+        { a: 96, b: 74, story: 'Latihan 1.11 No. 4 (Hal. 54): Komik Fatma 96 halaman, sudah dibaca 74 halaman.', mode: 'susun-pendek' },
+        { a: 85, b: 63, story: 'Latihan 1.11 No. 5 (Hal. 54): Pedagang bakso bawa 85 porsi, terjual 63 porsi.', mode: 'susun-pendek' },
+      ],
+      3: [
+        { a: 386, b: 142, story: 'Tantangan 3 angka tanpa meminjam!', mode: 'susun-pendek' },
+        { a: 579, b: 235, story: 'Tantangan 3 angka dengan cara bersusun panjang!', mode: 'susun-panjang' },
+        { a: 768, b: 413, story: 'Tantangan 3 angka tanpa meminjam!', mode: 'susun-pendek' },
+        { a: 894, b: 361, story: 'Tantangan 3 angka tanpa meminjam!', mode: 'susun-panjang' },
+      ],
+    };
+
+    const poolSub = subPairsByDiff[difficulty];
+    const filtered = poolSub.filter((p) => !excludeNumbers.includes(p.a - p.b));
+    const pair = seededPick(filtered.length > 0 ? filtered : poolSub, seed);
+    const diffVal = pair.a - pair.b;
+    const aInfo = uraiNilaiTempat(pair.a);
+    const bInfo = uraiNilaiTempat(pair.b);
+    const resInfo = uraiNilaiTempat(diffVal);
+    const useInput = seed % 2 === 1;
+
+    const unitDiff = aInfo.satuan - bInfo.satuan;
+    const tensDiff = aInfo.puluhan - bInfo.puluhan;
+    const hundredsDiff = aInfo.ratusan - bInfo.ratusan;
+
+    const hints: StepHint[] =
+      pair.a >= 100
+        ? [
+            {
+              stepNumber: 1,
+              title: 'Kurangkan kolom Satuan (kanan)',
+              explanation: `${aInfo.satuan} − ${bInfo.satuan} = ${unitDiff} satuan.`,
+              focusPlace: 'satuan',
+            },
+            {
+              stepNumber: 2,
+              title: 'Kurangkan kolom Puluhan (tengah)',
+              explanation: `${aInfo.puluhan} − ${bInfo.puluhan} = ${tensDiff} puluhan (${tensDiff * 10}).`,
+              focusPlace: 'puluhan',
+            },
+            {
+              stepNumber: 3,
+              title: 'Kurangkan Ratusan & gabungkan',
+              explanation: `${aInfo.ratusan} − ${bInfo.ratusan} = ${hundredsDiff} ratusan (${hundredsDiff * 100}). Jadi ${pair.a} − ${pair.b} = ${resInfo.formattedNumber}.`,
+              focusPlace: 'ratusan',
+            },
+          ]
+        : [
+            {
+              stepNumber: 1,
+              title: 'Kurangkan Satuan (kolom kanan)',
+              explanation: `${aInfo.satuan} − ${bInfo.satuan} = ${unitDiff} satuan (cukup dikurangi langsung tanpa meminjam).`,
+              focusPlace: 'satuan',
+            },
+            {
+              stepNumber: 2,
+              title: 'Kurangkan Puluhan (kolom kiri)',
+              explanation: `${aInfo.puluhanValue} − ${bInfo.puluhanValue} = ${tensDiff * 10} (atau ${aInfo.puluhan} − ${bInfo.puluhan} = ${tensDiff} puluhan).`,
+              focusPlace: 'puluhan',
+            },
+            {
+              stepNumber: 3,
+              title: 'Gabungkan Puluhan dan Satuan',
+              explanation: `${tensDiff * 10} + ${unitDiff} = ${resInfo.formattedNumber}.`,
+              focusPlace: 'all',
+            },
+          ];
+
+    const distractorCandidates = new Set<string>([
+      resInfo.formattedNumber,
+      formatLambangBilangan(diffVal + 10),
+      formatLambangBilangan(Math.max(1, diffVal - 10)),
+      formatLambangBilangan(diffVal + 2),
+      formatLambangBilangan(Math.max(1, diffVal - 1)),
+    ]);
+
+    return {
+      id: `q-${lessonId}-${difficulty}-${seed}`,
+      lessonId,
+      difficulty,
+      kind: useInput ? 'subtraction-input' : 'subtraction-compute',
+      prompt: `Hitunglah hasil pengurangan ${formatLambangBilangan(pair.a)} − ${formatLambangBilangan(pair.b)}!`,
+      contextNote: pair.story,
+      targetNumber: diffVal,
+      subtractionVisual: {
+        a: pair.a,
+        b: pair.b,
+        mode: pair.mode,
+        showBorrowHint: false,
+      },
+      options: useInput ? undefined : deterministicShuffle(Array.from(distractorCandidates).slice(0, 4), seed + 31),
+      correctAnswer: resInfo.formattedNumber,
+      acceptedAnswers: [String(diffVal), resInfo.formattedNumber],
+      hints,
+      successExplanation: `Tepat! ${formatLambangBilangan(pair.a)} − ${formatLambangBilangan(pair.b)} = ${resInfo.formattedNumber}.`,
+    };
+  }
+
+  // Lesson 12: pengurangan-meminjam (Hal. 55)
+  const borrowPairsByDiff: Record<
+    DifficultyLevel,
+    Array<{ a: number; b: number; story: string; mode: 'susun-panjang' | 'susun-pendek' }>
+  > = {
+    1: [
+      { a: 56, b: 38, story: 'Gambar 1.9 & Tabel 1.8 (Hal. 55): Ibu menyediakan 56 lontong dan 38 terjual.', mode: 'susun-pendek' },
+      { a: 42, b: 17, story: 'Latihan meminjam 1 puluhan: 2 satuan belum cukup dikurangi 7.', mode: 'susun-pendek' },
+      { a: 53, b: 26, story: 'Latihan meminjam 1 puluhan pada pengurangan bersusun.', mode: 'susun-panjang' },
+      { a: 64, b: 29, story: 'Latihan meminjam 1 puluhan: 4 satuan meminjam 10 dari 6 puluhan.', mode: 'susun-pendek' },
+    ],
+    2: [
+      { a: 71, b: 35, story: 'Pengurangan dengan meminjam: 1 satuan menjadi 11 setelah meminjam.', mode: 'susun-pendek' },
+      { a: 82, b: 39, story: 'Pengurangan dengan meminjam: 82 − 39.', mode: 'susun-pendek' },
+      { a: 60, b: 24, story: 'Pengurangan angka 0 di satuan: pinjam 1 puluhan agar 0 menjadi 10.', mode: 'susun-pendek' },
+      { a: 80, b: 37, story: 'Pengurangan angka 0 di satuan: 80 − 37.', mode: 'susun-panjang' },
+      { a: 75, b: 47, story: 'Pengurangan dengan meminjam: 75 − 47.', mode: 'susun-pendek' },
+    ],
+    3: [
+      { a: 90, b: 46, story: 'Tantangan meminjam dari 9 puluhan: 90 − 46.', mode: 'susun-pendek' },
+      { a: 74, b: 59, story: 'Tantangan pengurangan selisih belasan: 74 − 59.', mode: 'susun-pendek' },
+      { a: 243, b: 118, story: 'Tantangan 3 angka dengan meminjam 1 puluhan!', mode: 'susun-pendek' },
+      { a: 362, b: 147, story: 'Tantangan 3 angka dengan meminjam 1 puluhan!', mode: 'susun-panjang' },
+    ],
+  };
+
+  const poolBorrow = borrowPairsByDiff[difficulty];
+  const filteredBorrow = poolBorrow.filter((p) => !excludeNumbers.includes(p.a - p.b));
+  const borrowPair = seededPick(filteredBorrow.length > 0 ? filteredBorrow : poolBorrow, seed);
+  const borrowDiffVal = borrowPair.a - borrowPair.b;
+  const aBInfo = uraiNilaiTempat(borrowPair.a);
+  const bBInfo = uraiNilaiTempat(borrowPair.b);
+  const resBInfo = uraiNilaiTempat(borrowDiffVal);
+  const borrowedUnits = aBInfo.satuan + 10;
+  const remainingTens = aBInfo.puluhan - 1;
+  const unitResult = borrowedUnits - bBInfo.satuan;
+  const tensResult = remainingTens - bBInfo.puluhan;
+  const useBorrowInput = seed % 2 === 1;
+
+  const borrowHints: StepHint[] = [
+    {
+      stepNumber: 1,
+      title: 'Cek Satuan & Pinjam 1 Puluhan',
+      explanation: `Karena ${aBInfo.satuan} < ${bBInfo.satuan}, pinjam 1 puluhan (= 10 satuan) dari ${aBInfo.puluhan} puluhan. Sekarang satuannya menjadi ${borrowedUnits} dan puluhannya tinggal ${remainingTens}.`,
+      focusPlace: 'satuan',
+    },
+    {
+      stepNumber: 2,
+      title: 'Kurangkan kolom Satuan',
+      explanation: `${borrowedUnits} − ${bBInfo.satuan} = ${unitResult} satuan. Tulis ${unitResult} di bawah satuan.`,
+      focusPlace: 'satuan',
+    },
+    {
+      stepNumber: 3,
+      title: 'Kurangkan Puluhan yang tersisa',
+      explanation:
+        borrowPair.a >= 100
+          ? `Puluhan: ${remainingTens} − ${bBInfo.puluhan} = ${tensResult}; ratusan: ${aBInfo.ratusan} − ${bBInfo.ratusan} = ${aBInfo.ratusan - bBInfo.ratusan}. Hasilnya ${resBInfo.formattedNumber}.`
+          : `Puluhan: ${remainingTens} − ${bBInfo.puluhan} = ${tensResult} puluhan. Jadi hasilnya ${resBInfo.formattedNumber}.`,
+      focusPlace: 'puluhan',
+    },
+  ];
+
+  // Jebakan klasik lupa mengurangi puluhan setelah meminjam (misal 56-38 = 28) atau membalik 8-6 = 2 (22)
+  const forgotBorrowTensTrap = borrowDiffVal + 10;
+  const reversedUnitsTrap = (aBInfo.puluhan - bBInfo.puluhan) * 10 + Math.abs(bBInfo.satuan - aBInfo.satuan);
+  const borrowDistractors = new Set<string>([
+    resBInfo.formattedNumber,
+    formatLambangBilangan(forgotBorrowTensTrap),
+    formatLambangBilangan(reversedUnitsTrap > 0 ? reversedUnitsTrap : borrowDiffVal + 2),
+    formatLambangBilangan(Math.max(1, borrowDiffVal - 10)),
+  ]);
+  for (const fallbackVal of [borrowDiffVal + 1, Math.max(1, borrowDiffVal - 1), borrowDiffVal + 11]) {
+    if (borrowDistractors.size >= 4) break;
+    borrowDistractors.add(formatLambangBilangan(fallbackVal));
+  }
 
   return {
     id: `q-${lessonId}-${difficulty}-${seed}`,
     lessonId,
     difficulty,
-    kind: 'order-sequence',
-    prompt: `Urutkan bilangan berikut dari yang ${directionLabel}!`,
-    contextNote: chosenOrder.context,
-    targetNumber: chosenOrder.numbers[0],
-    orderVisual: {
-      numbers: deterministicShuffle(chosenOrder.numbers, seed + 5),
-      direction: chosenOrder.direction,
-      labels: chosenOrder.labels,
+    kind: useBorrowInput ? 'subtraction-input' : 'subtraction-compute',
+    prompt: `Hitunglah ${formatLambangBilangan(borrowPair.a)} − ${formatLambangBilangan(borrowPair.b)} dengan teknik meminjam!`,
+    contextNote: borrowPair.story,
+    targetNumber: borrowDiffVal,
+    subtractionVisual: {
+      a: borrowPair.a,
+      b: borrowPair.b,
+      mode: borrowPair.mode,
+      showBorrowHint: true,
     },
-    correctAnswer: formattedSorted,
-    acceptedAnswers: [
-      formattedSorted,
-      sortedNumbers.map((n) => String(n)).join(', '),
-      sortedNumbers.map((n) => String(n)).join(','),
-    ],
-    hints: [
-      {
-        stepNumber: 1,
-        title: 'Bandingkan angka Ratusan setiap bilangan',
-        explanation: `Perhatikan angka paling kiri dari ${chosenOrder.numbers.map((n) => formatLambangBilangan(n)).join(', ')}. Cari nilai yang ${chosenOrder.direction === 'asc' ? 'paling kecil' : 'paling besar'} untuk diletakkan paling awal.`,
-        focusPlace: 'ratusan',
-      },
-      {
-        stepNumber: 2,
-        title: 'Bandingkan Puluhan dan Satuan jika Ratusan sama',
-        explanation: `Jika ratusan sama, lihat angka puluhan lalu satuannya. Bilangan pertama harus ${firstInfo.formattedNumber} dan yang paling akhir ${lastInfo.formattedNumber}.`,
-        focusPlace: 'puluhan',
-      },
-      {
-        stepNumber: 3,
-        title: 'Susun urutan lengkapnya',
-        explanation: `Ketuk kartu angka secara berurutan: ${formattedSorted}.`,
-        focusPlace: 'all',
-      },
-    ],
-    successExplanation: `Luar biasa! Urutan yang tepat dari ${directionLabel} adalah ${formattedSorted}.`,
+    options: useBorrowInput ? undefined : deterministicShuffle(Array.from(borrowDistractors).slice(0, 4), seed + 37),
+    correctAnswer: resBInfo.formattedNumber,
+    acceptedAnswers: [String(borrowDiffVal), resBInfo.formattedNumber],
+    hints: borrowHints,
+    successExplanation: `Hebat! Setelah meminjam 1 puluhan (${borrowedUnits} − ${bBInfo.satuan} = ${unitResult} dan ${remainingTens} − ${bBInfo.puluhan} = ${tensResult}), hasilnya ${resBInfo.formattedNumber}.`,
   };
 }
 
@@ -978,12 +1644,17 @@ export function generateChapterQuiz(
     'nilai-tempat-angka',
     'membandingkan-bilangan',
     'mengurutkan-bilangan',
+    'penjumlahan-tanpa-menyimpan',
+    'penjumlahan-menyimpan',
+    'sifat-penjumlahan',
+    'pengurangan-tanpa-meminjam',
+    'pengurangan-meminjam',
   ];
   const questions: MathQuestion[] = [];
   const usedNumbers: number[] = [];
 
-  for (let i = 0; i < 10; i++) {
-    const lessonId = lessonOrder[i % lessonOrder.length];
+  for (let i = 0; i < lessonOrder.length; i++) {
+    const lessonId = lessonOrder[i];
     const diff = topicDifficulties[lessonId] ?? 1;
     const q = generateQuestionForLesson(lessonId, diff, baseSeed + i * 5 + 2, usedNumbers);
     usedNumbers.push(q.targetNumber);
@@ -1012,7 +1683,9 @@ export function checkQuestionAnswer(question: MathQuestion, rawAnswer: string): 
     question.kind === 'write-number-digits' ||
     question.kind === 'cube-count' ||
     question.kind === 'expanded-form-build' ||
-    question.kind === 'place-value-digit'
+    question.kind === 'place-value-digit' ||
+    question.kind === 'addition-input' ||
+    question.kind === 'subtraction-input'
   ) {
     const parsedUser = parseAngkaInput(trimmed);
     const parsedCorrect = parseAngkaInput(question.correctAnswer);

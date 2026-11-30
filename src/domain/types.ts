@@ -7,7 +7,12 @@ export type LessonId =
   | 'bentuk-panjang'
   | 'nilai-tempat-angka'
   | 'membandingkan-bilangan'
-  | 'mengurutkan-bilangan';
+  | 'mengurutkan-bilangan'
+  | 'penjumlahan-tanpa-menyimpan'
+  | 'penjumlahan-menyimpan'
+  | 'sifat-penjumlahan'
+  | 'pengurangan-tanpa-meminjam'
+  | 'pengurangan-meminjam';
 
 export type DifficultyLevel = 1 | 2 | 3;
 
@@ -42,7 +47,7 @@ export interface TextbookPageRef {
   pageNumber: number;
   title: string;
   sectionLabel: string;
-  imagePath: string;
+  imagePath?: string;
   explanation: string;
   keyPoints: string[];
   demoNumbers: number[];
@@ -83,6 +88,11 @@ export type QuestionKind =
   | 'compare-symbol'
   | 'compare-story'
   | 'order-sequence'
+  | 'addition-compute'
+  | 'addition-input'
+  | 'addition-property'
+  | 'subtraction-compute'
+  | 'subtraction-input'
   | 'critical-thinking';
 
 export interface StepHint {
@@ -119,6 +129,20 @@ export interface MathQuestion {
     numbers: number[];
     direction: 'asc' | 'desc';
     labels?: Record<number, string>;
+  };
+  additionVisual?: {
+    a: number;
+    b: number;
+    c?: number;
+    mode: 'susun-panjang' | 'susun-pendek' | 'sifat';
+    propertyLabel?: string;
+    showCarryHint?: boolean;
+  };
+  subtractionVisual?: {
+    a: number;
+    b: number;
+    mode: 'susun-panjang' | 'susun-pendek' | 'cara-samping';
+    showBorrowHint?: boolean;
   };
   options?: string[];
   correctAnswer: string;
@@ -167,6 +191,11 @@ export interface BadgeDefinition {
     | 'target'
     | 'scale'
     | 'list'
+    | 'plus'
+    | 'sparkles'
+    | 'puzzle'
+    | 'minus'
+    | 'shield'
     | 'trophy'
     | 'flame'
     | 'star';

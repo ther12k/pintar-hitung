@@ -8,7 +8,7 @@ import {
 } from './questionGenerator';
 import type { DifficultyLevel, LessonId } from './types';
 
-test('generates valid questions with 3 step-by-step hints across all 7 lessons and difficulties', () => {
+test('generates valid questions with 3 step-by-step hints across all 12 lessons and difficulties', () => {
   const lessons: LessonId[] = [
     'kubus-nilai-tempat',
     'membaca-bilangan',
@@ -17,6 +17,11 @@ test('generates valid questions with 3 step-by-step hints across all 7 lessons a
     'nilai-tempat-angka',
     'membandingkan-bilangan',
     'mengurutkan-bilangan',
+    'penjumlahan-tanpa-menyimpan',
+    'penjumlahan-menyimpan',
+    'sifat-penjumlahan',
+    'pengurangan-tanpa-meminjam',
+    'pengurangan-meminjam',
   ];
   const difficulties: DifficultyLevel[] = [1, 2, 3];
 
@@ -54,7 +59,26 @@ test('membandingkan and mengurutkan generators validate textbook answers accurat
   assert.equal(checkQuestionAnswer(ordQ, '125, 113, 105'), false);
 });
 
-test('practice set and 10-question chapter quiz cover all 7 lessons without duplicate targets', () => {
+test('addition and subtraction generators produce valid visuals and numeric answers', () => {
+  const addCarry = generateQuestionForLesson('penjumlahan-menyimpan', 1, 0);
+  assert.equal(addCarry.additionVisual?.a, 34);
+  assert.equal(addCarry.additionVisual?.b, 18);
+  assert.equal(addCarry.additionVisual?.showCarryHint, true);
+  assert.equal(checkQuestionAnswer(addCarry, '52'), true);
+
+  const subNoBorrow = generateQuestionForLesson('pengurangan-tanpa-meminjam', 1, 0);
+  assert.equal(subNoBorrow.subtractionVisual?.a, 48);
+  assert.equal(subNoBorrow.subtractionVisual?.b, 15);
+  assert.equal(checkQuestionAnswer(subNoBorrow, '33'), true);
+
+  const subBorrow = generateQuestionForLesson('pengurangan-meminjam', 1, 1);
+  assert.equal(subBorrow.kind, 'subtraction-input');
+  assert.equal(subBorrow.subtractionVisual?.showBorrowHint, true);
+  assert.equal(checkQuestionAnswer(subBorrow, String(subBorrow.targetNumber)), true);
+  assert.equal(checkQuestionAnswer(subBorrow, '999'), false);
+});
+
+test('practice set and 12-question chapter quiz cover all 12 lessons without duplicate targets', () => {
   const practice = generatePracticeSet('membaca-bilangan', 2, 5, 11);
   assert.equal(practice.length, 5);
   const uniquePractice = new Set(practice.map((q) => q.targetNumber));
@@ -69,11 +93,18 @@ test('practice set and 10-question chapter quiz cover all 7 lessons without dupl
       'nilai-tempat-angka': 2,
       'membandingkan-bilangan': 1,
       'mengurutkan-bilangan': 2,
+      'penjumlahan-tanpa-menyimpan': 1,
+      'penjumlahan-menyimpan': 2,
+      'sifat-penjumlahan': 2,
+      'pengurangan-tanpa-meminjam': 1,
+      'pengurangan-meminjam': 1,
     },
     42,
   );
-  assert.equal(chapterQuiz.length, 10);
-  assert.ok(chapterQuiz.some((q) => q.lessonId === 'nilai-tempat-angka'));
-  assert.ok(chapterQuiz.some((q) => q.lessonId === 'membandingkan-bilangan'));
-  assert.ok(chapterQuiz.some((q) => q.lessonId === 'mengurutkan-bilangan'));
+  assert.equal(chapterQuiz.length, 12);
+  assert.ok(chapterQuiz.some((q) => q.lessonId === 'penjumlahan-tanpa-menyimpan'));
+  assert.ok(chapterQuiz.some((q) => q.lessonId === 'penjumlahan-menyimpan'));
+  assert.ok(chapterQuiz.some((q) => q.lessonId === 'sifat-penjumlahan'));
+  assert.ok(chapterQuiz.some((q) => q.lessonId === 'pengurangan-tanpa-meminjam'));
+  assert.ok(chapterQuiz.some((q) => q.lessonId === 'pengurangan-meminjam'));
 });

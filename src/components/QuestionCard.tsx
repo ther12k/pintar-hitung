@@ -53,7 +53,10 @@ export function QuestionCard({
     setHasReported(false);
   }, [question.id]);
 
-  const isDigitInputMode = question.kind === 'write-number-digits';
+  const isDigitInputMode =
+    question.kind === 'write-number-digits' ||
+    question.kind === 'addition-input' ||
+    question.kind === 'subtraction-input';
   const isOrderMode = question.kind === 'order-sequence' && Boolean(question.orderVisual);
   const currentAnswer = isDigitInputMode
     ? typedDigits
@@ -267,6 +270,225 @@ export function QuestionCard({
         );
       })()}
 
+      {/* Visual Addition Helper (Hal. 40 - 49: Susun Panjang, Susun Pendek, Sifat) */}
+      {question.additionVisual && (() => {
+        const { a, b, mode, propertyLabel, showCarryHint } = question.additionVisual;
+        const aInfo = uraiNilaiTempat(a);
+        const bInfo = uraiNilaiTempat(b);
+        const isThreeDigit = a >= 100 || b >= 100;
+
+        if (mode === 'sifat') {
+          return (
+            <div className="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 sm:p-5 text-center space-y-1.5">
+              <p className="text-xs font-semibold text-sky-800">Pola Operasi Hitung Penjumlahan</p>
+              <p className="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">
+                {propertyLabel ?? `${a} + ${b}`}
+              </p>
+            </div>
+          );
+        }
+
+        if (mode === 'susun-panjang') {
+          return (
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+                <span>Cara Bersusun Panjang</span>
+                {showCarryHint && (
+                  <span className="text-amber-700 font-bold">Perhatikan jumlah satuannya!</span>
+                )}
+              </div>
+              <div className="max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-4 font-mono text-base sm:text-lg font-bold text-slate-800 space-y-1.5 tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span>{formatLambangBilangan(a)} =</span>
+                  <span className="text-sky-800">
+                    {isThreeDigit
+                      ? `${aInfo.ratusanValue} + ${aInfo.puluhanValue} + ${aInfo.satuanValue}`
+                      : `${aInfo.puluhanValue} + ${aInfo.satuanValue}`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 border-b-2 border-slate-300 pb-2">
+                  <span>{formatLambangBilangan(b)} =</span>
+                  <span className="text-emerald-800">
+                    {isThreeDigit
+                      ? `${bInfo.ratusanValue} + ${bInfo.puluhanValue} + ${bInfo.satuanValue}`
+                      : `${bInfo.puluhanValue} + ${bInfo.satuanValue}`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1 text-slate-500">
+                  <span>Hasil =</span>
+                  <span className={status === 'correct' ? 'text-emerald-700 font-extrabold' : ''}>
+                    {status === 'correct' ? question.correctAnswer : '? + ?'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        const showCarryBadge = showCarryHint && (revealedHints >= 2 || status === 'correct');
+        return (
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+              <span>Cara Bersusun Pendek</span>
+              <span>Hitung dari kolom Satuan (kanan)</span>
+            </div>
+            <div className="max-w-xs mx-auto bg-white rounded-xl border border-slate-200 p-4 font-mono tabular-nums">
+              <div className={`grid gap-2 text-center text-xs font-sans font-bold mb-1 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                <span aria-hidden="true" />
+                {isThreeDigit && <span className="text-sky-700">Ratusan</span>}
+                <span className="text-emerald-700">Puluhan</span>
+                <span className="text-amber-700">Satuan</span>
+              </div>
+
+              {showCarryBadge && (
+                <div className={`grid gap-2 text-center text-xs font-extrabold mb-1 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                  <span aria-hidden="true" />
+                  {isThreeDigit && <span aria-hidden="true" />}
+                  <span className="text-rose-600 bg-rose-50 border border-rose-200 rounded-md py-0.5">+1</span>
+                  <span aria-hidden="true" />
+                </div>
+              )}
+
+              <div className={`grid gap-2 text-center text-2xl font-extrabold text-slate-900 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                <span aria-hidden="true" />
+                {isThreeDigit && <span>{aInfo.ratusan}</span>}
+                <span>{aInfo.puluhan}</span>
+                <span>{aInfo.satuan}</span>
+              </div>
+              <div className={`grid gap-2 text-center text-2xl font-extrabold text-slate-900 border-b-2 border-slate-400 pb-1.5 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                <span className="text-sky-700">+</span>
+                {isThreeDigit && <span>{bInfo.ratusan}</span>}
+                <span>{bInfo.puluhan}</span>
+                <span>{bInfo.satuan}</span>
+              </div>
+              <div className={`grid gap-2 text-center text-2xl font-extrabold pt-1.5 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'} ${status === 'correct' ? 'text-emerald-700' : 'text-slate-400'}`}>
+                <span aria-hidden="true" />
+                {isThreeDigit && (
+                  <span>{status === 'correct' ? uraiNilaiTempat(a + b).ratusan : '?'}</span>
+                )}
+                <span>{status === 'correct' ? uraiNilaiTempat(a + b).puluhan : '?'}</span>
+                <span>{status === 'correct' ? uraiNilaiTempat(a + b).satuan : '?'}</span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Visual Subtraction Helper (Hal. 50 - 55: Susun Panjang, Susun Pendek, Cara Samping) */}
+      {question.subtractionVisual && (() => {
+        const { a, b, mode, showBorrowHint } = question.subtractionVisual;
+        const aInfo = uraiNilaiTempat(a);
+        const bInfo = uraiNilaiTempat(b);
+        const resInfo = uraiNilaiTempat(a - b);
+        const isThreeDigit = a >= 100 || b >= 100;
+
+        if (mode === 'cara-samping') {
+          return (
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2 text-center">
+              <p className="text-xs font-semibold text-slate-600">Cara Mendatar (Cara Samping)</p>
+              <p className="font-mono text-2xl font-extrabold text-slate-900 tabular-nums">
+                {formatLambangBilangan(a)} − {formatLambangBilangan(b)} ={' '}
+                <span className={status === 'correct' ? 'text-emerald-700' : 'text-sky-700'}>
+                  {status === 'correct' ? question.correctAnswer : '?'}
+                </span>
+              </p>
+              <p className="text-xs text-slate-500">
+                Kurangi satuan ({aInfo.satuan} − {bInfo.satuan}) lalu puluhannya ({aInfo.puluhan} − {bInfo.puluhan})
+              </p>
+            </div>
+          );
+        }
+
+        if (mode === 'susun-panjang') {
+          return (
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+                <span>Pengurangan Bersusun Panjang</span>
+                {showBorrowHint && (
+                  <span className="text-amber-700 font-bold">Pinjam 1 puluhan jika satuan kurang!</span>
+                )}
+              </div>
+              <div className="max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-4 font-mono text-base sm:text-lg font-bold text-slate-800 space-y-1.5 tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span>{formatLambangBilangan(a)} =</span>
+                  <span className="text-sky-800">
+                    {isThreeDigit
+                      ? `${aInfo.ratusanValue} + ${aInfo.puluhanValue} + ${aInfo.satuanValue}`
+                      : showBorrowHint && (revealedHints >= 1 || status === 'correct')
+                        ? `${aInfo.puluhanValue - 10} + ${aInfo.satuanValue + 10}`
+                        : `${aInfo.puluhanValue} + ${aInfo.satuanValue}`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 border-b-2 border-slate-300 pb-2">
+                  <span>{formatLambangBilangan(b)} =</span>
+                  <span className="text-rose-700">
+                    {isThreeDigit
+                      ? `${bInfo.ratusanValue} + ${bInfo.puluhanValue} + ${bInfo.satuanValue}`
+                      : `${bInfo.puluhanValue} + ${bInfo.satuanValue}`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1 text-slate-500">
+                  <span>Hasil =</span>
+                  <span className={status === 'correct' ? 'text-emerald-700 font-extrabold' : ''}>
+                    {status === 'correct' ? question.correctAnswer : '? + ?'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        const showBorrowBadge = showBorrowHint && (revealedHints >= 2 || status === 'correct');
+        return (
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+              <span>Pengurangan Bersusun Pendek</span>
+              <span>Kurangkan dari kolom Satuan (kanan)</span>
+            </div>
+            <div className="max-w-xs mx-auto bg-white rounded-xl border border-slate-200 p-4 font-mono tabular-nums">
+              <div className={`grid gap-2 text-center text-xs font-sans font-bold mb-1 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                <span aria-hidden="true" />
+                {isThreeDigit && <span className="text-sky-700">Ratusan</span>}
+                <span className="text-emerald-700">Puluhan</span>
+                <span className="text-amber-700">Satuan</span>
+              </div>
+
+              {showBorrowBadge && (
+                <div className={`grid gap-2 text-center text-xs font-extrabold mb-1 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                  <span aria-hidden="true" />
+                  {isThreeDigit && <span aria-hidden="true" />}
+                  <span className="text-amber-800 bg-amber-50 border border-amber-200 rounded-md py-0.5">
+                    {aInfo.puluhan - 1}
+                  </span>
+                  <span className="text-rose-700 bg-rose-50 border border-rose-200 rounded-md py-0.5">
+                    {aInfo.satuan + 10}
+                  </span>
+                </div>
+              )}
+
+              <div className={`grid gap-2 text-center text-2xl font-extrabold text-slate-900 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                <span aria-hidden="true" />
+                {isThreeDigit && <span>{aInfo.ratusan}</span>}
+                <span className={showBorrowBadge ? 'line-through text-slate-400' : ''}>{aInfo.puluhan}</span>
+                <span className={showBorrowBadge ? 'line-through text-slate-400' : ''}>{aInfo.satuan}</span>
+              </div>
+              <div className={`grid gap-2 text-center text-2xl font-extrabold text-slate-900 border-b-2 border-slate-400 pb-1.5 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                <span className="text-rose-600">−</span>
+                {isThreeDigit && <span>{bInfo.ratusan}</span>}
+                <span>{bInfo.puluhan}</span>
+                <span>{bInfo.satuan}</span>
+              </div>
+              <div className={`grid gap-2 text-center text-2xl font-extrabold pt-1.5 ${isThreeDigit ? 'grid-cols-4' : 'grid-cols-3'} ${status === 'correct' ? 'text-emerald-700' : 'text-slate-400'}`}>
+                <span aria-hidden="true" />
+                {isThreeDigit && <span>{status === 'correct' ? resInfo.ratusan : '?'}</span>}
+                <span>{status === 'correct' ? resInfo.puluhan : '?'}</span>
+                <span>{status === 'correct' ? resInfo.satuan : '?'}</span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Answer Interaction Zone */}
       {isOrderMode && question.orderVisual ? (
         <div className="space-y-4">
@@ -385,9 +607,13 @@ export function QuestionCard({
       ) : isDigitInputMode ? (
         <div className="space-y-4">
           <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-4">
-            {/* Visual Place-Value Boxes matching Aktivitas Kelompok 1.2 (Hal. 9) */}
+            {/* Visual Place-Value Boxes matching Aktivitas Kelompok 1.2 (Hal. 9) & Addition */}
             {(() => {
               const pureDigits = typedDigits.replace(/\D/g, '');
+              const isTwoDigitArithmetic =
+                (question.kind === 'addition-input' || question.kind === 'subtraction-input') &&
+                question.targetNumber < 100 &&
+                pureDigits.length <= 2;
               const isFour = pureDigits.length === 4;
               const boxes = isFour
                 ? [
@@ -396,13 +622,18 @@ export function QuestionCard({
                     { label: 'Puluhan', val: pureDigits[2] ?? '·', color: 'border-emerald-300 bg-emerald-50/70 text-emerald-900' },
                     { label: 'Satuan', val: pureDigits[3] ?? '·', color: 'border-amber-300 bg-amber-50/70 text-amber-900' },
                   ]
-                : [
-                    { label: 'Ratusan', val: pureDigits[0] ?? '·', color: 'border-sky-300 bg-sky-50/70 text-sky-900' },
-                    { label: 'Puluhan', val: pureDigits[1] ?? '·', color: 'border-emerald-300 bg-emerald-50/70 text-emerald-900' },
-                    { label: 'Satuan', val: pureDigits[2] ?? '·', color: 'border-amber-300 bg-amber-50/70 text-amber-900' },
-                  ];
+                : isTwoDigitArithmetic
+                  ? [
+                      { label: 'Puluhan', val: pureDigits[0] ?? '·', color: 'border-emerald-300 bg-emerald-50/70 text-emerald-900' },
+                      { label: 'Satuan', val: pureDigits[1] ?? '·', color: 'border-amber-300 bg-amber-50/70 text-amber-900' },
+                    ]
+                  : [
+                      { label: 'Ratusan', val: pureDigits[0] ?? '·', color: 'border-sky-300 bg-sky-50/70 text-sky-900' },
+                      { label: 'Puluhan', val: pureDigits[1] ?? '·', color: 'border-emerald-300 bg-emerald-50/70 text-emerald-900' },
+                      { label: 'Satuan', val: pureDigits[2] ?? '·', color: 'border-amber-300 bg-amber-50/70 text-amber-900' },
+                    ];
               return (
-                <div className={`grid gap-2.5 ${isFour ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                <div className={`grid gap-2.5 ${isFour ? 'grid-cols-4' : isTwoDigitArithmetic ? 'grid-cols-2' : 'grid-cols-3'}`}>
                   {boxes.map((box) => (
                     <div
                       key={box.label}
@@ -423,7 +654,11 @@ export function QuestionCard({
                 htmlFor={`digit-input-${question.id}`}
                 className="block text-sm font-semibold text-slate-700 mb-2"
               >
-                Ketik atau ketuk angka lambang bilangannya:
+                {question.kind === 'addition-input'
+                  ? 'Ketik atau ketuk hasil penjumlahannya:'
+                  : question.kind === 'subtraction-input'
+                    ? 'Ketik atau ketuk hasil pengurangannya:'
+                    : 'Ketik atau ketuk angka lambang bilangannya:'}
               </label>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <input
@@ -442,7 +677,13 @@ export function QuestionCard({
                       handleSubmit();
                     }
                   }}
-                  placeholder="Contoh: 170 atau 1.000"
+                  placeholder={
+                    question.kind === 'addition-input'
+                      ? 'Contoh: 52 atau 107'
+                      : question.kind === 'subtraction-input'
+                        ? 'Contoh: 33 atau 18'
+                        : 'Contoh: 170 atau 1.000'
+                  }
                   className="flex-1 min-h-[56px] px-4 rounded-2xl bg-white border-2 border-slate-300 focus:border-sky-600 focus:outline-none font-mono text-2xl font-bold text-slate-900 tracking-wider tabular-nums"
                 />
                 <button

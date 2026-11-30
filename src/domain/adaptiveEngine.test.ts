@@ -90,6 +90,7 @@ test('leaderboard ranks student dynamically based on live XP', () => {
 test('badge unlocks and overall mastery react to state updates', () => {
   const state = createInitialProgressState();
   assert.equal(state.xp, 0);
+  assert.equal(Object.keys(state.topics).length, 12);
   assert.equal(state.topics['kubus-nilai-tempat'].lessonsCompleted, 0);
   assert.equal(getOverallMastery(state).completedLessonsCount, 0);
 
@@ -101,6 +102,11 @@ test('badge unlocks and overall mastery react to state updates', () => {
   state.topics['nilai-tempat-angka'].lessonsCompleted = 1;
   state.topics['membandingkan-bilangan'].lessonsCompleted = 1;
   state.topics['mengurutkan-bilangan'].lessonsCompleted = 1;
+  state.topics['penjumlahan-tanpa-menyimpan'].lessonsCompleted = 1;
+  state.topics['penjumlahan-menyimpan'].lessonsCompleted = 1;
+  state.topics['sifat-penjumlahan'].lessonsCompleted = 1;
+  state.topics['pengurangan-tanpa-meminjam'].lessonsCompleted = 1;
+  state.topics['pengurangan-meminjam'].lessonsCompleted = 1;
   const badges = computeUnlockedBadges(state);
   assert.ok(badges.includes('runtunan-api'));
   assert.ok(badges.includes('master-seribu'));
@@ -108,8 +114,13 @@ test('badge unlocks and overall mastery react to state updates', () => {
   assert.ok(badges.includes('ahli-nilai-tempat'));
   assert.ok(badges.includes('jago-bandingkan'));
   assert.ok(badges.includes('pengurut-andal'));
+  assert.ok(badges.includes('penjumlah-rapi'));
+  assert.ok(badges.includes('ahli-menyimpan'));
+  assert.ok(badges.includes('master-sifat-hitung'));
+  assert.ok(badges.includes('pengurang-cermat'));
+  assert.ok(badges.includes('ahli-meminjam'));
 
   const summary = getOverallMastery(state);
   assert.ok(summary.overallMasteryPercent > 0);
-  assert.equal(summary.completedLessonsCount, 4);
+  assert.equal(summary.completedLessonsCount, 9);
 });

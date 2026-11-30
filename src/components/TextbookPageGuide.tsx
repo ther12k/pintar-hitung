@@ -33,20 +33,20 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-sky-700">
             <BookOpen className="w-4 h-4" />
-            <span>Urutan Buku Matematika SD Kelas III · 20 Halaman Lengkap</span>
+            <span>Urutan Buku Matematika SD Kelas III · {ORDERED_TEXTBOOK_PAGES.length} Halaman Terpandu</span>
           </div>
           <h2 className="font-display text-2xl font-bold text-slate-900 mt-1">
-            Penjelasan Buku Per Halaman (Hal. 4 – 23)
+            Penjelasan Buku Per Halaman (Hal. 4 – 23 &amp; 40 – 55)
           </h2>
           <p className="text-sm text-slate-600 mt-0.5">
-            Pilih nomor halaman di samping untuk melihat foto halaman asli beserta penjelasan mudahnya.
+            Pilih nomor halaman di samping untuk melihat ringkasan materi atau foto halaman asli beserta penjelasan mudahnya.
           </p>
         </div>
 
-        {/* Sequential Hal. 4 .. Hal. 23 Selector */}
+        {/* Sequential Hal. 4..23 & 40..55 Selector */}
         <div
           role="tablist"
-          aria-label="Pilih halaman buku 4 sampai 23"
+          aria-label="Pilih halaman buku 4 sampai 23 dan 40 sampai 55"
           className="flex flex-wrap items-center gap-1.5"
         >
           {ORDERED_TEXTBOOK_PAGES.map((pg, idx) => {
@@ -77,15 +77,39 @@ export function TextbookPageGuide({ onStartLesson }: TextbookPageGuideProps) {
         {/* Original Page Photo */}
         <div className="lg:col-span-5 space-y-2.5">
           <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[3/4] max-h-[460px] w-full flex items-center justify-center">
-            <img
-              src={currentPage.imagePath}
-              alt={currentPage.title}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-contain"
-            />
+            {currentPage.imagePath ? (
+              <img
+                src={currentPage.imagePath}
+                alt={currentPage.title}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
+            ) : (
+              <div className="w-full h-full bg-sky-50/70 p-6 flex flex-col items-center justify-center text-center space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-sky-600 text-white flex items-center justify-center shadow-xs">
+                  <BookOpen className="w-7 h-7" />
+                </div>
+                <div className="space-y-1.5">
+                  <p className="font-mono text-xs font-extrabold text-sky-700">
+                    HALAMAN {currentPage.pageNumber}
+                  </p>
+                  <p className="font-display text-lg font-bold text-slate-900 leading-snug">
+                    {currentPage.sectionLabel}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white border border-sky-200 px-5 py-4 font-mono text-2xl font-extrabold text-slate-900 tabular-nums shadow-xs">
+                  {currentPage.demoNumbers.length >= 3
+                    ? `${currentPage.demoNumbers[0]} − ${currentPage.demoNumbers[1]} = ${currentPage.demoNumbers[2]}`
+                    : currentPage.demoNumbers.join(' · ')}
+                </div>
+                <p className="text-xs text-slate-600 max-w-xs leading-relaxed">
+                  Ringkasan visual konsep buku halaman {currentPage.pageNumber}. Ketuk angka di sebelah kanan untuk melihat uraiannya.
+                </p>
+              </div>
+            )}
           </div>
           <p className="text-xs text-slate-500 text-center tabular-nums">
-            Halaman {currentPage.pageNumber} dari 23 · {currentPage.sectionLabel}
+            Halaman {currentPage.pageNumber} ({pageIdx + 1}/{ORDERED_TEXTBOOK_PAGES.length}) · {currentPage.sectionLabel}
           </p>
         </div>
 

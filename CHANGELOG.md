@@ -2,6 +2,36 @@
 
 Semua perubahan penting pada proyek **PintarHitung — Tutor Matematika SD** dicatat di berkas ini.
 
+## [0.6.1] - 2026-11-30
+
+### Diperbaiki
+- **Pemetaan Foto Hal. 41, 47, dan 49 (`src/domain/curriculum.ts`)**: Memperbaiki pertukaran berkas foto pada halaman Tabel 1.6 (Hal. 41), Contoh Soal 1.7 & Latihan 1.10 (Hal. 47), serta lanjutan Asesmen 1.5 (Hal. 49) agar setiap foto sesuai dengan penjelasannya.
+- **Kartu Visual Pengurangan Hal. 55**: Mengurutkan ulang `demoNumbers` halaman 55 menjadi `[56, 38, 18, 16]` sehingga kartu ringkasan di `TextbookPageGuide` dan `LessonWorkspace` menampilkan `56 − 38 = 18` dengan benar.
+
+### Ditambahkan
+- **Validasi Regresi Pemetaan & Persamaan (`src/domain/curriculum.test.ts`)**: Menambahkan pemeriksaan keunikan seluruh `imagePath` halaman buku serta ketepatan persamaan pada kartu ringkasan visual.
+- **ADR-0007**: Menambahkan `docs/adr/0007-fix-textbook-photo-mapping-and-preview-equation.md`.
+
+## [0.6.0] - 2026-11-30
+
+### Ditambahkan
+- **5 Pelajaran Baru Bab 1 (Pelajaran 08 – 12) untuk Materi Hal. 40 – 55**:
+  - **Pelajaran 08 (`penjumlahan-tanpa-menyimpan`)**: Penjumlahan bersusun panjang dan pendek tanpa menyimpan (Latihan 1.8 & Asesmen 1.5 telur Pak Rudi).
+  - **Pelajaran 09 (`penjumlahan-menyimpan`)**: Penjumlahan dengan teknik menyimpan 1 puluhan (Gambar 1.7 `34 + 18 = 52`, Tabel 1.6, Contoh Soal 1.6, Aktivitas Mandiri 1.3, dan Latihan 1.9).
+  - **Pelajaran 10 (`sifat-penjumlahan`)**: Sifat Komutatif, Asosiatif, Identitas Nol, dan Tertutup (jepit Dayu, Contoh Soal 1.7 karet gelang Anto, dan Latihan 1.10).
+  - **Pelajaran 11 (`pengurangan-tanpa-meminjam`)**: Pengurangan bersusun panjang, bersusun pendek, dan cara samping (Gambar 1.8 naik bus `48 − 15 = 33`, Tabel 1.7, Aktivitas Kelompok 1.5, Contoh Soal 1.8 `56 − 44 = 12`, dan Latihan 1.11).
+  - **Pelajaran 12 (`pengurangan-meminjam`)**: Pengurangan dengan teknik meminjam 1 puluhan (Gambar 1.9 lontong ibu Hana `56 − 38 = 18` & Tabel 1.8).
+- **Visualisasi Bersusun & Input Aritmetika (`QuestionCard`)**:
+  - Menambahkan kartu `additionVisual` (simpanan `+1`) dan `subtractionVisual` (penyesuaian puluhan/satuan saat meminjam, cara samping, serta susun panjang) beserta dukungan papan angka `addition-input` dan `subtraction-input`.
+- **Panduan Buku Diperluas menjadi 36 Halaman (`Hal. 4 – 23 & 40 – 55`)**: Menambahkan foto Hal. 40–49 serta kartu ringkasan visual interaktif untuk Hal. 50–55.
+- **5 Lencana & 5 Tips Belajar Baru**: Total 15 lencana pencapaian (*Penjumlah Rapi*, *Ahli Menyimpan*, *Master Sifat Hitung*, *Pengurang Cermat*, *Ahli Meminjam*) dan 17 Tips Belajar Harian.
+- **ADR-0006**: Menambahkan `docs/adr/0006-add-addition-and-subtraction-hal-40-to-55.md`.
+
+### Diubah
+- **Kuis Tantangan Bab 1**: Diperluas menjadi 12 soal adaptif yang mencakup seluruh 12 pelajaran (`Pelajaran 01 – 12`).
+- **Migrasi Penyimpanan Lokal (`src/domain/storage.ts`)**: Menambahkan penggabungan per-topik agar seluruh kunci pelajaran baru terinisialisasi aman di peramban yang sudah memiliki data lama.
+- **Pengujian Unit**: Memperbarui `curriculum.test.ts`, `questionGenerator.test.ts`, `adaptiveEngine.test.ts`, dan `dailyTips.test.ts` untuk seluruh 12 pelajaran, 36 halaman buku, dan 17 tips.
+
 ## [0.5.0] - 2026-11-30
 
 ### Ditambahkan

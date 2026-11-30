@@ -172,6 +172,21 @@ export function computeUnlockedBadges(state: StudentProgressState): string[] {
   if (state.topics['mengurutkan-bilangan']?.lessonsCompleted >= 1) {
     unlocked.add('pengurut-andal');
   }
+  if (state.topics['penjumlahan-tanpa-menyimpan']?.lessonsCompleted >= 1) {
+    unlocked.add('penjumlah-rapi');
+  }
+  if (state.topics['penjumlahan-menyimpan']?.lessonsCompleted >= 1) {
+    unlocked.add('ahli-menyimpan');
+  }
+  if (state.topics['sifat-penjumlahan']?.lessonsCompleted >= 1) {
+    unlocked.add('master-sifat-hitung');
+  }
+  if (state.topics['pengurangan-tanpa-meminjam']?.lessonsCompleted >= 1) {
+    unlocked.add('pengurang-cermat');
+  }
+  if (state.topics['pengurangan-meminjam']?.lessonsCompleted >= 1) {
+    unlocked.add('ahli-meminjam');
+  }
   if (state.bestStreak >= 5 || state.currentStreak >= 5) {
     unlocked.add('runtunan-api');
   }
@@ -403,6 +418,66 @@ export function createInitialProgressState(): StudentProgressState {
       },
       'mengurutkan-bilangan': {
         lessonId: 'mengurutkan-bilangan',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'penjumlahan-tanpa-menyimpan': {
+        lessonId: 'penjumlahan-tanpa-menyimpan',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'penjumlahan-menyimpan': {
+        lessonId: 'penjumlahan-menyimpan',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'sifat-penjumlahan': {
+        lessonId: 'sifat-penjumlahan',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'pengurangan-tanpa-meminjam': {
+        lessonId: 'pengurangan-tanpa-meminjam',
+        difficulty: 1,
+        attempts: 0,
+        correct: 0,
+        consecutiveCorrect: 0,
+        consecutiveWrong: 0,
+        hintsUsed: 0,
+        lessonsCompleted: 0,
+        bestQuizScore: 0,
+        lastPracticedAt: null,
+      },
+      'pengurangan-meminjam': {
+        lessonId: 'pengurangan-meminjam',
         difficulty: 1,
         attempts: 0,
         correct: 0,

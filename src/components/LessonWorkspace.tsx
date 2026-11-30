@@ -413,13 +413,30 @@ export function LessonWorkspace({
                     const activePg = lesson.textbookPages[selectedBookPageIdx];
                     return (
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
-                        <div className="sm:col-span-5 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 max-h-[340px] flex items-center justify-center">
-                          <img
-                            src={activePg.imagePath}
-                            alt={activePg.title}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full max-h-[340px] object-contain"
-                          />
+                        <div className="sm:col-span-5 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 min-h-[220px] max-h-[340px] flex items-center justify-center">
+                          {activePg.imagePath ? (
+                            <img
+                              src={activePg.imagePath}
+                              alt={activePg.title}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full max-h-[340px] object-contain"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-sky-50/70 p-5 flex flex-col items-center justify-center text-center space-y-2.5">
+                              <BookOpen className="w-8 h-8 text-sky-600" />
+                              <p className="font-mono text-xs font-extrabold text-sky-700">
+                                HALAMAN {activePg.pageNumber}
+                              </p>
+                              <p className="text-sm font-bold text-slate-900">
+                                {activePg.sectionLabel}
+                              </p>
+                              {activePg.demoNumbers.length >= 3 && (
+                                <p className="rounded-xl bg-white border border-sky-200 px-4 py-2 font-mono text-lg font-extrabold text-slate-900 tabular-nums">
+                                  {activePg.demoNumbers[0]} − {activePg.demoNumbers[1]} = {activePg.demoNumbers[2]}
+                                </p>
+                              )}
+                            </div>
+                          )}
                         </div>
                         <div className="sm:col-span-7 space-y-2.5">
                           <p className="text-xs font-bold text-sky-700">{activePg.sectionLabel}</p>

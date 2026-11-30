@@ -329,7 +329,7 @@ export function QuizCenter({
           <div className="flex items-center gap-2 text-xs font-semibold text-sky-100">
             <span>Kuis Gabungan Bab 1</span>
             <span aria-hidden="true">·</span>
-            <span>10 Soal Adaptif</span>
+            <span>12 Soal Adaptif</span>
             <span aria-hidden="true">·</span>
             <span>Bonus +40 XP jika 100%</span>
           </div>
@@ -337,9 +337,9 @@ export function QuizCenter({
             Kuis Tantangan Bilangan Cacah 1.000
           </h2>
           <p className="text-sm sm:text-base text-sky-100 leading-relaxed">
-            Mencakup seluruh materi dari 20 halaman buku (7 Pelajaran): Kubus Satuan, Membaca &amp;
-            Menulis Bilangan, Bentuk Panjang, Nilai Tempat, Membandingkan (&lt;, &gt;, =), dan
-            Mengurutkan Bilangan.
+            Mencakup seluruh materi dari 36 halaman buku (12 Pelajaran): Kubus Satuan, Membaca &amp;
+            Menulis Bilangan, Bentuk Panjang, Nilai Tempat, Membandingkan (&lt;, &gt;, =),
+            Mengurutkan, Penjumlahan &amp; Sifat Penjumlahan, hingga Pengurangan Tanpa &amp; Dengan Meminjam.
           </p>
         </div>
 

@@ -22,6 +22,13 @@ export function loadProgressState(): StudentProgressState {
         ? fallback.profile.name
         : parsed.profile.name;
 
+    const mergedTopics = { ...fallback.topics };
+    for (const key of Object.keys(fallback.topics) as Array<keyof typeof fallback.topics>) {
+      if (parsed.topics[key]) {
+        mergedTopics[key] = { ...fallback.topics[key], ...parsed.topics[key] };
+      }
+    }
+
     return {
       ...fallback,
       ...parsed,
@@ -30,10 +37,7 @@ export function loadProgressState(): StudentProgressState {
         ...parsed.profile,
         name: migratedName,
       },
-      topics: {
-        ...fallback.topics,
-        ...parsed.topics,
-      },
+      topics: mergedTopics,
       unlockedBadgeIds: Array.isArray(parsed.unlockedBadgeIds)
         ? parsed.unlockedBadgeIds
         : fallback.unlockedBadgeIds,
