@@ -1,3 +1,4 @@
+import { IPAS_LESSONS } from './ipas/curriculum';
 import type { BadgeDefinition, ChapterId, LessonDefinition, SubjectInfo, TextbookPageRef } from './types';
 
 export interface ChapterInfo {
@@ -60,9 +61,9 @@ export const SUBJECTS: SubjectInfo[] = [
     name: 'IPAS',
     gradeLabel: 'SD Kelas 3',
     description: 'Mengenal makhluk hidup, energi, dan lingkungan sekitar kita.',
-    available: false,
-    chapterTitle: 'Segera Hadir',
-    lessonCount: 0,
+    available: true,
+    chapterTitle: 'IPAS Kelas 3',
+    lessonCount: IPAS_LESSONS.length,
   },
   {
     id: 'seni-budaya',

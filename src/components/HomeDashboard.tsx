@@ -26,7 +26,7 @@ import {
   getNextTipIndex,
   resolveSessionTipIndex,
 } from '../domain/dailyTips';
-import type { ChapterId, LessonId, StudentProgressState, SubjectId } from '../domain/types';
+import type { ChapterId, LessonId, StudentProgressState, SubjectInfo } from '../domain/types';
 import { speakIndonesian } from '../utils/speech';
 import { BaseTenBlocks } from './BaseTenBlocks';
 import { TextbookPageGuide } from './TextbookPageGuide';
@@ -36,6 +36,7 @@ interface HomeDashboardProps {
   onStartLesson: (lessonId: LessonId) => void;
   onStartQuiz: (target: LessonId | ChapterId) => void;
   onOpenLeaderboard: () => void;
+  onOpenIpas: () => void;
 }
 
 export function HomeDashboard({
@@ -43,8 +44,8 @@ export function HomeDashboard({
   onStartLesson,
   onStartQuiz,
   onOpenLeaderboard,
+  onOpenIpas,
 }: HomeDashboardProps) {
-  const [selectedSubject, setSelectedSubject] = useState<SubjectId>('matematika');
   const [selectedChapter, setSelectedChapter] = useState<'all' | ChapterId>('all');
   const [subjectNotice, setSubjectNotice] = useState<string>('');
   const [sandboxOpen, setSandboxOpen] = useState<boolean>(false);
@@ -77,14 +78,15 @@ export function HomeDashboard({
       (a, b) => getTopicMasteryPercent(progress.topics[a.id]) - getTopicMasteryPercent(progress.topics[b.id]),
     )[0];
 
-  const handleSubjectClick = (subjectId: SubjectId, available: boolean, name: string) => {
-    if (available) {
-      setSelectedSubject(subjectId);
-      setSubjectNotice('');
-    } else {
+  const handleSubjectClick = (subject: SubjectInfo) => {
+    if (!subject.available) {
       setSubjectNotice(
-        `Mata pelajaran ${name} akan segera hadir. Pada sesi belajar kali ini kita fokus pada Matematika SD Kelas 3 — Bilangan Cacah sampai 1.000.`,
+        `Mata pelajaran ${subject.name} akan segera hadir. Pada sesi belajar kali ini kita fokus pada Matematika SD Kelas 3 — Bilangan Cacah sampai 1.000.`,
       );
+    } else if (subject.id === 'ipas') {
+      onOpenIpas();
+    } else {
+      setSubjectNotice('');
     }
   };
 
@@ -99,13 +101,14 @@ export function HomeDashboard({
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {SUBJECTS.map((subject) => {
-            const isActive = selectedSubject === subject.id && subject.available;
+            const isActive = subject.id === 'matematika';
             return (
               <button
                 key={subject.id}
                 type="button"
-                onClick={() => handleSubjectClick(subject.id, subject.available, subject.name)}
-                className={`min-h-[64px] p-3.5 sm:p-4 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 sm:gap-3 ${
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => handleSubjectClick(subject)}
+                className={`min-h-[64px] p-3.5 sm:p-4 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 sm:gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
                   isActive
                     ? 'bg-sky-600 border-sky-600 text-white shadow-sm'
                     : subject.available
