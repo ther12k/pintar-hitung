@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CelebrationOverlay } from './components/CelebrationOverlay';
+import { EnglishWorkspace } from './components/EnglishWorkspace';
 import { HomeDashboard } from './components/HomeDashboard';
 import { IpasWorkspace } from './components/IpasWorkspace';
 import { LeaderboardView } from './components/LeaderboardView';
@@ -19,6 +20,7 @@ import { detectCelebrationEvent, type CelebrationPayload } from './domain/celebr
 import { getLessonById, LESSONS } from './domain/curriculum';
 import { loadProgressState, resetProgressState, saveProgressState } from './domain/storage';
 import type {
+  ActiveSubjectId,
   AdaptiveAdjustment,
   AppView,
   ChapterId,
@@ -29,12 +31,14 @@ import type {
 } from './domain/types';
 import { fireCelebrationConfetti } from './utils/confetti';
 
-function isIpasLocation(): boolean {
-  return typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('subject') === 'ipas';
+function getLocationSubject(): ActiveSubjectId {
+  if (typeof window === 'undefined') return 'matematika';
+  const subject = new URLSearchParams(window.location.search).get('subject');
+  return subject === 'ipas' || subject === 'bahasa-inggris' ? subject : 'matematika';
 }
 
 export default function App() {
-  const [isIpas, setIsIpas] = useState(isIpasLocation);
+  const [activeSubject, setActiveSubject] = useState(getLocationSubject);
   const [progress, setProgress] = useState<StudentProgressState>(() => loadProgressState());
   const [activeView, setActiveView] = useState<AppView>('belajar');
   const [activeLessonId, setActiveLessonId] = useState<LessonId>('kubus-nilai-tempat');
@@ -49,27 +53,36 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get('subject') !== 'ipas' && params.get('autostart') === '1') {
+    if (getLocationSubject() === 'matematika' && params.get('autostart') === '1') {
       setActiveLessonId('kubus-nilai-tempat');
       setActiveView('pelajaran');
     }
 
-    const syncSubject = () => setIsIpas(isIpasLocation());
+    const syncSubject = () => setActiveSubject(getLocationSubject());
     window.addEventListener('popstate', syncSubject);
     return () => window.removeEventListener('popstate', syncSubject);
   }, []);
 
-  const handleSwitchSubject = (subject: 'matematika' | 'ipas') => {
+  useEffect(() => {
+    if (activeSubject !== 'bahasa-inggris') return;
+    const previousTitle = document.title;
+    document.title = 'Bahasa Inggris — PintarHitung';
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [activeSubject]);
+
+  const handleSwitchSubject = (subject: ActiveSubjectId) => {
     const url = new URL(window.location.href);
-    if (subject === 'ipas') {
-      url.searchParams.set('subject', 'ipas');
-    } else {
+    if (subject === 'matematika') {
       url.searchParams.delete('subject');
       setActiveView('belajar');
+    } else {
+      url.searchParams.set('subject', subject);
     }
 
     window.history.pushState(window.history.state, '', url);
-    setIsIpas(subject === 'ipas');
+    setActiveSubject(subject);
     window.scrollTo(0, 0);
   };
 
@@ -298,8 +311,12 @@ export default function App() {
     setCelebration(null);
   };
 
-  if (isIpas) {
+  if (activeSubject === 'ipas') {
     return <IpasWorkspace studentName={progress.profile.name} onExit={() => handleSwitchSubject('matematika')} />;
+  }
+
+  if (activeSubject === 'bahasa-inggris') {
+    return <EnglishWorkspace onExit={() => handleSwitchSubject('matematika')} />;
   }
 
   return (
@@ -322,7 +339,7 @@ export default function App() {
             onStartLesson={handleStartLesson}
             onStartQuiz={handleStartQuiz}
             onOpenLeaderboard={() => handleNavigate('peringkat')}
-            onOpenIpas={() => handleSwitchSubject('ipas')}
+            onOpenSubject={handleSwitchSubject}
           />
         )}
 

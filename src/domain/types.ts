@@ -1,4 +1,6 @@
-export type SubjectId = 'matematika' | 'bahasa-indonesia' | 'ipas' | 'seni-budaya';
+export type ActiveSubjectId = 'matematika' | 'ipas' | 'bahasa-inggris';
+
+export type SubjectId = ActiveSubjectId | 'bahasa-indonesia' | 'seni-budaya';
 
 export type ChapterId = 'bab-1' | 'bab-2' | 'bab-3';
 

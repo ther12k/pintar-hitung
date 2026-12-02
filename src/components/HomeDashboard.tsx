@@ -26,7 +26,7 @@ import {
   getNextTipIndex,
   resolveSessionTipIndex,
 } from '../domain/dailyTips';
-import type { ChapterId, LessonId, StudentProgressState, SubjectInfo } from '../domain/types';
+import type { ActiveSubjectId, ChapterId, LessonId, StudentProgressState, SubjectInfo } from '../domain/types';
 import { speakIndonesian } from '../utils/speech';
 import { BaseTenBlocks } from './BaseTenBlocks';
 import { TextbookPageGuide } from './TextbookPageGuide';
@@ -36,7 +36,7 @@ interface HomeDashboardProps {
   onStartLesson: (lessonId: LessonId) => void;
   onStartQuiz: (target: LessonId | ChapterId) => void;
   onOpenLeaderboard: () => void;
-  onOpenIpas: () => void;
+  onOpenSubject: (subject: ActiveSubjectId) => void;
 }
 
 export function HomeDashboard({
@@ -44,7 +44,7 @@ export function HomeDashboard({
   onStartLesson,
   onStartQuiz,
   onOpenLeaderboard,
-  onOpenIpas,
+  onOpenSubject,
 }: HomeDashboardProps) {
   const [selectedChapter, setSelectedChapter] = useState<'all' | ChapterId>('all');
   const [subjectNotice, setSubjectNotice] = useState<string>('');
@@ -80,11 +80,9 @@ export function HomeDashboard({
 
   const handleSubjectClick = (subject: SubjectInfo) => {
     if (!subject.available) {
-      setSubjectNotice(
-        `Mata pelajaran ${subject.name} akan segera hadir. Pada sesi belajar kali ini kita fokus pada Matematika SD Kelas 3 — Bilangan Cacah sampai 1.000.`,
-      );
-    } else if (subject.id === 'ipas') {
-      onOpenIpas();
+      setSubjectNotice(`Mata pelajaran ${subject.name} akan segera hadir.`);
+    } else if (subject.id === 'ipas' || subject.id === 'bahasa-inggris') {
+      onOpenSubject(subject.id);
     } else {
       setSubjectNotice('');
     }
@@ -99,7 +97,7 @@ export function HomeDashboard({
           <p className="text-xs text-slate-500">Sesi aktif · SD/MI Kelas III</p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {SUBJECTS.map((subject) => {
             const isActive = subject.id === 'matematika';
             return (
@@ -121,7 +119,7 @@ export function HomeDashboard({
                     {subject.name}
                   </p>
                   <p
-                    className={`text-xs truncate mt-0.5 ${
+                    className={`text-xs mt-0.5 ${
                       isActive ? 'text-sky-100' : 'text-slate-500'
                     }`}
                   >

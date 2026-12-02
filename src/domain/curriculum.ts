@@ -1,3 +1,4 @@
+import { ENGLISH_LESSONS } from './english/curriculum';
 import { IPAS_LESSONS } from './ipas/curriculum';
 import type { BadgeDefinition, ChapterId, LessonDefinition, SubjectInfo, TextbookPageRef } from './types';
 
@@ -48,15 +49,6 @@ export const SUBJECTS: SubjectInfo[] = [
     lessonCount: 21,
   },
   {
-    id: 'bahasa-indonesia',
-    name: 'Bahasa Indonesia',
-    gradeLabel: 'SD Kelas 3',
-    description: 'Membaca cerita, kosakata baku, dan menyusun kalimat efektif.',
-    available: false,
-    chapterTitle: 'Segera Hadir',
-    lessonCount: 0,
-  },
-  {
     id: 'ipas',
     name: 'IPAS',
     gradeLabel: 'SD Kelas 3',
@@ -64,6 +56,24 @@ export const SUBJECTS: SubjectInfo[] = [
     available: true,
     chapterTitle: 'IPAS Kelas 3',
     lessonCount: IPAS_LESSONS.length,
+  },
+  {
+    id: 'bahasa-inggris',
+    name: 'Bahasa Inggris',
+    gradeLabel: 'SD Kelas 3',
+    description: 'Berlatih menyapa, berkenalan, dan bertanya tentang umur.',
+    available: true,
+    chapterTitle: ENGLISH_LESSONS[0].title,
+    lessonCount: ENGLISH_LESSONS.length,
+  },
+  {
+    id: 'bahasa-indonesia',
+    name: 'Bahasa Indonesia',
+    gradeLabel: 'SD Kelas 3',
+    description: 'Membaca cerita, kosakata baku, dan menyusun kalimat efektif.',
+    available: false,
+    chapterTitle: 'Segera Hadir',
+    lessonCount: 0,
   },
   {
     id: 'seni-budaya',
