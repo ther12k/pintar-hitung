@@ -1,0 +1,268 @@
+import type { EnglishLesson } from './curriculum';
+
+export const FAMILY_PRACTICE_LESSONS: EnglishLesson[] = [
+  {
+    id: 'english-family-clues',
+    title: 'Who Am I?',
+    summary: 'Pakai petunjuk seperti “my mother’s sister” untuk menebak anggota keluarga.',
+    phrases: [
+      {
+        title: 'Baca petunjuk keluarga',
+        entries: [
+          { english: 'my mother’s sister', indonesian: 'saudara perempuan ibuku' },
+          { english: 'my father’s brother', indonesian: 'saudara laki-laki ayahku' },
+          { english: 'my aunt’s daughter', indonesian: 'anak perempuan bibiku' },
+          { english: 'my mother’s father', indonesian: 'ayah dari ibuku' },
+          { english: 'my brother’s son', indonesian: 'anak laki-laki saudara laki-lakiku' },
+        ],
+      },
+      {
+        title: 'Tebak siapa orangnya',
+        entries: [
+          { english: 'Who am I?', indonesian: 'Siapakah aku?' },
+          { english: 'You are my aunt.', indonesian: 'Kamu bibiku.' },
+          { english: 'You are my uncle.', indonesian: 'Kamu pamanku.' },
+          { english: 'She is my cousin.', indonesian: 'Dia sepupuku.' },
+          { english: 'He is my nephew.', indonesian: 'Dia keponakan laki-lakiku.' },
+        ],
+      },
+    ],
+    dialogue: [
+      { speaker: 'Host', before: 'Let’s play a guessing game! I am your mother’s sister. Who am I?' },
+      {
+        speaker: 'Guest',
+        before: 'You are my ',
+        blank: { label: 'Sebutan untuk saudara perempuan ibu', example: 'aunt' },
+        after: '. Now it’s my turn.',
+      },
+      { speaker: 'Host', before: 'I’m ready.' },
+      { speaker: 'Guest', before: 'I am your aunt’s daughter. Who am I?' },
+      {
+        speaker: 'Host',
+        before: 'You are my ',
+        blank: { label: 'Sebutan untuk anak perempuan bibi', example: 'cousin' },
+        after: '. Let’s try one more!',
+      },
+      { speaker: 'Guest', before: 'I am your mother’s father. Who am I?' },
+      { speaker: 'Host', before: 'You are my grandfather.' },
+    ],
+    quiz: [
+      {
+        id: 'english-family-clues-aunt',
+        prompt: 'Petunjuknya “I am your father’s sister.” Siapa yang sedang berbicara?',
+        options: ['my sister', 'my aunt', 'my grandmother'],
+        correctAnswer: 'my aunt',
+        explanation: 'Father’s sister berarti saudara perempuan ayah. Sebutannya aunt, atau bibi.',
+      },
+      {
+        id: 'english-family-clues-possessive',
+        prompt: 'Ungkapan mana yang berarti “saudara laki-laki ayahku”?',
+        options: ['my brother’s father', 'my mother’s brother', 'my father’s brother'],
+        correctAnswer: 'my father’s brother',
+        explanation: 'Tanda ’s menghubungkan father dengan brother. Bacalah “saudara laki-laki dari ayahku”.',
+      },
+      {
+        id: 'english-family-clues-cousin',
+        prompt: 'Dalam cerita, Wulan adalah anak perempuan pamanmu. Apa sebutannya dalam bahasa Inggris?',
+        options: ['my cousin', 'my aunt', 'my sister'],
+        correctAnswer: 'my cousin',
+        explanation: 'Anak dari paman atau bibi disebut cousin, atau sepupu.',
+      },
+      {
+        id: 'english-family-clues-grandmother',
+        prompt: 'Apa sebutan untuk “my father’s mother”?',
+        options: ['my mother', 'my aunt', 'my grandmother'],
+        correctAnswer: 'my grandmother',
+        explanation: 'Father’s mother berarti ibu dari ayah. Sebutannya grandmother, atau nenek.',
+      },
+      {
+        id: 'english-family-clues-nephew',
+        prompt: 'Kamu bermain peran sebagai orang dewasa. Apa sebutan untuk anak laki-laki saudara laki-lakimu?',
+        options: ['my cousin', 'my nephew', 'my uncle'],
+        correctAnswer: 'my nephew',
+        explanation: 'Nephew berarti keponakan laki-laki, misalnya anak laki-laki dari kakak atau adikmu.',
+      },
+    ],
+  },
+  {
+    id: 'english-family-origins',
+    title: 'Where Is Your Family From?',
+    summary: 'Ceritakan asal keluarga dan kerabat dengan “My family is from…” dan “We are from…”.',
+    phrases: [
+      {
+        title: 'Tanya dan jawab tentang asal keluarga',
+        entries: [
+          { english: 'Where is your family from?', indonesian: 'Keluargamu berasal dari mana?' },
+          { english: 'My family is from Tanjung Pinang.', indonesian: 'Keluargaku berasal dari Tanjung Pinang.' },
+          { english: 'We are from Padang.', indonesian: 'Kami berasal dari Padang.' },
+          { english: 'Where are they from?', indonesian: 'Mereka berasal dari mana?' },
+          { english: 'They are from Yogyakarta.', indonesian: 'Mereka berasal dari Yogyakarta.' },
+        ],
+      },
+      {
+        title: 'Ceritakan asal dan latar keluarga',
+        entries: [
+          { english: 'My aunt is from Makassar.', indonesian: 'Bibiku berasal dari Makassar.' },
+          { english: 'He is from Surabaya.', indonesian: 'Dia berasal dari Surabaya. (laki-laki)' },
+          { english: 'She is from Bali.', indonesian: 'Dia berasal dari Bali. (perempuan)' },
+          { english: 'We are Balinese.', indonesian: 'Kami orang Bali.' },
+          { english: 'He is Sundanese.', indonesian: 'Dia orang Sunda. (laki-laki)' },
+          { english: 'She is Javanese.', indonesian: 'Dia orang Jawa. (perempuan)' },
+        ],
+      },
+    ],
+    dialogue: [
+      { speaker: 'Host', before: 'Where is your family from?' },
+      {
+        speaker: 'Guest',
+        before: 'My family is from ',
+        blank: { label: 'Tempat asal keluarga tamu', example: 'Tanjung Pinang' },
+        after: '. How about you?',
+      },
+      {
+        speaker: 'Host',
+        before: 'We are from ',
+        blank: { label: 'Tempat asal keluarga pemandu', example: 'Padang' },
+        after: '. My aunt is from Makassar.',
+      },
+      { speaker: 'Guest', before: 'Where is your uncle from?' },
+      {
+        speaker: 'Host',
+        before: 'He is from ',
+        blank: { label: 'Tempat asal paman', example: 'Surabaya' },
+        after: '. Where is your grandmother from?',
+      },
+      {
+        speaker: 'Guest',
+        before: 'She is from ',
+        blank: { label: 'Tempat asal nenek', example: 'Yogyakarta' },
+        after: '.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'english-family-origins-ask',
+        prompt: 'Bagaimana cara menanyakan dari mana keluarga temanmu berasal?',
+        options: ['Where do you live?', 'Where is your family from?', 'Who do you live with?'],
+        correctAnswer: 'Where is your family from?',
+        explanation: 'Your family berarti keluargamu. Kata from menunjukkan bahwa kamu menanyakan asal.',
+      },
+      {
+        id: 'english-family-origins-is',
+        prompt: 'Lengkapi kalimat untuk mengatakan “Bibiku berasal dari Makassar”: My aunt … from Makassar.',
+        options: ['am', 'are', 'is'],
+        correctAnswer: 'is',
+        explanation: 'Pakai is setelah my aunt, seperti pada She is from Makassar.',
+      },
+      {
+        id: 'english-family-origins-we',
+        prompt: 'Tokoh dan keluarganya berasal dari Padang. Bagaimana tokoh itu mengatakan “Kami berasal dari Padang”?',
+        options: ['We are from Padang.', 'They are from Padang.', 'We live in Padang.'],
+        correctAnswer: 'We are from Padang.',
+        explanation: 'We berarti kami atau kita. Are from menyebutkan asal, bukan tempat tinggal.',
+      },
+      {
+        id: 'english-family-origins-she',
+        prompt: 'Kamu sedang memperkenalkan nenek dari Yogyakarta. Kalimat mana yang menyebutkan asal nenek?',
+        options: ['She lives in Yogyakarta.', 'She is from Yogyakarta.', 'He is from Yogyakarta.'],
+        correctAnswer: 'She is from Yogyakarta.',
+        explanation: 'Dalam contoh ini, she menunjuk nenek. Is from berarti berasal dari.',
+      },
+      {
+        id: 'english-family-origins-balinese',
+        prompt: 'Sebuah keluarga memperkenalkan diri sebagai orang Bali. Ungkapan mana yang berarti “Kami orang Bali”?',
+        options: ['We are Javanese.', 'We are Sundanese.', 'We are Balinese.'],
+        correctAnswer: 'We are Balinese.',
+        explanation: 'Balinese berarti orang Bali. We are from Bali menyebut tempat asal, sedangkan We are Balinese menyebut latar keluarga.',
+      },
+    ],
+  },
+  {
+    id: 'english-family-count',
+    title: 'How Many People Are in Your Family?',
+    summary: 'Tanya jumlah anggota keluarga, lalu ceritakan siapa saja mereka.',
+    phrases: [
+      {
+        title: 'Tanya dan jawab tentang jumlah',
+        entries: [
+          { english: 'How many people are in your family?', indonesian: 'Ada berapa orang di keluargamu?' },
+          { english: 'There are three people in my family.', indonesian: 'Ada tiga orang di keluargaku.' },
+          { english: 'There are four people in my family.', indonesian: 'Ada empat orang di keluargaku.' },
+          { english: 'There is one person in this picture.', indonesian: 'Ada satu orang di gambar ini.' },
+          { english: 'There are two people in this picture.', indonesian: 'Ada dua orang di gambar ini.' },
+        ],
+      },
+      {
+        title: 'Ceritakan siapa saja mereka',
+        entries: [
+          { english: 'Who is in your family?', indonesian: 'Siapa saja anggota keluargamu?' },
+          { english: 'My father, my sister, and me.', indonesian: 'Ayahku, saudara perempuanku, dan aku.' },
+          { english: 'This is my aunt.', indonesian: 'Ini bibiku.' },
+          { english: 'My aunt likes singing.', indonesian: 'Bibiku suka bernyanyi.' },
+          { english: 'My brother likes playing badminton.', indonesian: 'Saudara laki-lakiku suka bermain bulu tangkis.' },
+        ],
+      },
+    ],
+    dialogue: [
+      { speaker: 'Host', before: 'How many people are in your family?' },
+      {
+        speaker: 'Guest',
+        before: 'There are ',
+        blank: { label: 'Jumlah anggota keluarga tamu (2–9), dalam bahasa Inggris', example: 'three' },
+        after: ' people in my family.',
+      },
+      { speaker: 'Host', before: 'Tell me about one person in your family.' },
+      {
+        speaker: 'Guest',
+        before: 'My ',
+        blank: { label: 'Satu anggota keluarga tamu', example: 'aunt' },
+        after: ' likes singing. How many people are in your family?',
+      },
+      {
+        speaker: 'Host',
+        before: 'There are ',
+        blank: { label: 'Jumlah anggota keluarga pemandu (2–9), dalam bahasa Inggris', example: 'four' },
+        after: ' people in my family.',
+      },
+      { speaker: 'Guest', before: 'Tell me about one of them.' },
+      { speaker: 'Host', before: 'My brother likes playing badminton.' },
+    ],
+    quiz: [
+      {
+        id: 'english-family-count-ask',
+        prompt: 'Kalimat mana yang menanyakan jumlah orang dalam keluarga?',
+        options: ['How many people are in your family?', 'Who is in your family?', 'Where is your family from?'],
+        correctAnswer: 'How many people are in your family?',
+        explanation: 'How many berarti “berapa banyak”. Di sini yang dihitung adalah orang dalam keluarga.',
+      },
+      {
+        id: 'english-family-count-three',
+        prompt: 'Seorang anak menghitung ayah, kakak perempuan, dan dirinya sendiri. Berapa orang yang dihitung?',
+        options: ['two', 'four', 'three'],
+        correctAnswer: 'three',
+        explanation: 'Ayah, kakak, dan anak itu sendiri dihitung. Jumlahnya three, atau tiga.',
+      },
+      {
+        id: 'english-family-count-answer',
+        prompt: 'Mana kalimat yang berarti “Ada empat orang di keluargaku”?',
+        options: ['There are five people in my family.', 'There are four people in my family.', 'I am four years old.'],
+        correctAnswer: 'There are four people in my family.',
+        explanation: 'Four people berarti empat orang. Four years old berarti berumur empat tahun.',
+      },
+      {
+        id: 'english-family-count-are',
+        prompt: 'Lengkapi kalimat: There … two people in this picture.',
+        options: ['are', 'is', 'am'],
+        correctAnswer: 'are',
+        explanation: 'Pakai there are untuk dua orang atau lebih. Untuk satu orang, pakai there is one person.',
+      },
+      {
+        id: 'english-family-count-describe',
+        prompt: 'Dalam cerita tertulis “My sister likes singing.” Siapa yang suka bernyanyi?',
+        options: ['my brother', 'my aunt', 'my sister'],
+        correctAnswer: 'my sister',
+        explanation: 'My sister merujuk pada kakak atau adik perempuan tokoh. Likes singing berarti suka bernyanyi.',
+      },
+    ],
+  },
+];

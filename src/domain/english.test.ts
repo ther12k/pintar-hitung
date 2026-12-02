@@ -8,12 +8,46 @@ test('Bahasa Inggris is active and has its own lesson catalog', () => {
   const subject = SUBJECTS.find((item) => item.id === 'bahasa-inggris');
   assert.equal(subject?.available, true);
   assert.equal(subject?.lessonCount, ENGLISH_LESSONS.length);
-  assert.ok(ENGLISH_LESSONS.length > 0);
 
   const otherIds = new Set([...LESSONS, ...IPAS_LESSONS].map((lesson) => lesson.id));
   const englishIds = ENGLISH_LESSONS.map((lesson) => lesson.id);
   assert.equal(new Set(englishIds).size, englishIds.length);
   assert.ok(englishIds.every((id) => !otherIds.has(id)));
+});
+
+test('English lessons progress from introductions to family conversations and activities at home', () => {
+  const lessonIds = [
+    'english-introductions',
+    'english-favorite-activities',
+    'english-my-family',
+    'english-where-we-live',
+    'english-family-clues',
+    'english-family-origins',
+    'english-family-count',
+    'english-helping-at-home',
+    'english-family-vlog',
+    'english-what-are-you-doing',
+  ];
+  assert.deepEqual(ENGLISH_LESSONS.slice(0, lessonIds.length).map(({ id }) => id), lessonIds);
+});
+
+test('phrase groups declare how they are laid out and carry the fields that layout needs', () => {
+  for (const { phrases } of ENGLISH_LESSONS) {
+    assert.ok(phrases.length > 0);
+    for (const group of phrases) {
+      assert.ok(group.entries.length > 0);
+      for (const { english, indonesian } of group.entries) {
+        assert.match(english, /\S/);
+        assert.match(indonesian, /\S/);
+      }
+      if (group.kind === 'numbers') {
+        assert.deepEqual(group.entries.map(({ indonesian }) => Number(indonesian)), group.entries.map((_, index) => index));
+      }
+      if (group.kind === 'contractions') {
+        assert.ok(group.entries.every(({ expanded }) => expanded && !expanded.includes('→')));
+      }
+    }
+  }
 });
 
 test('the podcast dialogue has editable turns and examples for both roles', () => {
@@ -27,11 +61,14 @@ test('the podcast dialogue has editable turns and examples for both roles', () =
   }
 });
 
-test('each English quiz question has distinct choices, a valid answer, and feedback', () => {
+test('each English quiz question has a unique ID, distinct choices, a valid answer, and feedback', () => {
+  const questionIds = ENGLISH_LESSONS.flatMap(({ quiz }) => quiz.map(({ id }) => id));
+  assert.equal(new Set(questionIds).size, questionIds.length);
+
   for (const { quiz } of ENGLISH_LESSONS) {
     assert.ok(quiz.length > 0);
-    assert.equal(new Set(quiz.map((question) => question.id)).size, quiz.length);
-    for (const { options, correctAnswer, explanation } of quiz) {
+    for (const { prompt, options, correctAnswer, explanation } of quiz) {
+      assert.match(prompt, /\S/);
       assert.ok(options.length >= 3);
       assert.equal(new Set(options).size, options.length);
       assert.ok(options.includes(correctAnswer));

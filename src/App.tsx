@@ -316,7 +316,9 @@ export default function App() {
   }
 
   if (activeSubject === 'bahasa-inggris') {
-    return <EnglishWorkspace onExit={() => handleSwitchSubject('matematika')} />;
+    return (
+      <EnglishWorkspace studentName={progress.profile.name} onExit={() => handleSwitchSubject('matematika')} />
+    );
   }
 
   return (
