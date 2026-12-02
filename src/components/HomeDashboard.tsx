@@ -1,632 +1,389 @@
-import { useState } from 'react';
+import { useId, useState, type ReactNode, type RefObject } from 'react';
 import {
-  ArrowRight,
-  Award,
+  ArrowDown,
+  ArrowUp,
   BookOpen,
   Boxes,
-  CheckCircle2,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  CircleCheck,
   ClipboardCheck,
-  Flame,
   Lightbulb,
-  Lock,
+  ListChecks,
   RefreshCw,
   Sparkles,
-  Star,
+  Target,
   Volume2,
+  type LucideIcon,
 } from 'lucide-react';
 import {
-  DIFFICULTY_LABELS,
   getOverallMastery,
   getStudentRankTitle,
   getTopicMasteryPercent,
 } from '../domain/adaptiveEngine';
-import { CHAPTERS, LESSONS, SUBJECTS } from '../domain/curriculum';
-import {
-  DAILY_LEARNING_TIPS,
-  getNextTipIndex,
-  resolveSessionTipIndex,
-} from '../domain/dailyTips';
-import type { ActiveSubjectId, ChapterId, LessonId, StudentProgressState, SubjectInfo } from '../domain/types';
+import { CHAPTERS, LESSONS, ORDERED_TEXTBOOK_PAGES } from '../domain/curriculum';
+import { DAILY_LEARNING_TIPS, getNextTipIndex, resolveSessionTipIndex } from '../domain/dailyTips';
+import type { ChapterId, LessonDefinition, LessonId, StudentProgressState, TopicPerformance } from '../domain/types';
 import { speakIndonesian } from '../utils/speech';
 import { BaseTenBlocks } from './BaseTenBlocks';
 import { TextbookPageGuide } from './TextbookPageGuide';
+import { MathPostcardArt, SubjectStamp } from './ui/SubjectArt';
+import { SubjectPostcard } from './ui/SubjectPostcard';
 
 interface HomeDashboardProps {
   progress: StudentProgressState;
+  selectedChapter: ChapterId | 'all';
+  onChapterChange: (chapter: ChapterId | 'all') => void;
   onStartLesson: (lessonId: LessonId) => void;
   onStartQuiz: (target: LessonId | ChapterId) => void;
   onOpenLeaderboard: () => void;
-  onOpenSubject: (subject: ActiveSubjectId) => void;
+  headingRef?: RefObject<HTMLHeadingElement | null>;
 }
 
-export function HomeDashboard({
-  progress,
-  onStartLesson,
-  onStartQuiz,
-  onOpenLeaderboard,
-  onOpenSubject,
-}: HomeDashboardProps) {
-  const [selectedChapter, setSelectedChapter] = useState<'all' | ChapterId>('all');
-  const [subjectNotice, setSubjectNotice] = useState<string>('');
-  const [sandboxOpen, setSandboxOpen] = useState<boolean>(false);
-  const [sandboxBlocks, setSandboxBlocks] = useState({ ratusan: 2, puluhan: 4, satuan: 9 });
-  const [tipIndex, setTipIndex] = useState<number>(() => resolveSessionTipIndex());
+const chapterLabels: Record<ChapterId, string> = {
+  'bab-1': 'Bilangan cacah',
+  'bab-2': 'Pola gambar dan bilangan',
+  'bab-3': 'Operasi ratusan',
+};
 
-  const activeTip = DAILY_LEARNING_TIPS[tipIndex] ?? DAILY_LEARNING_TIPS[0];
-  const bab1Count = LESSONS.filter((l) => l.chapter === 'bab-1').length;
-  const bab2Count = LESSONS.filter((l) => l.chapter === 'bab-2').length;
-  const bab3Count = LESSONS.filter((l) => l.chapter === 'bab-3').length;
-  const chaptersToDisplay =
-    selectedChapter === 'all'
-      ? CHAPTERS
-      : CHAPTERS.filter((ch) => ch.id === selectedChapter);
-  const rank = getStudentRankTitle(progress.xp);
-  const mastery = getOverallMastery(progress);
-  const isFreshStart =
-    mastery.totalAttempts === 0 &&
-    mastery.completedLessonsCount === 0 &&
-    progress.activityLog.length === 0;
-  const dailyPercent = Math.min(
-    100,
-    Math.round((progress.todayQuestionsSolved / Math.max(1, progress.profile.dailyGoalQuestions)) * 100),
-  );
+const chapters = CHAPTERS.map((chapter, index) => ({
+  ...chapter,
+  number: index + 1,
+  label: chapterLabels[chapter.id],
+  lessons: LESSONS.filter((lesson) => lesson.chapter === chapter.id),
+}));
 
-  // Recommend first incomplete lesson, or lesson with lowest mastery
-  const recommendedLesson =
-    LESSONS.find((l) => progress.topics[l.id].lessonsCompleted === 0) ??
-    [...LESSONS].sort(
-      (a, b) => getTopicMasteryPercent(progress.topics[a.id]) - getTopicMasteryPercent(progress.topics[b.id]),
-    )[0];
+const chapterFilters = [
+  { id: 'all' as const, number: null, label: 'Semua bab', lessonCount: LESSONS.length },
+  ...chapters.map(({ id, number, label, lessons }) => ({ id, number, label, lessonCount: lessons.length })),
+];
 
-  const handleSubjectClick = (subject: SubjectInfo) => {
-    if (!subject.available) {
-      setSubjectNotice(`Mata pelajaran ${subject.name} akan segera hadir.`);
-    } else if (subject.id === 'ipas' || subject.id === 'bahasa-inggris') {
-      onOpenSubject(subject.id);
-    } else {
-      setSubjectNotice('');
-    }
-  };
+const catalogHeading = 'math-catalog-heading';
+const supportHeading = 'math-support-heading';
+const sectionLink = 'inline-flex min-h-11 max-w-full items-center gap-2 rounded-sm text-sm font-bold text-(--club-berry) underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-(--club-berry)';
+
+function LessonCatalogRow({ lesson, performance, hasQuizScore, onStartLesson, onStartQuiz }: {
+  lesson: LessonDefinition;
+  performance: TopicPerformance;
+  hasQuizScore: boolean;
+  onStartLesson: HomeDashboardProps['onStartLesson'];
+  onStartQuiz: HomeDashboardProps['onStartQuiz'];
+}) {
+  const rowId = useId();
+  const completed = performance.lessonsCompleted > 0;
+  const hasMastery = completed || performance.attempts > 0 || hasQuizScore;
+  const hasStatus = hasMastery || Boolean(lesson.updateStatus);
 
   return (
-    <div className="space-y-8 sm:space-y-10">
-      {/* Subject Switcher Strip */}
-      <section aria-label="Pilihan mata pelajaran" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-semibold text-slate-600">Pilih Mata Pelajaran</p>
-          <p className="text-xs text-slate-500">Sesi aktif · SD/MI Kelas III</p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {SUBJECTS.map((subject) => {
-            const isActive = subject.id === 'matematika';
-            return (
-              <button
-                key={subject.id}
-                type="button"
-                aria-current={isActive ? 'page' : undefined}
-                onClick={() => handleSubjectClick(subject)}
-                className={`min-h-[64px] p-3.5 sm:p-4 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 sm:gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
-                  isActive
-                    ? 'bg-sky-600 border-sky-600 text-white shadow-sm'
-                    : subject.available
-                      ? 'bg-white border-slate-200 text-slate-900 hover:border-sky-300'
-                      : 'bg-slate-100/80 border-slate-200/80 text-slate-500 hover:bg-slate-100'
-                }`}
-              >
-                <div className="min-w-0">
-                  <p className="font-display font-bold text-sm sm:text-base leading-tight">
-                    {subject.name}
-                  </p>
-                  <p
-                    className={`text-xs mt-0.5 ${
-                      isActive ? 'text-sky-100' : 'text-slate-500'
-                    }`}
-                  >
-                    {subject.available ? `${subject.lessonCount} Pelajaran Aktif` : 'Segera Hadir'}
-                  </p>
-                </div>
-                {subject.available ? (
-                  <BookOpen className={`w-5 h-5 shrink-0 ${isActive ? 'text-sky-100' : 'text-sky-600'}`} />
-                ) : (
-                  <Lock className="w-4 h-4 shrink-0 text-slate-400" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {subjectNotice && (
-          <div
-            role="status"
-            className="rounded-xl bg-sky-50 border border-sky-200 px-4 py-3 text-sm text-sky-900 flex items-center justify-between gap-4"
-          >
-            <span>{subjectNotice}</span>
-            <button
-              type="button"
-              onClick={() => setSubjectNotice('')}
-              className="text-xs font-bold text-sky-700 hover:text-sky-900 whitespace-nowrap shrink-0"
-            >
-              Tutup
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* Hero Progress & Focus Anchor (Tablet-first md:grid-cols-12 split) */}
-      <section className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-7 lg:p-8 shadow-xs">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <div className="md:col-span-7 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-0.5 sm:gap-2 text-sm text-slate-600">
-              <span className="font-semibold text-sky-700">Matematika SD Kelas 3</span>
-              <span aria-hidden="true" className="hidden sm:inline">·</span>
-              <span>Bab 1 Bilangan Cacah · Bab 2 Pola Gambar &amp; Bilangan · Bab 3 Operasi Ratusan</span>
-            </div>
-
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-              Halo, {progress.profile.name}! Siap jadi jagoan bilangan, pola &amp; hitung ratusan?
-            </h1>
-
-            <p className="text-base text-slate-600 leading-relaxed max-w-2xl">
-              Belajar bilangan cacah sampai 1.000, pola gambar dan pola bilangan, hingga penjumlahan,
-              pengurangan, dan mencari nilai hilang ratusan dengan panduan langkah demi langkah.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => onStartLesson(recommendedLesson.id)}
-                className="min-h-[54px] px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white text-base font-bold inline-flex items-center gap-2.5 transition-all shadow-sm whitespace-nowrap shrink-0"
-              >
-                {isFreshStart ? 'Mulai Bab 1 · Pelajaran 01' : `Lanjut: ${recommendedLesson.shortTitle}`}
-                <ArrowRight className="w-5 h-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSandboxOpen((prev) => !prev)}
-                className="min-h-[54px] px-5 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
-              >
-                <Boxes className="w-5 h-5 text-amber-600" />
-                {sandboxOpen ? 'Tutup Lab Kubus' : 'Main Lab Kubus Satuan'}
-              </button>
-            </div>
-          </div>
-
-          {/* Right Student Gamification Summary Panel */}
-          <div className="md:col-span-5 rounded-2xl bg-slate-50 border border-slate-200/90 p-5 space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold text-slate-500">Gelar Saat Ini</p>
-                <p className="font-display text-lg font-bold text-slate-900">
-                  Level {rank.level} · {rank.title}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onOpenLeaderboard}
-                className="text-xs font-bold text-sky-700 hover:text-sky-900 underline underline-offset-4 whitespace-nowrap shrink-0"
-              >
-                Lihat Peringkat
-              </button>
-            </div>
-
-            {/* XP Progress Bar */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-600 tabular-nums">
-                <span>{progress.xp} XP</span>
-                <span>Target berikutnya: {rank.nextLevelXp} XP</span>
-              </div>
-              <div className="h-3 rounded-full bg-slate-200 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-sky-600 transition-all duration-300"
-                  style={{ width: `${rank.progressPercent}%` }}
-                />
-              </div>
-            </div>
-
-            {/* 3 Clean Numeric Metrics */}
-            <div className="grid grid-cols-3 gap-3 pt-1 border-t border-slate-200/80">
-              <div className="pt-2">
-                <div className="flex items-center gap-1.5 text-amber-600">
-                  <Star className="w-4 h-4 fill-amber-400" />
-                  <span className="font-mono text-xl font-bold text-slate-900 tabular-nums">
-                    {progress.stars}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500">Bintang</p>
-              </div>
-
-              <div className="pt-2">
-                <div className="flex items-center gap-1.5 text-rose-500">
-                  <Flame className="w-4 h-4 fill-rose-500" />
-                  <span className="font-mono text-xl font-bold text-slate-900 tabular-nums">
-                    {progress.currentStreak}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500">Runtunan</p>
-              </div>
-
-              <div className="pt-2">
-                <div className="flex items-center gap-1.5 text-emerald-600">
-                  <Award className="w-4 h-4" />
-                  <span className="font-mono text-xl font-bold text-slate-900 tabular-nums">
-                    {progress.unlockedBadgeIds.length}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500">Lencana</p>
-              </div>
-            </div>
-
-            {/* Daily Target Bar */}
-            <div className="pt-2 border-t border-slate-200/80 space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-slate-600 tabular-nums">
-                <span className="font-semibold">Target Harian</span>
-                <span>
-                  {progress.todayQuestionsSolved}/{progress.profile.dailyGoalQuestions} soal ({dailyPercent}%)
-                </span>
-              </div>
-              <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-emerald-500 transition-all duration-300"
-                  style={{ width: `${dailyPercent}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Tips Belajar Harian */}
-      <section
-        aria-label="Tips Belajar Harian"
-        className="rounded-3xl bg-amber-50/70 border border-amber-200 p-5 sm:p-6 shadow-xs"
+    <li value={lesson.order} className="grid min-w-0 items-center gap-x-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <button
+        id={`math-open-${lesson.id}`}
+        type="button"
+        aria-labelledby={`${rowId}-number ${rowId}-title`}
+        aria-describedby={`${rowId}-summary ${rowId}-meta${hasStatus ? ` ${rowId}-status` : ''}`}
+        onClick={() => onStartLesson(lesson.id)}
+        className="club-lesson grid min-h-11 w-full min-w-0 scroll-my-16 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 rounded-xl px-3 py-3 text-start sm:gap-x-4 sm:px-4 sm:py-3.5"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="flex items-start gap-4 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <Lightbulb className="w-6 h-6" />
-            </div>
-            <div className="space-y-1.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-amber-800">
-                <span>Tips Belajar Harian</span>
-                <span aria-hidden="true">·</span>
-                <span>{activeTip.topicTag}</span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">
-                  {tipIndex + 1}/{DAILY_LEARNING_TIPS.length}
-                </span>
-              </div>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-                {activeTip.title}
-              </h2>
-              <p className="text-sm text-slate-700 leading-relaxed max-w-3xl">
-                {activeTip.body}
-              </p>
-              <p className="text-xs sm:text-sm font-mono font-semibold text-amber-950 bg-white/80 border border-amber-200/80 rounded-xl px-3.5 py-2 inline-block tabular-nums">
-                Contoh: {activeTip.example}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              aria-label="Dengarkan tips belajar harian"
-              onClick={() =>
-                speakIndonesian(`${activeTip.title}. ${activeTip.body} Contoh: ${activeTip.example}`)
-              }
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-200 text-amber-950 text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-            >
-              <Volume2 className="w-4 h-4 text-amber-600" />
-              Dengarkan
-            </button>
-            <button
-              type="button"
-              aria-label="Lihat tips belajar lainnya"
-              onClick={() => setTipIndex((prev) => getNextTipIndex(prev, DAILY_LEARNING_TIPS.length))}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Tips Lainnya
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Expandable Interactive Base-10 Lab right on Home */}
-      {sandboxOpen && (
-        <section
-          aria-label="Lab Kubus Satuan Interaktif"
-          className="rounded-3xl bg-white border border-sky-200 p-6 sm:p-7 space-y-5 shadow-xs"
+        <span id={`${rowId}-number`} className="club-number grid size-8 shrink-0 place-items-center rounded-md font-mono text-sm leading-none font-bold tabular-nums sm:size-10">
+          <span className="sr-only">Pelajaran </span>{String(lesson.order).padStart(2, '0')}
+        </span>
+        <span className="min-w-0">
+          <span id={`${rowId}-title`} className="block font-display text-base leading-snug font-extrabold sm:text-lg">{lesson.title}</span>
+          <span id={`${rowId}-summary`} className="mt-0.5 line-clamp-2 max-w-prose text-sm leading-relaxed text-(--club-muted)">{lesson.summary}</span>
+          <span id={`${rowId}-meta`} className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm leading-relaxed text-(--club-muted)">
+            <span>{lesson.pageRangeLabel}</span>
+            <span>{lesson.estimatedMinutes} menit</span>
+          </span>
+          {hasStatus && (
+            <span id={`${rowId}-status`} className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-relaxed">
+              {completed && <span className="inline-flex items-center gap-1 font-bold text-(--club-teal)"><CircleCheck className="size-3.5 shrink-0" aria-hidden="true" /> Selesai</span>}
+              {hasMastery && <span className="tabular-nums text-(--club-teal)">Penguasaan {getTopicMasteryPercent(performance)}%</span>}
+              {lesson.updateStatus && <span className="inline-flex items-center gap-1 font-semibold text-(--club-muted)"><Sparkles className="size-3.5 shrink-0" aria-hidden="true" /> {lesson.updateStatus.label}</span>}
+            </span>
+          )}
+        </span>
+        <ChevronRight className="mt-1.5 size-4 shrink-0 text-(--club-berry) sm:size-5" aria-hidden="true" />
+      </button>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pb-3.5 ps-14 pe-3 sm:flex-col sm:justify-center sm:px-0 sm:py-3.5 sm:pe-4">
+        <button
+          type="button"
+          aria-labelledby={`${rowId}-quiz ${rowId}-title`}
+          aria-describedby={hasQuizScore ? `${rowId}-score` : undefined}
+          onClick={() => onStartQuiz(lesson.id)}
+          className="club-button-secondary min-w-11 px-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
-                Lab Kubus Satuan Interaktif
-              </h2>
-              <p className="text-sm text-slate-600">
-                Ketuk tombol + atau − untuk menyusun bilangan dari buku: 125, 249, 522, atau 1.000!
-              </p>
-            </div>
+          <ClipboardCheck className="size-4 shrink-0" aria-hidden="true" />
+          <span id={`${rowId}-quiz`}>Kuis</span>
+        </button>
+        {hasQuizScore && <span id={`${rowId}-score`} className="text-sm leading-relaxed tabular-nums text-(--club-teal)">Skor terbaik: {performance.bestQuizScore}%</span>}
+      </div>
+    </li>
+  );
+}
 
-            <div className="flex flex-wrap items-center gap-2">
-              {[
-                { label: '125 (Rak 1)', r: 1, p: 2, s: 5 },
-                { label: '522 (Aktivitas 1.1)', r: 5, p: 2, s: 2 },
-                { label: '707 (Nol Puluhan)', r: 7, p: 0, s: 7 },
-                { label: '1.000 (Seribu)', r: 10, p: 0, s: 0 },
-              ].map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => setSandboxBlocks({ ratusan: preset.r, puluhan: preset.p, satuan: preset.s })}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-800 text-xs font-semibold transition-colors whitespace-nowrap"
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
+function DashboardDisclosure({ icon: Icon, title, hint, children }: {
+  icon: LucideIcon;
+  title: string;
+  hint: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <details className="group min-w-0">
+      <summary className="club-lesson grid min-h-11 min-w-0 list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl p-3 sm:gap-4 sm:px-4 [&::-webkit-details-marker]:hidden">
+        <span className="club-number grid size-9 shrink-0 place-items-center rounded-md"><Icon className="size-5" aria-hidden="true" /></span>
+        <span className="min-w-0">
+          <span className="block font-display text-base leading-snug font-extrabold">{title}</span>
+          <span className="mt-0.5 block text-sm leading-relaxed text-(--club-muted)">{hint}</span>
+        </span>
+        <ChevronDown className="size-5 shrink-0 text-(--club-berry) group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="min-w-0 px-3 pt-2 pb-4 sm:px-4 sm:pb-5">{children}</div>
+    </details>
+  );
+}
 
-          <BaseTenBlocks
-            ratusan={sandboxBlocks.ratusan}
-            puluhan={sandboxBlocks.puluhan}
-            satuan={sandboxBlocks.satuan}
-            interactive
-            onChange={setSandboxBlocks}
-          />
-        </section>
-      )}
+function LearningProgress({ progress, overallMastery, onOpenLeaderboard }: {
+  progress: StudentProgressState;
+  overallMastery: number;
+  onOpenLeaderboard: () => void;
+}) {
+  const rank = getStudentRankTitle(progress.xp);
+  const dailyGoal = Math.max(1, progress.profile.dailyGoalQuestions);
+  const goalReached = progress.todayQuestionsSolved >= dailyGoal;
+  const atTopRank = rank.progressPercent === 100 && progress.xp >= rank.nextLevelXp;
 
-      {/* 21 Progressive Lessons Grouped by Bab 1, Bab 2 & Bab 3 */}
-      <section aria-label="Daftar pelajaran Bab 1, Bab 2, dan Bab 3" className="space-y-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-              Peta Belajar Per Bab ({LESSONS.length} Pelajaran)
-            </h2>
-            <p className="text-sm text-slate-600 mt-1">
-              Penguasaan total{' '}
-              <span className="font-bold text-slate-900 tabular-nums">{mastery.overallMasteryPercent}%</span> ·{' '}
-              {mastery.completedLessonsCount} dari {LESSONS.length} pelajaran selesai · Tersusun rapi dalam 3 Bab
-            </p>
-          </div>
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
+        <div className="min-w-0 space-y-1.5">
+          <h3 className="text-base font-bold">Target harian</h3>
+          <p className="text-sm tabular-nums text-(--club-muted)">{progress.todayQuestionsSolved} dari {dailyGoal} soal</p>
+          <progress aria-label="Target harian" value={Math.min(dailyGoal, progress.todayQuestionsSolved)} max={dailyGoal} className="block h-2.5 w-full accent-(--club-teal)" />
+          {goalReached && <p className="inline-flex items-center gap-1.5 text-sm font-bold text-(--club-teal)"><CircleCheck className="size-4 shrink-0" aria-hidden="true" /> Target tercapai</p>}
         </div>
-
-        {/* Interactive Chapter Filter Tabs */}
-        <div
-          role="tablist"
-          aria-label="Filter bab pelajaran"
-          className="flex flex-wrap items-center gap-2"
-        >
-          {[
-            { id: 'all' as const, label: `Semua Bab (${LESSONS.length})` },
-            { id: 'bab-1' as const, label: `Bab 1: Bilangan Cacah (${bab1Count})` },
-            { id: 'bab-2' as const, label: `Bab 2: Pola Gambar & Bilangan (${bab2Count})` },
-            { id: 'bab-3' as const, label: `Bab 3: Operasi Ratusan (${bab3Count})` },
-          ].map((tab) => {
-            const isActive = selectedChapter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setSelectedChapter(tab.id)}
-                className={`min-h-[46px] px-4 py-2 rounded-2xl text-sm font-bold border transition-all whitespace-nowrap ${
-                  isActive
-                    ? 'bg-sky-600 border-sky-600 text-white shadow-xs'
-                    : 'bg-white border-slate-200 text-slate-700 hover:border-sky-300 hover:bg-sky-50/60'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="min-w-0 space-y-1.5">
+          <h3 className="text-base font-bold">Level {rank.level} · {rank.title}</h3>
+          <p className="text-sm tabular-nums text-(--club-muted)">{progress.xp} XP · {atTopRank ? 'Level tertinggi' : `Level berikutnya: ${rank.nextLevelXp} XP`}</p>
+          <progress aria-label="Progres level" value={rank.progressPercent} max={100} className="block h-2.5 w-full accent-(--club-teal)" />
         </div>
+      </div>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+        {[
+          { label: 'Bintang', value: progress.stars },
+          { label: 'Jawaban benar beruntun', value: progress.currentStreak },
+          { label: 'Lencana', value: progress.unlockedBadgeIds.length },
+          { label: 'Penguasaan total', value: `${overallMastery}%` },
+        ].map(({ label, value }) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-(--club-muted)">{label}</dt>
+            <dd className="font-display text-lg font-extrabold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <button type="button" className="club-button-secondary" onClick={onOpenLeaderboard}>Lihat peringkat <ChevronRight className="size-4 shrink-0" aria-hidden="true" /></button>
+    </div>
+  );
+}
 
-        {/* Grouped Chapter Blocks */}
-        <div className="space-y-8">
-          {chaptersToDisplay.map((ch) => {
-            const chapterLessons = LESSONS.filter((l) => l.chapter === ch.id);
-            const chapterCompleted = chapterLessons.filter(
-              (l) => progress.topics[l.id].lessonsCompleted > 0,
-            ).length;
-            const chapterMastery = Math.round(
-              chapterLessons.reduce(
-                (sum, l) => sum + getTopicMasteryPercent(progress.topics[l.id]),
-                0,
-              ) / Math.max(1, chapterLessons.length),
-            );
+function LearningTip() {
+  const [tipIndex, setTipIndex] = useState(resolveSessionTipIndex);
+  const [audioFailed, setAudioFailed] = useState(false);
+  const activeTip = DAILY_LEARNING_TIPS[tipIndex] ?? DAILY_LEARNING_TIPS[0];
+  const supportsSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 
-            const theme =
-              ch.id === 'bab-3'
-                ? {
-                    band: 'bg-emerald-50/75 border-emerald-200',
-                    codeText: 'text-emerald-800',
-                    metaTag: 'text-emerald-700',
-                    quizBtn: 'bg-emerald-600 hover:bg-emerald-700 text-white',
-                  }
-                : ch.id === 'bab-2'
-                  ? {
-                      band: 'bg-indigo-50/75 border-indigo-200',
-                      codeText: 'text-indigo-800',
-                      metaTag: 'text-indigo-700',
-                      quizBtn: 'bg-indigo-600 hover:bg-indigo-700 text-white',
-                    }
-                  : {
-                      band: 'bg-sky-50/75 border-sky-200',
-                      codeText: 'text-sky-800',
-                      metaTag: 'text-sky-700',
-                      quizBtn: 'bg-sky-600 hover:bg-sky-700 text-white',
-                    };
+  return (
+    <div className="space-y-3">
+      <div aria-live="polite" className="max-w-prose space-y-2">
+        <p className="text-xs font-bold tabular-nums text-(--club-teal)">{activeTip.topicTag} · {tipIndex + 1} dari {DAILY_LEARNING_TIPS.length} tips</p>
+        <h3 className="font-display text-lg leading-snug font-extrabold">{activeTip.title}</h3>
+        <p className="text-sm leading-relaxed">{activeTip.body}</p>
+        <p className="rounded-lg border border-(--club-edge) bg-slate-50 px-3 py-2 font-mono text-sm leading-relaxed tabular-nums">Contoh: {activeTip.example}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="club-button-secondary" onClick={() => {
+          setTipIndex((prev) => getNextTipIndex(prev, DAILY_LEARNING_TIPS.length));
+          setAudioFailed(false);
+        }}>
+          <RefreshCw className="size-4 shrink-0" aria-hidden="true" /> Tips lainnya
+        </button>
+        {supportsSpeech && (
+          <button type="button" className="club-button-secondary" onClick={() => {
+            setAudioFailed(!speakIndonesian(`${activeTip.title}. ${activeTip.body} Contoh: ${activeTip.example}`));
+          }}>
+            <Volume2 className="size-4 shrink-0" aria-hidden="true" /> Dengarkan tips
+          </button>
+        )}
+      </div>
+      <p role="status" className={audioFailed ? 'text-sm text-(--club-muted)' : 'sr-only'}>{audioFailed && 'Audio tidak dapat diputar. Kamu masih bisa membaca tips di atas.'}</p>
+    </div>
+  );
+}
 
-            return (
-              <div key={ch.id} className="space-y-4">
-                {/* Chapter Header Band */}
-                <div
-                  className={`rounded-2xl border p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 ${theme.band}`}
-                >
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold">
-                      <span className={theme.codeText}>{ch.code}</span>
-                      <span aria-hidden="true" className="text-slate-400">·</span>
-                      <span className="font-mono text-slate-600">{ch.pageRange}</span>
-                      <span aria-hidden="true" className="text-slate-400">·</span>
-                      <span className="text-slate-600 tabular-nums">
-                        {chapterLessons.length} Pelajaran ({chapterCompleted} selesai · {chapterMastery}%)
+const blockPresets = [
+  { label: '125 (Rak 1)', ratusan: 1, puluhan: 2, satuan: 5 },
+  { label: '522 (Aktivitas 1.1)', ratusan: 5, puluhan: 2, satuan: 2 },
+  { label: '707 (Nol puluhan)', ratusan: 7, puluhan: 0, satuan: 7 },
+  { label: '1.000 (Seribu)', ratusan: 10, puluhan: 0, satuan: 0 },
+];
+
+function CubeSandbox() {
+  const [blocks, setBlocks] = useState({ ratusan: 2, puluhan: 4, satuan: 9 });
+
+  return (
+    <div className="space-y-3 [&_button]:min-h-11">
+      <p className="max-w-prose text-sm leading-relaxed">Pilih contoh, atau gunakan tombol + dan − untuk menyusun ratusan, puluhan, dan satuan.</p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Contoh bilangan untuk lab kubus">
+        {blockPresets.map(({ label, ...preset }) => (
+          <button key={label} type="button" className="club-button-secondary px-3 font-mono tabular-nums" onClick={() => setBlocks(preset)}>{label}</button>
+        ))}
+      </div>
+      <BaseTenBlocks {...blocks} interactive onChange={setBlocks} />
+      <p role="status" className="sr-only">Bilangan di lab: {blocks.ratusan * 100 + blocks.puluhan * 10 + blocks.satuan}</p>
+    </div>
+  );
+}
+
+export function HomeDashboard({ progress, selectedChapter, onChapterChange, onStartLesson, onStartQuiz, onOpenLeaderboard, headingRef }: HomeDashboardProps) {
+  const filterId = useId();
+  const resultsId = `${filterId}-lessons`;
+  const chaptersToDisplay = selectedChapter === 'all' ? chapters : chapters.filter(({ id }) => id === selectedChapter);
+  const mastery = getOverallMastery(progress);
+  const dailyGoal = Math.max(1, progress.profile.dailyGoalQuestions);
+  const isFreshStart = mastery.totalAttempts === 0 && mastery.completedLessonsCount === 0 && progress.activityLog.length === 0;
+  const name = progress.profile.name.trim();
+  const triedQuizzes = new Set(progress.activityLog.filter(({ type }) => type === 'kuis').map(({ lessonId }) => lessonId));
+
+  // Continue the first unfinished lesson; when all are done, revisit the one with the lowest mastery.
+  const recommendedLesson = LESSONS.find(({ id }) => progress.topics[id].lessonsCompleted === 0) ??
+    [...LESSONS].sort((a, b) => getTopicMasteryPercent(progress.topics[a.id]) - getTopicMasteryPercent(progress.topics[b.id]))[0];
+  const recommendationAction = progress.topics[recommendedLesson.id].lessonsCompleted > 0 ? 'Ulangi' : isFreshStart ? 'Mulai' : 'Lanjut ke';
+
+  return (
+    <div lang="id" className="club-catalog min-w-0 space-y-7 wrap-anywhere sm:space-y-9">
+      <SubjectPostcard
+        headingId="math-home-heading"
+        headingRef={headingRef}
+        kicker="Kartu pos · Kelas 3"
+        title={<span className="club-swash">Matematika</span>}
+        description={<><strong>Halo{name && <>, <bdi>{name}</bdi></>}!</strong> Kenali bilangan sampai 1.000, cari pola, lalu coba berhitung.</>}
+        stamp={<SubjectStamp subject="matematika" className="size-9" />}
+        art={<MathPostcardArt className="h-auto w-full" />}
+        actionLabel={`${recommendationAction} ${recommendedLesson.code}`}
+        actionTitle={recommendedLesson.title}
+        onAction={() => onStartLesson(recommendedLesson.id)}
+      />
+
+      <section aria-labelledby={catalogHeading} className="min-w-0">
+        <p className="club-kicker flex items-center gap-2"><span aria-hidden="true" className="h-px w-6 shrink-0 bg-current" /> Album pelajaran</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <h2 id={catalogHeading} tabIndex={-1} className="scroll-my-16 font-display text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl lg:scroll-mt-20">Pilih bab</h2>
+          <a href={`#${supportHeading}`} className={sectionLink}>Progres dan alat bantu <ArrowDown className="size-4 shrink-0" aria-hidden="true" /></a>
+        </div>
+        {selectedChapter === 'all' && (
+          <p className="flex items-start gap-2 text-sm leading-relaxed tabular-nums text-(--club-muted)">
+            <ListChecks className="size-5 shrink-0 text-(--club-teal)" aria-hidden="true" />
+            <span><strong>{mastery.completedLessonsCount} dari {LESSONS.length}</strong> pelajaran selesai</span>
+          </p>
+        )}
+
+        <fieldset className="mt-2 min-w-0 sm:mt-4">
+          <legend className="sr-only">Filter bab pelajaran</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            {chapterFilters.map(({ id, number, label, lessonCount }) => {
+              const selected = selectedChapter === id;
+              return (
+                <label key={id} className="relative min-w-0 cursor-pointer">
+                  <input type="radio" name={`${filterId}-chapter`} value={id} checked={selected} onChange={() => onChapterChange(id)} aria-controls={resultsId} className="club-choice sr-only" />
+                  <span className="club-topic-card relative flex h-full min-h-11 min-w-0 flex-col items-start gap-1.5 rounded-xl px-2.5 py-2.5 sm:px-3 sm:py-3 lg:flex-row lg:gap-3 lg:px-4">
+                    <span aria-hidden="true" className="club-number grid size-7 shrink-0 place-items-center rounded-md font-mono text-sm font-bold tabular-nums lg:size-9">
+                      {number === null ? <BookOpen className="size-4" /> : String(number).padStart(2, '0')}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display text-sm leading-snug font-extrabold lg:text-base">
+                        {number !== null && <span className="sr-only">Bab {number}: </span>}{label}
                       </span>
-                    </div>
-                    <h3 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
-                      {ch.code}: {ch.title}
-                    </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
-                      {ch.description}
-                    </p>
-                  </div>
+                      <span className="mt-0.5 block text-sm leading-snug tabular-nums text-(--club-muted)">{lessonCount} pelajaran</span>
+                    </span>
+                    <span aria-hidden="true" className="club-choice-mark absolute end-2.5 top-2.5 grid size-3.5 shrink-0 place-items-center rounded-full sm:size-4 lg:static lg:mt-0.5">
+                      {selected && <Check className="size-2.5 sm:size-3" strokeWidth={3} />}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
 
-                  <button
-                    type="button"
-                    onClick={() => onStartQuiz(ch.id)}
-                    className={`min-h-[48px] px-5 py-2.5 rounded-2xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 shadow-xs ${theme.quizBtn}`}
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    Kuis Tantangan {ch.code}
+        <div id={resultsId} className="mt-5 min-w-0 space-y-7 sm:space-y-9">
+          {chaptersToDisplay.map((chapter) => {
+            const chapterHeading = `${filterId}-${chapter.id}`;
+            const chapterCompleted = chapter.lessons.filter(({ id }) => progress.topics[id].lessonsCompleted > 0).length;
+            const chapterMastery = Math.round(chapter.lessons.reduce((total, { id }) => total + getTopicMasteryPercent(progress.topics[id]), 0) / Math.max(1, chapter.lessons.length));
+
+            return (
+              <section key={chapter.id} aria-labelledby={chapterHeading} className="min-w-0 space-y-3">
+                <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2.5">
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs leading-relaxed tabular-nums text-(--club-muted)">
+                      <span className="club-kicker">{chapter.code}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{chapter.pageRange}</span>
+                    </p>
+                    <h3 id={chapterHeading} className="mt-0.5 font-display text-xl leading-snug font-extrabold sm:text-2xl">{chapter.title}</h3>
+                    <p className="mt-0.5 max-w-prose text-sm leading-relaxed text-(--club-muted)">{chapter.description}</p>
+                    {(chapterCompleted > 0 || chapterMastery > 0) && (
+                      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-sm leading-relaxed tabular-nums text-(--club-teal)">
+                        <span><strong>{chapterCompleted} dari {chapter.lessons.length}</strong> pelajaran selesai</span>
+                        <span>Penguasaan {chapterMastery}%</span>
+                      </p>
+                    )}
+                  </div>
+                  <button type="button" onClick={() => onStartQuiz(chapter.id)} className="club-button-secondary">
+                    <ClipboardCheck className="size-4 shrink-0" aria-hidden="true" /> Kuis {chapter.code}
                   </button>
                 </div>
-
-                {/* Chapter Lessons 2-Column Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {chapterLessons.map((lesson, idx) => {
-                    const perf = progress.topics[lesson.id];
-                    const topicMastery = getTopicMasteryPercent(perf);
-                    const diffInfo = DIFFICULTY_LABELS[perf.difficulty];
-                    const isCompleted = perf.lessonsCompleted > 0;
-                    const isNewLesson = lesson.updateStatus?.label === 'Materi Baru';
-                    const spanFullOnOdd =
-                      idx === chapterLessons.length - 1 && chapterLessons.length % 2 === 1;
-
-                    return (
-                      <article
-                        key={lesson.id}
-                        className={`rounded-3xl bg-white border p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
-                          isNewLesson
-                            ? 'border-sky-200 hover:border-sky-400'
-                            : 'border-slate-200 hover:border-sky-300'
-                        } ${spanFullOnOdd ? 'md:col-span-2' : ''}`}
-                      >
-                        <div className="space-y-3">
-                          {/* Quiet unboxed metadata line */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                              <span className="font-bold text-sky-700">{lesson.code}</span>
-                              <span aria-hidden="true">·</span>
-                              <span className={`font-semibold ${theme.metaTag}`}>{ch.code}</span>
-                              <span aria-hidden="true">·</span>
-                              <span className="font-medium text-slate-600">{lesson.pageRangeLabel}</span>
-                              <span aria-hidden="true">·</span>
-                              <span>{lesson.estimatedMinutes} menit</span>
-                              <span aria-hidden="true">·</span>
-                              <span>Adaptif: {diffInfo.short}</span>
-                            </div>
-                            <div className="flex items-center gap-2.5">
-                              {lesson.updateStatus && (
-                                <span
-                                  title={lesson.updateStatus.note}
-                                  className={`inline-flex items-center gap-1 font-bold ${
-                                    isNewLesson ? 'text-emerald-700' : 'text-amber-700'
-                                  }`}
-                                >
-                                  <Sparkles
-                                    className={`w-3.5 h-3.5 ${
-                                      isNewLesson ? 'text-emerald-500' : 'text-amber-500'
-                                    }`}
-                                  />
-                                  {lesson.updateStatus.label}
-                                </span>
-                              )}
-                              {isCompleted && (
-                                <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                                  <CheckCircle2 className="w-4 h-4" />
-                                  Selesai
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          <h4 className="font-display text-xl font-bold text-slate-900 leading-snug">
-                            {lesson.title}
-                          </h4>
-
-                          <p className="text-sm text-slate-600 leading-relaxed">{lesson.summary}</p>
-                          {lesson.updateStatus && (
-                            <p
-                              className={`text-xs font-medium rounded-xl px-3 py-1.5 leading-snug border ${
-                                isNewLesson
-                                  ? 'text-emerald-950 bg-emerald-50/75 border-emerald-200/80'
-                                  : 'text-amber-900 bg-amber-50/70 border-amber-200/80'
-                              }`}
-                            >
-                              {isNewLesson ? 'Baru:' : 'Pembaruan:'} {lesson.updateStatus.note}
-                            </p>
-                          )}
-
-                          {/* Mastery Progress Bar */}
-                          <div className="space-y-1.5 pt-1">
-                            <div className="flex items-center justify-between text-xs text-slate-600 tabular-nums">
-                              <span>Penguasaan Materi</span>
-                              <span className="font-bold text-slate-900">{topicMastery}%</span>
-                            </div>
-                            <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                              <div
-                                className={`h-full rounded-full transition-all duration-300 ${
-                                  topicMastery >= 80
-                                    ? 'bg-emerald-500'
-                                    : topicMastery >= 40
-                                      ? 'bg-sky-500'
-                                      : 'bg-amber-400'
-                                }`}
-                                style={{ width: `${Math.max(4, topicMastery)}%` }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Action Footer (Tablet-first 50px+ touch targets) */}
-                        <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
-                          <button
-                            type="button"
-                            aria-label={`${isCompleted ? 'Ulangi' : 'Mulai'} ${lesson.title}`}
-                            onClick={() => onStartLesson(lesson.id)}
-                            className="flex-1 min-h-[50px] px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-                          >
-                            {isCompleted ? 'Ulangi Pelajaran' : 'Mulai Pelajaran'}
-                            <ArrowRight className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            type="button"
-                            aria-label={`Kuis ${lesson.title}`}
-                            onClick={() => onStartQuiz(lesson.id)}
-                            className="min-h-[50px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-                          >
-                            <ClipboardCheck className="w-4 h-4 text-sky-700" />
-                            Kuis{perf.bestQuizScore > 0 ? ` (${perf.bestQuizScore}%)` : ''}
-                          </button>
-                        </div>
-                      </article>
-                    );
+                <ol role="list" aria-labelledby={chapterHeading} className="club-index rounded-xl">
+                  {chapter.lessons.map((lesson) => {
+                    const performance = progress.topics[lesson.id];
+                    return <LessonCatalogRow key={lesson.id} lesson={lesson} performance={performance} hasQuizScore={performance.bestQuizScore > 0 || triedQuizzes.has(lesson.id)} onStartLesson={onStartLesson} onStartQuiz={onStartQuiz} />;
                   })}
-                </div>
-              </div>
+                </ol>
+              </section>
             );
           })}
         </div>
       </section>
 
-      {/* Page-by-Page Textbook Guide (Hal. 4 - 59, 75 - 88 & 101 - 109) */}
-      <TextbookPageGuide onStartLesson={onStartLesson} />
+      <section aria-labelledby={supportHeading} className="min-w-0 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-5">
+          <h2 id={supportHeading} tabIndex={-1} className="scroll-my-16 font-display text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl lg:scroll-mt-20">Progres dan alat bantu</h2>
+          <a href={`#${catalogHeading}`} className={sectionLink}>Ke daftar pelajaran <ArrowUp className="size-4 shrink-0" aria-hidden="true" /></a>
+        </div>
+        <ul role="list" className="club-index rounded-xl">
+          <li>
+            <DashboardDisclosure icon={Target} title="Progres belajar" hint={<span className="tabular-nums">Target harian: {progress.todayQuestionsSolved} dari {dailyGoal} soal{progress.todayQuestionsSolved >= dailyGoal && ' · Tercapai'}</span>}>
+              <LearningProgress progress={progress} overallMastery={mastery.overallMasteryPercent} onOpenLeaderboard={onOpenLeaderboard} />
+            </DashboardDisclosure>
+          </li>
+          <li>
+            <DashboardDisclosure icon={Lightbulb} title="Tips belajar harian" hint="Cara singkat untuk mengingat materi.">
+              <LearningTip />
+            </DashboardDisclosure>
+          </li>
+          <li>
+            <DashboardDisclosure icon={Boxes} title="Lab kubus satuan" hint="Susun bilangan dengan papan, batang, dan kubus.">
+              <CubeSandbox />
+            </DashboardDisclosure>
+          </li>
+          <li>
+            <DashboardDisclosure icon={BookOpen} title="Panduan buku per halaman" hint={`Penjelasan dan contoh dari ${ORDERED_TEXTBOOK_PAGES.length} halaman buku.`}>
+              <TextbookPageGuide onStartLesson={onStartLesson} />
+            </DashboardDisclosure>
+          </li>
+        </ul>
+        <p className="text-sm leading-relaxed text-(--club-muted)">Segera hadir: Bahasa Indonesia dan Seni Budaya</p>
+      </section>
     </div>
   );
 }

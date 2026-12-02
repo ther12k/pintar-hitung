@@ -204,7 +204,7 @@ function GroupObjectIcon({
       </svg>
     );
   }
-  return <span className="h-3.5 w-3.5 rounded-full bg-sky-500 inline-block" />;
+  return <span className="club-keep-palette inline-block size-3.5 rounded-full bg-sky-500" />;
 }
 
 export const PatternVisual: React.FC<{
@@ -323,14 +323,14 @@ export const PatternVisual: React.FC<{
             return (
               <div
                 key={`quad-${idx}`}
-                className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white p-3"
+                className="flex min-w-0 flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white p-2"
               >
                 {isMystery ? (
-                  <div className="h-20 w-20 rounded-lg border-2 border-dashed border-amber-400 bg-amber-50 flex items-center justify-center text-2xl font-extrabold text-amber-700">
+                  <div className="flex aspect-square w-full max-w-20 items-center justify-center rounded-lg border-2 border-dashed border-amber-400 bg-amber-50 text-2xl font-extrabold text-amber-700">
                     ?
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-0.5 h-20 w-20 rounded-lg border-2 border-slate-800 bg-slate-800 p-0.5">
+                  <div className="club-keep-palette grid aspect-square w-full max-w-20 grid-cols-2 gap-0.5 rounded-lg border-2 border-slate-800 bg-slate-800 p-0.5">
                     {[0, 1, 2, 3].map((cellIdx) => (
                       <div
                         key={cellIdx}
@@ -363,7 +363,7 @@ export const PatternVisual: React.FC<{
                 className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white p-3"
               >
                 <div
-                  className="grid gap-1"
+                  className="club-keep-palette grid gap-1"
                   style={{ gridTemplateColumns: `repeat(${stage.size}, minmax(0, 1fr))` }}
                 >
                   {Array.from({ length: stage.size * stage.size }).map((_, idx) => {
@@ -421,7 +421,7 @@ export const PatternVisual: React.FC<{
           )}
         </div>
 
-        <div className="flex flex-nowrap items-center justify-start sm:justify-center gap-1 sm:gap-1.5 overflow-x-auto pb-1 pt-1">
+        <div tabIndex={0} role="region" aria-label="Urutan bilangan" className="club-keep-palette flex items-center justify-center-safe gap-1 overflow-x-auto rounded-lg px-1 py-1 focus-visible:outline-2 focus-visible:outline-(--club-berry) sm:gap-1.5">
           {spec.numberSteps.map((step, idx) => {
             const isMystery = step.value === null;
             const tileStyle = isMystery

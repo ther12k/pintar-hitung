@@ -1,0 +1,408 @@
+/* Component CSS can load before index.css; keep Tailwind's layer order intact. */
+@layer theme, base, components, utilities;
+
+/* Nilai asli Tailwind, disalin sebelum tema mengubahnya, agar alat peraga tetap memakai warna buku. */
+@layer theme {
+  :root {
+    --orig-sky-50: var(--color-sky-50);
+    --orig-sky-100: var(--color-sky-100);
+    --orig-sky-200: var(--color-sky-200);
+    --orig-sky-300: var(--color-sky-300);
+    --orig-sky-400: var(--color-sky-400);
+    --orig-sky-500: var(--color-sky-500);
+    --orig-sky-600: var(--color-sky-600);
+    --orig-sky-700: var(--color-sky-700);
+    --orig-sky-800: var(--color-sky-800);
+    --orig-sky-900: var(--color-sky-900);
+    --orig-sky-950: var(--color-sky-950);
+    --orig-emerald-50: var(--color-emerald-50);
+    --orig-emerald-100: var(--color-emerald-100);
+    --orig-emerald-200: var(--color-emerald-200);
+    --orig-emerald-300: var(--color-emerald-300);
+    --orig-emerald-400: var(--color-emerald-400);
+    --orig-emerald-500: var(--color-emerald-500);
+    --orig-emerald-600: var(--color-emerald-600);
+    --orig-emerald-700: var(--color-emerald-700);
+    --orig-emerald-800: var(--color-emerald-800);
+    --orig-emerald-900: var(--color-emerald-900);
+    --orig-emerald-950: var(--color-emerald-950);
+    --orig-indigo-50: var(--color-indigo-50);
+    --orig-indigo-100: var(--color-indigo-100);
+    --orig-indigo-200: var(--color-indigo-200);
+    --orig-indigo-300: var(--color-indigo-300);
+    --orig-indigo-400: var(--color-indigo-400);
+    --orig-indigo-500: var(--color-indigo-500);
+    --orig-indigo-600: var(--color-indigo-600);
+    --orig-indigo-700: var(--color-indigo-700);
+    --orig-indigo-800: var(--color-indigo-800);
+    --orig-indigo-900: var(--color-indigo-900);
+    --orig-indigo-950: var(--color-indigo-950);
+    --orig-slate-50: var(--color-slate-50);
+    --orig-slate-100: var(--color-slate-100);
+    --orig-slate-200: var(--color-slate-200);
+    --orig-slate-300: var(--color-slate-300);
+    --orig-slate-400: var(--color-slate-400);
+    --orig-slate-500: var(--color-slate-500);
+    --orig-slate-600: var(--color-slate-600);
+    --orig-slate-700: var(--color-slate-700);
+    --orig-slate-800: var(--color-slate-800);
+    --orig-slate-900: var(--color-slate-900);
+    --orig-slate-950: var(--color-slate-950);
+  }
+}
+
+/*
+  Satu tema untuk semua mata pelajaran. Kelas util Tailwind (sky, emerald, indigo, slate)
+  tetap dipakai di komponen lama, tetapi warnanya diarahkan ke palet Klub di sini.
+*/
+@layer components {
+  .club-surface {
+    --club-paper: #fffaf2;
+    --club-ink: #302738;
+    --club-berry: #9f1745;
+    --club-teal: #296b63;
+    --club-muted: #65585b;
+    --club-edge: #d2bfaa;
+    --club-line: var(--club-edge);
+    --club-action: var(--club-berry);
+
+    /* sky: aksen utama menjadi warna berry. */
+    --color-sky-50: #fdf2f4;
+    --color-sky-100: #fbe6ea;
+    --color-sky-200: #f5c9d3;
+    --color-sky-300: #eda3b4;
+    --color-sky-400: #e2748f;
+    --color-sky-500: #cf3f64;
+    --color-sky-600: #b81f4f;
+    --color-sky-700: #9f1745;
+    --color-sky-800: #86133a;
+    --color-sky-900: #6b0f30;
+    --color-sky-950: #45091e;
+
+    /* emerald: penanda benar dan aksen kedua menjadi hijau tua yang tenang. */
+    --color-emerald-50: #eef7f3;
+    --color-emerald-100: #d8ede5;
+    --color-emerald-200: #b2dbcc;
+    --color-emerald-300: #7fc3ad;
+    --color-emerald-400: #4ea78e;
+    --color-emerald-500: #2f8f75;
+    --color-emerald-600: #23765f;
+    --color-emerald-700: #296b63;
+    --color-emerald-800: #22564f;
+    --color-emerald-900: #1c453f;
+    --color-emerald-950: #0e2a26;
+
+    /* indigo: warna bab dan lencana menjadi ungu tua yang senada dengan tinta. */
+    --color-indigo-50: #f6f2f8;
+    --color-indigo-100: #ebe3f0;
+    --color-indigo-200: #d8c9e2;
+    --color-indigo-300: #bda7cf;
+    --color-indigo-400: #9d82b8;
+    --color-indigo-500: #7f649f;
+    --color-indigo-600: #665084;
+    --color-indigo-700: #52416c;
+    --color-indigo-800: #423556;
+    --color-indigo-900: #352b46;
+    --color-indigo-950: #221a2f;
+
+    /* slate: abu-abu netral menjadi abu hangat di atas kertas krem. */
+    --color-slate-50: #f8f4ef;
+    --color-slate-100: #f0eae3;
+    --color-slate-200: #e3dacd;
+    --color-slate-300: #d2c7b8;
+    --color-slate-400: #a99e90;
+    --color-slate-500: #71665a;
+    --color-slate-600: #5f554b;
+    --color-slate-700: #4b4138;
+    --color-slate-800: #3a3130;
+    --color-slate-900: #302738;
+    --color-slate-950: #1f1a23;
+
+    color: var(--club-ink);
+    background-color: var(--club-paper);
+    background-image: radial-gradient(#efe3d1 1px, transparent 1.2px);
+    background-size: 22px 22px;
+  }
+
+  /* Alat peraga (kubus nilai tempat, pola) memakai warna yang disebut di soal. */
+  .club-keep-palette {
+    --color-sky-50: var(--orig-sky-50);
+    --color-sky-100: var(--orig-sky-100);
+    --color-sky-200: var(--orig-sky-200);
+    --color-sky-300: var(--orig-sky-300);
+    --color-sky-400: var(--orig-sky-400);
+    --color-sky-500: var(--orig-sky-500);
+    --color-sky-600: var(--orig-sky-600);
+    --color-sky-700: var(--orig-sky-700);
+    --color-sky-800: var(--orig-sky-800);
+    --color-sky-900: var(--orig-sky-900);
+    --color-sky-950: var(--orig-sky-950);
+    --color-emerald-50: var(--orig-emerald-50);
+    --color-emerald-100: var(--orig-emerald-100);
+    --color-emerald-200: var(--orig-emerald-200);
+    --color-emerald-300: var(--orig-emerald-300);
+    --color-emerald-400: var(--orig-emerald-400);
+    --color-emerald-500: var(--orig-emerald-500);
+    --color-emerald-600: var(--orig-emerald-600);
+    --color-emerald-700: var(--orig-emerald-700);
+    --color-emerald-800: var(--orig-emerald-800);
+    --color-emerald-900: var(--orig-emerald-900);
+    --color-emerald-950: var(--orig-emerald-950);
+    --color-indigo-50: var(--orig-indigo-50);
+    --color-indigo-100: var(--orig-indigo-100);
+    --color-indigo-200: var(--orig-indigo-200);
+    --color-indigo-300: var(--orig-indigo-300);
+    --color-indigo-400: var(--orig-indigo-400);
+    --color-indigo-500: var(--orig-indigo-500);
+    --color-indigo-600: var(--orig-indigo-600);
+    --color-indigo-700: var(--orig-indigo-700);
+    --color-indigo-800: var(--orig-indigo-800);
+    --color-indigo-900: var(--orig-indigo-900);
+    --color-indigo-950: var(--orig-indigo-950);
+    --color-slate-50: var(--orig-slate-50);
+    --color-slate-100: var(--orig-slate-100);
+    --color-slate-200: var(--orig-slate-200);
+    --color-slate-300: var(--orig-slate-300);
+    --color-slate-400: var(--orig-slate-400);
+    --color-slate-500: var(--orig-slate-500);
+    --color-slate-600: var(--orig-slate-600);
+    --color-slate-700: var(--orig-slate-700);
+    --color-slate-800: var(--orig-slate-800);
+    --color-slate-900: var(--orig-slate-900);
+    --color-slate-950: var(--orig-slate-950);
+  }
+
+  .club-chrome {
+    border-color: var(--club-edge);
+    background: #fffdf8;
+  }
+
+  .club-subject-link {
+    border: 1px solid transparent;
+    color: var(--club-muted);
+  }
+
+  .club-subject-link[aria-current='page'] {
+    border-color: #e6c5c1;
+    background: #fbebe6;
+    box-shadow: inset 0 -2px 0 var(--club-berry);
+    color: var(--club-berry);
+  }
+
+  .club-steps {
+    display: grid;
+    grid-template-columns: repeat(var(--lesson-steps), minmax(0, 1fr));
+    gap: 0.375rem;
+    padding: 0.375rem;
+    border: 1px solid var(--club-edge);
+    border-radius: 1rem;
+    background: #fff;
+  }
+
+  .club-step {
+    display: flex;
+    min-width: 0;
+    min-height: 3rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.375rem 0.25rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .club-step[aria-current='step'] {
+    background: var(--club-action);
+    color: #fff;
+  }
+
+  @media (min-width: 40rem) {
+    .club-step {
+      flex-direction: row;
+      gap: 0.5rem;
+    }
+  }
+
+  .club-card {
+    border: 1px solid var(--club-edge);
+    border-radius: 1rem;
+    background: #fff;
+  }
+
+  .club-imprint {
+    animation: club-imprint 220ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .club-button {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    border-radius: .75rem;
+    padding: .625rem 1.25rem;
+    background: var(--club-berry);
+    color: #fff;
+    font-size: .875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .club-button-secondary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    border: 1px solid var(--club-edge);
+    border-radius: .75rem;
+    padding: .5rem 1rem;
+    background: #fff;
+    color: var(--club-ink);
+    font-size: .875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Kartu pos: kartu bergaris udara yang dipakai di semua pelajaran. */
+  .club-postcard {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border: 1px solid var(--club-edge);
+    border-radius: 1rem;
+    background: radial-gradient(ellipse at 87% 75%, #f5e9d2, transparent 57%), var(--club-paper);
+    box-shadow: 0 3px 0 -1px #f2e7d4, 0 4px 0 -1px var(--club-edge);
+  }
+
+  .club-postcard::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 5px;
+    background: repeating-linear-gradient(125deg, var(--club-berry) 0 11px, var(--club-paper) 11px 22px, var(--club-teal) 22px 33px, var(--club-paper) 33px 44px);
+  }
+
+  .club-kicker {
+    color: var(--club-teal);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .club-swash {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    color: var(--club-berry);
+  }
+
+  .club-swash::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0.02em;
+    height: 0.1em;
+    border-radius: 65% 20% 80% 25%;
+    background: #e9b967;
+    transform: rotate(-2deg);
+  }
+
+  .club-next {
+    border: 1px solid #801138;
+    background: var(--club-berry);
+    color: var(--club-paper);
+    box-shadow: 0 2px 0 #721032;
+    cursor: pointer;
+  }
+
+  /* Pemilih tema */
+  .club-topic-card {
+    border: 1px solid var(--club-edge);
+    background: var(--club-paper);
+  }
+
+  .club-choice-mark {
+    border: 1.5px solid #8c776e;
+  }
+
+  .club-choice:checked + .club-topic-card {
+    border-color: var(--club-berry);
+    background: #fbebe6;
+    box-shadow: inset 0 -2px 0 var(--club-berry);
+  }
+
+  .club-choice:checked + .club-topic-card .club-choice-mark {
+    border-color: var(--club-berry);
+    background: var(--club-berry);
+    color: var(--club-paper);
+  }
+
+  /* Daftar pelajaran */
+  .club-index {
+    border: 1px solid var(--club-edge);
+    background: var(--club-paper);
+  }
+
+  .club-index > li + li {
+    border-block-start: 1px dashed var(--club-edge);
+  }
+
+  .club-lesson {
+    cursor: pointer;
+  }
+
+  .club-number {
+    border: 1px solid #d6bd8b;
+    background: #f8ebcb;
+    color: #655031;
+  }
+
+  .club-surface :is(a, button, summary):focus-visible,
+  .club-choice:focus-visible + .club-topic-card {
+    outline: 3px solid var(--club-berry);
+    outline-offset: 3px;
+  }
+
+  /* Judul hanya menerima fokus saat pindah layar; tidak perlu bingkai. */
+  .club-surface .club-heading:focus-visible {
+    outline: none;
+  }
+
+  @media (hover: hover) {
+    .club-next:hover { background: #83133a; }
+    .club-button:not(:disabled):hover { background: #86133a; }
+    .club-button-secondary:not(:disabled):hover { border-color: var(--club-berry); color: var(--club-berry); }
+    .club-choice:not(:checked) + .club-topic-card:hover { border-color: var(--club-teal); }
+    .club-lesson:hover { background: #f9efdf; }
+    .club-subject-link:not([aria-current]):hover,
+    .club-step:not([aria-current]):hover { background: #f9efdf; color: var(--club-ink); }
+  }
+
+  @media (forced-colors: active) {
+    .club-choice:checked + .club-topic-card,
+    .club-subject-link[aria-current],
+    .club-step[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+    .club-surface :is(a, button, summary):focus-visible,
+    .club-choice:focus-visible + .club-topic-card { outline-color: Highlight; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .club-imprint { animation: none; }
+  }
+}
+
+@keyframes club-imprint {
+  from { opacity: 0; transform: scale(1.3) rotate(-10deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}

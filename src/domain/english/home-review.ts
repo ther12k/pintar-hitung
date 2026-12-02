@@ -97,11 +97,11 @@ export const HOME_REVIEW_LESSONS: EnglishLesson[] = [
       },
     ],
   },
-  // Hlm. 77: lengkapi kegiatan di rumah dan jawab pertanyaan siapa, apa, dan di mana.
+  // Hlm. 77: lengkapi kalimat tentang pekerjaan rumah dan jawab pertanyaan siapa, apa, dan di mana.
   {
-    id: 'english-getting-ready-for-christmas',
-    title: 'Getting Ready for Christmas',
-    summary: 'Lengkapi kalimat tentang kegiatan saat keluarga dalam cerita menyiapkan rumah untuk Natal.',
+    id: 'english-getting-the-house-ready',
+    title: 'Getting the House Ready',
+    summary: 'Lengkapi kalimat tentang pekerjaan rumah, lalu jawab siapa mengerjakan apa dan di mana.',
     phrases: [
       {
         title: 'Pilih kata kerja sesuai kegiatan',
@@ -114,22 +114,22 @@ export const HOME_REVIEW_LESSONS: EnglishLesson[] = [
         ],
       },
       {
-        title: 'Ceritakan persiapan Natal',
+        title: 'Ceritakan pekerjaan di rumah',
         entries: [
-          { english: 'We are getting ready for Christmas.', indonesian: 'Kami sedang bersiap untuk Natal.' },
-          { english: 'I am putting up lights.', indonesian: 'Aku sedang memasang lampu hias.' },
-          { english: 'She is decorating the Christmas tree.', indonesian: 'Dia sedang menghias pohon Natal. (perempuan)' },
+          { english: 'We are putting up decorations on the Christmas tree.', indonesian: 'Kami sedang memasang hiasan di pohon Natal.' },
+          { english: 'My sister is decorating the house with lights.', indonesian: 'Kakak perempuanku sedang menghias rumah dengan lampu hias.' },
+          { english: 'Who is washing the dishes in the kitchen?', indonesian: 'Siapa yang sedang mencuci piring di dapur?' },
           { english: 'Who is arranging the chairs?', indonesian: 'Siapa yang sedang menata kursi?' },
           { english: 'Where is your brother mopping the floor?', indonesian: 'Di mana saudara laki-lakimu sedang mengepel lantai?' },
         ],
       },
     ],
     dialogue: [
-      { speaker: 'Host', before: 'What are you doing to get ready for Christmas?' },
+      { speaker: 'Host', before: 'What are you doing at home today?' },
       {
         speaker: 'Guest',
         before: 'I am ',
-        blank: { label: 'Kegiatan tokoh tamu saat bersiap untuk Natal', example: 'putting up lights' },
+        blank: { label: 'Kegiatan tokoh tamu di rumah hari ini', example: 'putting up lights' },
         after: '. What is your brother doing?',
       },
       {
@@ -138,39 +138,39 @@ export const HOME_REVIEW_LESSONS: EnglishLesson[] = [
         blank: { label: 'Kegiatan saudara laki-laki di ruang keluarga', example: 'arranging the chairs' },
         after: ' in the living room.',
       },
-      { speaker: 'Guest', before: 'My sister is decorating the Christmas tree.' },
+      { speaker: 'Guest', before: 'My sister is decorating the house with lights.' },
     ],
     quiz: [
       {
-        id: 'english-getting-ready-for-christmas-arranging',
+        id: 'english-getting-the-house-ready-arranging',
         prompt: 'Bayu sedang menata kursi. Lengkapi kalimat: Bayu is … the chairs.',
         options: ['wiping', 'arranging', 'mopping'],
         correctAnswer: 'arranging',
         explanation: 'Arranging berarti menata. Arranging the chairs berarti menata kursi.',
       },
       {
-        id: 'english-getting-ready-for-christmas-putting',
+        id: 'english-getting-the-house-ready-putting',
         prompt: 'Tokohmu memasang lampu hias. Lengkapi kalimat: I am … lights.',
         options: ['mopping', 'dusting', 'putting up'],
         correctAnswer: 'putting up',
         explanation: 'Putting up berarti memasang dalam kalimat ini. Putting up lights berarti memasang lampu hias.',
       },
       {
-        id: 'english-getting-ready-for-christmas-dusting',
+        id: 'english-getting-the-house-ready-dusting',
         prompt: 'Sinta membersihkan debu dari perabot dengan kemoceng. Apa yang sedang dilakukannya?',
         options: ['She is dusting the furniture.', 'She is wiping the windows.', 'She is mopping the floor.'],
         correctAnswer: 'She is dusting the furniture.',
         explanation: 'Dusting the furniture berarti membersihkan debu dari perabot. Mopping berarti mengepel.',
       },
       {
-        id: 'english-getting-ready-for-christmas-who',
+        id: 'english-getting-the-house-ready-who',
         prompt: 'Baca: “Rafi is cleaning the bathroom. Sinta is washing the dishes.” Who is cleaning the bathroom?',
         options: ['Sinta', 'Rafi', 'Both Rafi and Sinta'],
         correctAnswer: 'Rafi',
         explanation: 'Who berarti siapa. Nama di depan is cleaning the bathroom adalah Rafi.',
       },
       {
-        id: 'english-getting-ready-for-christmas-where',
+        id: 'english-getting-the-house-ready-where',
         prompt: 'Baca: “Sinta is hanging the clothes to dry in the backyard.” Di mana Sinta menjemur pakaian?',
         options: ['in the bathroom', 'in the living room', 'in the backyard'],
         correctAnswer: 'in the backyard',

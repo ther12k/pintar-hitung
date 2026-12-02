@@ -51,7 +51,7 @@ export function useEnglishSpeech() {
     else speak(key, lines);
   }, [speaking, speak, stop]);
 
-  return { supported, speaking, toggle };
+  return { supported, speaking, toggle, stop };
 }
 
 export type EnglishSpeech = ReturnType<typeof useEnglishSpeech>;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -42,6 +42,10 @@ export function QuestionCard({
   const [status, setStatus] = useState<'idle' | 'correct' | 'wrong'>('idle');
   const [attemptsOnThisQuestion, setAttemptsOnThisQuestion] = useState<number>(0);
   const [hasReported, setHasReported] = useState<boolean>(false);
+  const answerGroup = useId();
+  const prompt = useRef<HTMLHeadingElement>(null);
+  const nextButton = useRef<HTMLButtonElement>(null);
+  const previousQuestionId = useRef(question.id);
 
   // Reset local state whenever question changes
   useEffect(() => {
@@ -52,7 +56,15 @@ export function QuestionCard({
     setStatus('idle');
     setAttemptsOnThisQuestion(0);
     setHasReported(false);
+    if (previousQuestionId.current !== question.id) {
+      previousQuestionId.current = question.id;
+      prompt.current?.focus();
+    }
   }, [question.id]);
+
+  useEffect(() => {
+    if (status === 'correct') nextButton.current?.focus();
+  }, [status]);
 
   const isDigitInputMode =
     question.kind === 'write-number-digits' ||
@@ -137,7 +149,7 @@ export function QuestionCard({
   const diffInfo = DIFFICULTY_LABELS[question.difficulty];
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 space-y-6 shadow-xs">
+    <div className="club-card min-w-0 space-y-6 p-4 sm:p-7">
       {/* Clean unboxed metadata header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="flex items-center gap-2 text-sm text-slate-600 tabular-nums">
@@ -163,7 +175,7 @@ export function QuestionCard({
         {question.contextNote && (
           <p className="text-sm text-slate-500">{question.contextNote}</p>
         )}
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+        <h2 ref={prompt} tabIndex={-1} className="club-heading scroll-mt-4 font-display text-xl leading-snug font-bold sm:text-2xl">
           {question.prompt}
         </h2>
       </div>
@@ -914,21 +926,15 @@ export function QuestionCard({
                 '=': 'Sama dengan (=)',
               };
               return (
-                <button
-                  key={option}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  disabled={status === 'correct'}
-                  onClick={() => handleSelectOption(option)}
-                  className={`min-h-[64px] p-4 rounded-2xl border-2 text-left flex items-center gap-3.5 transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${btnStyle}`}
-                >
+                <label key={option} className={`flex min-h-14 min-w-0 items-center gap-3 rounded-xl border-2 p-3 text-left has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--club-berry) ${status === 'correct' ? 'cursor-default' : 'cursor-pointer'} ${btnStyle}`}>
+                  <input type="radio" name={answerGroup} value={option} checked={isSelected} disabled={status === 'correct'} onChange={() => handleSelectOption(option)} className="sr-only" />
                   <span
-                    className={`w-9 h-9 rounded-xl font-display font-bold text-sm flex items-center justify-center shrink-0 ${
+                    aria-hidden="true"
+                    className={`grid size-8 shrink-0 place-items-center rounded-lg font-display text-sm font-bold ${
                       isCorrectChoice
                         ? 'bg-emerald-600 text-white'
                         : isWrongChoice
-                          ? 'bg-rose-500 text-white'
+                          ? 'bg-rose-700 text-white'
                           : isSelected
                             ? 'bg-sky-600 text-white'
                             : 'bg-slate-100 text-slate-700'
@@ -936,12 +942,12 @@ export function QuestionCard({
                   >
                     {letter}
                   </span>
-                  <span className="text-base font-semibold leading-snug tabular-nums">
+                  <span className="min-w-0 text-base leading-snug font-semibold tabular-nums wrap-anywhere">
                     {question.kind === 'compare-symbol' && compareTextHelper[option]
                       ? compareTextHelper[option]
                       : option}
                   </span>
-                </button>
+                </label>
               );
             })}
           </div>
@@ -1080,13 +1086,8 @@ export function QuestionCard({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onNext}
-            className="min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0"
-          >
-            {nextLabel}
-            <ArrowRight className="w-4 h-4" />
+          <button ref={nextButton} type="button" onClick={onNext} className="club-button shrink-0">
+            {nextLabel} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
           </button>
         </motion.div>
       )}

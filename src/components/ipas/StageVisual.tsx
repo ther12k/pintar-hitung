@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, SVGProps } from 'react';
 import type { IpasVisual } from '../../domain/ipas/curriculum';
 
 const ink = '#184c40';
@@ -66,6 +66,8 @@ const artwork: Record<IpasVisual, ReactNode> = {
   cricket: <Cricket adult />,
 };
 
-export function StageVisual({ visual, className }: { visual: IpasVisual; className?: string }) {
-  return <svg viewBox="0 0 120 80" className={className} aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">{artwork[visual]}</svg>;
+type StageVisualProps = { visual: IpasVisual } & Pick<SVGProps<SVGSVGElement>, 'className' | 'x' | 'y' | 'width' | 'height'>;
+
+export function StageVisual({ visual, ...layout }: StageVisualProps) {
+  return <svg viewBox="0 0 120 80" {...layout} aria-hidden="true" focusable="false" strokeLinecap="round" strokeLinejoin="round">{artwork[visual]}</svg>;
 }

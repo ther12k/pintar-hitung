@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CelebrationOverlay } from './components/CelebrationOverlay';
 import { EnglishWorkspace } from './components/EnglishWorkspace';
 import { HomeDashboard } from './components/HomeDashboard';
@@ -8,6 +8,7 @@ import { LessonWorkspace } from './components/LessonWorkspace';
 import { ParentDashboard } from './components/ParentDashboard';
 import { QuizCenter } from './components/QuizCenter';
 import { TopNav } from './components/TopNav';
+import { SubjectNav } from './components/ui/SubjectNav';
 import {
   appendActivityLog,
   applyQuizRecordsToTopics,
@@ -37,13 +38,31 @@ function getLocationSubject(): ActiveSubjectId {
   return subject === 'ipas' || subject === 'bahasa-inggris' ? subject : 'matematika';
 }
 
+const subjectTitles: Record<ActiveSubjectId, string> = {
+  matematika: 'Matematika',
+  ipas: 'Jelajah IPAS',
+  'bahasa-inggris': 'Bahasa Inggris',
+};
+
+function getSubjectHref(subject: ActiveSubjectId): string {
+  const url = new URL(window.location.href);
+  if (subject === 'matematika') url.searchParams.delete('subject');
+  else url.searchParams.set('subject', subject);
+  url.searchParams.delete('autostart');
+  return `${url.pathname}${url.search}`;
+}
+
 export default function App() {
   const [activeSubject, setActiveSubject] = useState(getLocationSubject);
   const [progress, setProgress] = useState<StudentProgressState>(() => loadProgressState());
   const [activeView, setActiveView] = useState<AppView>('belajar');
   const [activeLessonId, setActiveLessonId] = useState<LessonId>('kubus-nilai-tempat');
+  const [selectedChapter, setSelectedChapter] = useState<ChapterId | 'all'>(() =>
+    LESSONS.find((lesson) => progress.topics[lesson.id].lessonsCompleted === 0)?.chapter ?? 'bab-1',
+  );
   const [pendingQuizTarget, setPendingQuizTarget] = useState<LessonId | ChapterId | null>(null);
   const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
+  const pendingFocus = useRef<'heading' | 'lesson-button' | null>(null);
 
   useEffect(() => {
     saveProgressState(progress);
@@ -64,24 +83,31 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (activeSubject !== 'bahasa-inggris') return;
-    const previousTitle = document.title;
-    document.title = 'Bahasa Inggris — PintarHitung';
-    return () => {
-      document.title = previousTitle;
-    };
+    document.title = `${subjectTitles[activeSubject]} — PintarHitung`;
   }, [activeSubject]);
 
-  const handleSwitchSubject = (subject: ActiveSubjectId) => {
-    const url = new URL(window.location.href);
-    if (subject === 'matematika') {
-      url.searchParams.delete('subject');
-      setActiveView('belajar');
-    } else {
-      url.searchParams.set('subject', subject);
+  useEffect(() => {
+    const target = pendingFocus.current;
+    if (!target) return;
+    pendingFocus.current = null;
+    if (target === 'lesson-button') {
+      const lessonButton = document.getElementById(`math-open-${activeLessonId}`);
+      if (lessonButton) {
+        lessonButton.focus({ preventScroll: true });
+        lessonButton.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        return;
+      }
     }
+    const main = document.getElementById('main-content');
+    (main?.querySelector<HTMLElement>('h1[tabindex="-1"]') ?? main)?.focus({ preventScroll: true });
+  }, [activeSubject, activeView, activeLessonId]);
 
-    window.history.pushState(window.history.state, '', url);
+  const handleSwitchSubject = (subject: ActiveSubjectId) => {
+    if (subject === activeSubject) return;
+    pendingFocus.current = 'heading';
+    if (subject === 'matematika') setActiveView('belajar');
+
+    window.history.pushState(window.history.state, '', getSubjectHref(subject));
     setActiveSubject(subject);
     window.scrollTo(0, 0);
   };
@@ -106,27 +132,21 @@ export default function App() {
     setCelebration(null);
   }, []);
 
-  const handleNavigate = (view: AppView) => {
+  const handleNavigate = (view: AppView, focus: 'heading' | 'lesson-button' = 'heading') => {
+    if (view !== activeView) pendingFocus.current = focus;
     setActiveView(view);
     window.scrollTo(0, 0);
   };
 
   const handleStartLesson = (lessonId: LessonId) => {
+    if (selectedChapter !== 'all') setSelectedChapter(getLessonById(lessonId).chapter);
     setActiveLessonId(lessonId);
-    setActiveView('pelajaran');
-    window.scrollTo(0, 0);
+    handleNavigate('pelajaran');
   };
 
   const handleStartQuiz = (target: LessonId | ChapterId) => {
     setPendingQuizTarget(target);
-    setActiveView('kuis');
-    window.scrollTo(0, 0);
-  };
-
-  const handleQuickStart = () => {
-    const nextLesson =
-      LESSONS.find((l) => progress.topics[l.id].lessonsCompleted === 0) ?? LESSONS[0];
-    handleStartLesson(nextLesson.id);
+    handleNavigate('kuis');
   };
 
   const handleRecordPracticeAnswer = (params: {
@@ -311,86 +331,72 @@ export default function App() {
     setCelebration(null);
   };
 
-  if (activeSubject === 'ipas') {
-    return <IpasWorkspace studentName={progress.profile.name} onExit={() => handleSwitchSubject('matematika')} />;
-  }
-
-  if (activeSubject === 'bahasa-inggris') {
-    return (
-      <EnglishWorkspace studentName={progress.profile.name} onExit={() => handleSwitchSubject('matematika')} />
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      <TopNav
-        activeView={activeView}
-        onNavigate={handleNavigate}
-        studentName={progress.profile.name}
-        xp={progress.xp}
-        stars={progress.stars}
-        onQuickStartLesson={handleQuickStart}
-      />
+    <div className={`club-surface flex min-h-screen flex-col text-slate-900 ${activeSubject === 'matematika' ? 'club-math' : ''}`}>
+      <SubjectNav active={activeSubject} getHref={getSubjectHref} onSelect={handleSwitchSubject} />
+      {activeSubject === 'ipas' ? (
+        <IpasWorkspace studentName={progress.profile.name} />
+      ) : activeSubject === 'bahasa-inggris' ? (
+        <EnglishWorkspace studentName={progress.profile.name} />
+      ) : (
+        <>
+          <TopNav activeView={activeView} onNavigate={handleNavigate} />
+          <CelebrationOverlay celebration={celebration} onDismiss={handleDismissCelebration} />
 
-      <CelebrationOverlay celebration={celebration} onDismiss={handleDismissCelebration} />
+          <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-12 sm:px-6 sm:pt-7">
+            {activeView === 'belajar' && (
+              <HomeDashboard
+                progress={progress}
+                selectedChapter={selectedChapter}
+                onChapterChange={setSelectedChapter}
+                onStartLesson={handleStartLesson}
+                onStartQuiz={handleStartQuiz}
+                onOpenLeaderboard={() => handleNavigate('peringkat')}
+              />
+            )}
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-24 lg:pb-12">
-        {activeView === 'belajar' && (
-          <HomeDashboard
-            progress={progress}
-            onStartLesson={handleStartLesson}
-            onStartQuiz={handleStartQuiz}
-            onOpenLeaderboard={() => handleNavigate('peringkat')}
-            onOpenSubject={handleSwitchSubject}
-          />
-        )}
+            {activeView === 'pelajaran' && (
+              <LessonWorkspace
+                key={activeLessonId}
+                lessonId={activeLessonId}
+                progress={progress}
+                onBack={() => handleNavigate('belajar', 'lesson-button')}
+                onRecordPracticeAnswer={handleRecordPracticeAnswer}
+                onCompleteLesson={handleCompleteLesson}
+                onLaunchLessonQuiz={handleStartQuiz}
+              />
+            )}
 
-        {activeView === 'pelajaran' && (
-          <LessonWorkspace
-            lessonId={activeLessonId}
-            progress={progress}
-            onBack={() => handleNavigate('belajar')}
-            onRecordPracticeAnswer={handleRecordPracticeAnswer}
-            onCompleteLesson={handleCompleteLesson}
-            onLaunchLessonQuiz={(id) => handleStartQuiz(id)}
-          />
-        )}
+            {activeView === 'kuis' && (
+              <QuizCenter
+                progress={progress}
+                initialTarget={pendingQuizTarget}
+                onClearInitialTarget={() => setPendingQuizTarget(null)}
+                onCompleteQuiz={handleCompleteQuiz}
+                onOpenLeaderboard={() => handleNavigate('peringkat')}
+              />
+            )}
 
-        {activeView === 'kuis' && (
-          <QuizCenter
-            progress={progress}
-            initialTarget={pendingQuizTarget}
-            onClearInitialTarget={() => setPendingQuizTarget(null)}
-            onCompleteQuiz={handleCompleteQuiz}
-            onOpenLeaderboard={() => handleNavigate('peringkat')}
-          />
-        )}
+            {activeView === 'peringkat' && <LeaderboardView progress={progress} onUpdateProfile={handleUpdateProfile} />}
 
-        {activeView === 'peringkat' && (
-          <LeaderboardView
-            progress={progress}
-            onUpdateProfile={handleUpdateProfile}
-          />
-        )}
+            {activeView === 'orang-tua' && (
+              <ParentDashboard
+                progress={progress}
+                onSetTopicDifficulty={handleSetTopicDifficulty}
+                onUpdateDailyGoal={(goal) => handleUpdateProfile({ dailyGoalQuestions: goal })}
+                onResetAllProgress={handleResetAll}
+              />
+            )}
+          </main>
 
-        {activeView === 'orang-tua' && (
-          <ParentDashboard
-            progress={progress}
-            onSetTopicDifficulty={handleSetTopicDifficulty}
-            onUpdateDailyGoal={(goal) => handleUpdateProfile({ dailyGoalQuestions: goal })}
-            onResetAllProgress={handleResetAll}
-          />
-        )}
-      </main>
-
-      <footer className="hidden lg:block border-t border-slate-200 bg-white">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between text-xs text-slate-500">
-          <span>
-            PintarHitung · Matematika SD/MI Kelas III — Bab 1: Bilangan Cacah 1.000, Bab 2: Pola Gambar &amp; Bilangan, Bab 3: Operasi Hitung Ratusan
-          </span>
-          <span>Data belajar tersimpan otomatis di perangkat ini</span>
-        </div>
-      </footer>
+          <footer className="club-chrome hidden border-t lg:block">
+            <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-6 py-4 text-xs text-(--club-muted)">
+              <span>PintarHitung · Matematika kelas 3</span>
+              <span>Data belajar Matematika tersimpan di perangkat ini.</span>
+            </div>
+          </footer>
+        </>
+      )}
     </div>
   );
 }

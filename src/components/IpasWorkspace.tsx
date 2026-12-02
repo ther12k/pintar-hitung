@@ -1,36 +1,45 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Eye, FlaskConical, ListChecks, MessageCircle, Sprout } from 'lucide-react';
-import { IPAS_CHAPTERS, IPAS_LESSONS, type IpasLesson, type ObservationGroup } from '../domain/ipas/curriculum';
-import { loadIpasProgress, recordIpasQuiz, saveIpasProgress, type IpasProgress } from '../domain/ipas/progress';
-import { ipasAction, ipasSecondaryAction, IpasQuiz, PracticeActivity } from './ipas/Activities';
+import { ArrowLeft, ArrowRight, BookOpen, Eye, FlaskConical, ListChecks, MessageCircle } from 'lucide-react';
+import { IPAS_LESSONS, type IpasLesson, type IpasVisual, type ObservationGroup } from '../domain/ipas/curriculum';
+import { loadIpasProgress, recordIpasQuiz, saveIpasProgress, type IpasProgress, type IpasQuizRecord } from '../domain/ipas/progress';
+import { IpasQuiz, PracticeActivity } from './ipas/Activities';
+import { IpasCatalog, ipasLessonButtonId } from './ipas/Catalog';
+import { focusInView } from './ipas/focus';
+import { IpasAnimalStamp } from './ipas/PostcardArt';
 import { StageVisual } from './ipas/StageVisual';
+import { LessonSteps } from './ui/LessonSteps';
 
 const lessonSteps = [
-  { id: 'observe', label: 'Amati', icon: Eye },
-  { id: 'practice', label: 'Coba dan jelaskan', icon: FlaskConical },
-  { id: 'quiz', label: 'Cek paham', icon: ListChecks },
+  { id: 'observe', label: 'Amati', short: 'Amati', icon: Eye },
+  { id: 'practice', label: 'Coba dan jelaskan', short: 'Coba', icon: FlaskConical },
+  { id: 'quiz', label: 'Cek paham', short: 'Kuis', icon: ListChecks },
 ] as const;
 
 type LessonStep = typeof lessonSteps[number]['id'];
+const sectionTitleStyle = 'club-heading scroll-mt-5 text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl';
 
 function ObservationCards({ group }: { group: ObservationGroup }) {
   const isSequence = group.layout === 'sequence';
   const CardList = isSequence ? 'ol' : 'ul';
-  const columns = group.cards.length >= 5 ? 'sm:grid-cols-2 lg:grid-cols-5' : group.cards.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : group.cards.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
+  const columns = group.cards.length >= 5 ? 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5'
+    : group.cards.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4'
+    : group.cards.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
 
   return (
-    <div>
-      <h3 className="mb-3 text-lg font-extrabold text-slate-900">{group.title}</h3>
-      <CardList className={`grid gap-3 ${columns}`}>
+    <div className="space-y-3">
+      <h3 className="text-xl leading-tight font-extrabold">{group.title}</h3>
+      <CardList role="list" className={`grid gap-3 ${columns}`}>
         {group.cards.map((card, index) => (
-          <li key={card.id} className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-white p-3 sm:flex-col sm:p-4">
-            <div className="relative grid h-16 w-[4.5rem] shrink-0 place-items-center rounded-xl bg-emerald-50 sm:h-24 sm:w-full">
-              {isSequence && <span className="absolute left-1 top-1 rounded-md bg-white px-1.5 py-0.5 font-mono text-xs font-bold text-emerald-900" aria-hidden="true">{index + 1}</span>}
-              <StageVisual visual={card.visual} className="h-full w-full max-w-36" />
+          <li key={card.id} className="club-card flex min-w-0 items-start gap-3 p-3 sm:flex-col sm:p-4">
+            <div className="grid min-h-16 w-16 shrink-0 place-items-center rounded-xl bg-slate-50 sm:h-24 sm:w-full">
+              <StageVisual visual={card.visual} className="h-auto w-full max-w-36" />
             </div>
-            <div>
-              <h4 className="font-bold leading-snug text-slate-900">{card.title}</h4>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">{card.detail}</p>
+            <div className="min-w-0">
+              <h4 className="flex items-start gap-2 text-base leading-snug font-extrabold">
+                {isSequence && <span className="club-number grid size-6 shrink-0 place-items-center rounded-md font-mono text-xs font-bold tabular-nums"><span className="sr-only">Tahap </span>{index + 1}</span>}
+                <span>{card.title}</span>
+              </h4>
+              <p className="mt-1 text-sm leading-relaxed text-slate-700">{card.detail}</p>
             </div>
           </li>
         ))}
@@ -39,162 +48,120 @@ function ObservationCards({ group }: { group: ObservationGroup }) {
   );
 }
 
-function IpasLessonPanel({ lesson, onComplete, onClose }: { lesson: IpasLesson; onComplete: (correct: number) => void; onClose: () => void }) {
+function IpasLessonPanel({ lesson, visual, record, onComplete, onClose }: {
+  lesson: IpasLesson;
+  visual: IpasVisual;
+  record?: IpasQuizRecord;
+  onComplete: (correct: number) => void;
+  onClose: () => void;
+}) {
   const [step, setStep] = useState<LessonStep>('observe');
+  const [practiceDone, setPracticeDone] = useState(false);
   const sectionTitle = useRef<HTMLHeadingElement>(null);
-  const firstRender = useRef(true);
+  const moveFocus = useRef(false);
+
+  function changeStep(next: LessonStep) {
+    if (next === step) return;
+    moveFocus.current = true;
+    setStep(next);
+  }
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    sectionTitle.current?.focus();
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    focusInView(sectionTitle.current);
   }, [step]);
 
   return (
-    <div className="space-y-6">
-      <nav aria-label="Tahap pelajaran" className="grid grid-cols-3 gap-2 rounded-2xl border border-emerald-100 bg-white p-2">
-        {lessonSteps.map(({ id, label, icon: Icon }, index) => (
-          <button key={id} type="button" aria-current={step === id ? 'step' : undefined} onClick={() => setStep(id)}
-            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-xs font-extrabold sm:flex-row sm:gap-2 sm:text-sm ${step === id ? 'bg-emerald-800 text-white' : 'text-emerald-950 hover:bg-emerald-50'}`}>
-            <Icon className="size-4 shrink-0" aria-hidden="true" /> <span>{index + 1}. {label}</span>
-          </button>
-        ))}
-      </nav>
+    <div className="space-y-5 sm:space-y-6">
+      <LessonSteps steps={lessonSteps} active={step} onChange={changeStep} />
 
-      {step === 'observe' && (
-        <section className="space-y-5" aria-labelledby="ipas-step-heading">
-          <h2 id="ipas-step-heading" ref={sectionTitle} tabIndex={-1} className="scroll-mt-6 text-2xl font-extrabold text-emerald-950">Amati dan bandingkan</h2>
-          {lesson.observations.map((group) => <ObservationCards key={group.title} group={group} />)}
-          <button type="button" className={ipasAction} onClick={() => setStep('practice')}>Mulai kegiatan <ArrowRight className="size-4" aria-hidden="true" /></button>
-        </section>
-      )}
+      {/* Keep the in-progress activity and quiz mounted while the learner refers back to Amati. */}
+      <section hidden={step !== 'observe'} className="space-y-5 sm:space-y-6" aria-labelledby="ipas-observe-heading">
+        <h2 id="ipas-observe-heading" ref={step === 'observe' ? sectionTitle : undefined} tabIndex={-1} className={sectionTitleStyle}>Amati dan bandingkan</h2>
+        {lesson.observations.map((group) => <ObservationCards key={group.title} group={group} />)}
+        <button type="button" className="club-button" onClick={() => changeStep('practice')}>Mulai kegiatan <ArrowRight className="size-4 shrink-0" aria-hidden="true" /></button>
+      </section>
 
-      {step === 'practice' && (
-        <section className="space-y-5 rounded-2xl border border-emerald-100 bg-white p-4 sm:p-6" aria-labelledby="ipas-step-heading">
-          <h2 id="ipas-step-heading" ref={sectionTitle} tabIndex={-1} className="scroll-mt-6 text-2xl font-extrabold text-emerald-950">{lesson.activity.title}</h2>
-          <PracticeActivity activity={lesson.activity} />
-          <aside className="flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-            <MessageCircle className="mt-0.5 size-5 shrink-0 text-emerald-800" aria-hidden="true" />
-            <div>
-              <h3 className="font-bold text-emerald-950">Ceritakan dengan kata-katamu</h3>
-              <p className="mt-1 text-sm leading-relaxed text-slate-700">{lesson.reflection}</p>
-            </div>
-          </aside>
-          <button type="button" className={ipasAction} onClick={() => setStep('quiz')}>Mulai cek paham <ArrowRight className="size-4" aria-hidden="true" /></button>
-        </section>
-      )}
+      <section hidden={step !== 'practice'} className="club-card mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-6" aria-labelledby="ipas-practice-heading">
+        <h2 id="ipas-practice-heading" ref={step === 'practice' ? sectionTitle : undefined} tabIndex={-1} className={sectionTitleStyle}>{lesson.activity.title}</h2>
+        <PracticeActivity activity={lesson.activity} onDoneChange={setPracticeDone} />
+        <aside className="flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4">
+          <MessageCircle className="mt-0.5 size-5 shrink-0 text-(--club-berry)" aria-hidden="true" />
+          <div className="min-w-0">
+            <h3 className="text-base font-extrabold">Ceritakan dengan kata-katamu</h3>
+            <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-700">{lesson.reflection}</p>
+          </div>
+        </aside>
+        <button type="button" className={practiceDone ? 'club-button' : 'club-button-secondary'} onClick={() => changeStep('quiz')}>Mulai cek paham <ArrowRight className="size-4 shrink-0" aria-hidden="true" /></button>
+      </section>
 
-      {step === 'quiz' && (
-        <section className="space-y-5 rounded-2xl border border-emerald-100 bg-white p-4 sm:p-6" aria-labelledby="ipas-step-heading">
-          <h2 id="ipas-step-heading" ref={sectionTitle} tabIndex={-1} className="scroll-mt-6 text-2xl font-extrabold text-emerald-950">Cek paham</h2>
-          <IpasQuiz questions={lesson.quiz} onComplete={onComplete} onReview={() => setStep('observe')} onClose={onClose} />
-        </section>
-      )}
+      <section hidden={step !== 'quiz'} className="club-card mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-6" aria-labelledby="ipas-quiz-heading">
+        <h2 id="ipas-quiz-heading" ref={step === 'quiz' ? sectionTitle : undefined} tabIndex={-1} className={sectionTitleStyle}>Cek paham</h2>
+        <IpasQuiz questions={lesson.quiz} visual={visual} record={record} onComplete={onComplete} onReview={() => changeStep('observe')} onClose={onClose} />
+      </section>
     </div>
   );
 }
 
-export function IpasWorkspace({ studentName, onExit }: { studentName: string; onExit: () => void }) {
+function lessonArt({ activity }: IpasLesson): IpasVisual {
+  return (activity.kind === 'sequence' ? activity.stages[activity.stages.length - 1]?.visual : activity.items[0]?.visual) ?? 'butterfly';
+}
+
+export function IpasWorkspace({ studentName }: { studentName: string }) {
   const [progress, setProgress] = useState<IpasProgress>(loadIpasProgress);
   const [lessonId, setLessonId] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const lesson = IPAS_LESSONS.find((item) => item.id === lessonId);
-  const practiced = IPAS_LESSONS.filter((item) => progress[item.id]?.attempts).length;
+  const lastLessonId = useRef<string | null>(null);
+  const lessonIndex = IPAS_LESSONS.findIndex((item) => item.id === lessonId);
+  const lesson = IPAS_LESSONS[lessonIndex];
+  const visual = lesson ? lessonArt(lesson) : undefined;
 
   useEffect(() => {
     saveIpasProgress(progress);
   }, [progress]);
 
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'Jelajah IPAS — PintarHitung';
-    return () => { document.title = previousTitle; };
-  }, []);
+  function openLesson(id: string) {
+    lastLessonId.current = id;
+    setLessonId(id);
+  }
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-    heading.current?.focus({ preventScroll: true });
+    if (lessonId) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      heading.current?.focus({ preventScroll: true });
+    } else if (lastLessonId.current) {
+      focusInView(document.getElementById(ipasLessonButtonId(lastLessonId.current)));
+    }
   }, [lessonId]);
 
   return (
-    <div className="min-h-screen bg-[#f4f8f3] text-slate-900">
-      <header className="border-b border-emerald-100 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2 text-emerald-950">
-            <span className="grid size-10 place-items-center rounded-xl bg-emerald-100"><Sprout className="size-5" aria-hidden="true" /></span>
-            <div><p className="text-xs font-bold text-emerald-800">PintarHitung</p><p className="font-extrabold">Jelajah IPAS</p></div>
+    <main id="main-content" tabIndex={-1} lang="id" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-12 wrap-anywhere sm:px-6 sm:pt-7">
+      {lesson && visual ? (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <button type="button" className="-ms-2 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-bold text-slate-700 hover:bg-sky-50 hover:text-(--club-berry)" onClick={() => setLessonId(null)}>
+              <ArrowLeft className="size-4 shrink-0" aria-hidden="true" /> Daftar pelajaran IPAS
+            </button>
+            <p className="flex items-start gap-2 text-sm font-bold text-(--club-berry)">
+              <BookOpen className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>Pelajaran {String(lessonIndex + 1).padStart(2, '0')} · Rujukan buku hlm. {lesson.pages}</span>
+            </p>
           </div>
-          <button type="button" className={ipasSecondaryAction} onClick={onExit}><ArrowLeft className="size-4" aria-hidden="true" /> Kembali ke Matematika</button>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl space-y-7 px-4 pb-10 pt-6 sm:px-6 sm:pt-8">
-        {lesson ? (
-          <>
-            <div>
-              <button type="button" className={ipasSecondaryAction} onClick={() => setLessonId(null)}><ArrowLeft className="size-4" aria-hidden="true" /> Daftar pelajaran IPAS</button>
-              <p className="mt-5 flex items-center gap-2 text-sm font-bold text-emerald-900"><BookOpen className="size-4" aria-hidden="true" /> IPAS · Rujukan buku hlm. {lesson.pages}</p>
-              <h1 ref={heading} tabIndex={-1} className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 focus:outline-none sm:text-4xl">{lesson.title}</h1>
-              <p className="mt-2 leading-relaxed text-slate-600">{lesson.summary}</p>
+          <div className="flex items-start gap-4">
+            <div className="min-w-0 flex-1">
+              <h1 ref={heading} tabIndex={-1} className="club-heading text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{lesson.title}</h1>
+              <p className="mt-2 max-w-2xl leading-relaxed text-slate-700">{lesson.summary}</p>
             </div>
-            <IpasLessonPanel key={lesson.id} lesson={lesson}
-              onComplete={(correct) => setProgress((current) => recordIpasQuiz(current, lesson.id, correct))}
-              onClose={() => setLessonId(null)} />
-          </>
-        ) : (
-          <>
-            <section className="grid items-center gap-5 rounded-3xl bg-emerald-950 px-5 py-7 text-white sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:py-10" aria-labelledby="ipas-home-heading">
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-200">Ilmu Pengetahuan Alam dan Sosial</p>
-                <h1 id="ipas-home-heading" ref={heading} tabIndex={-1} className="mt-2 text-4xl font-extrabold tracking-tight focus:outline-none sm:text-5xl">Jelajah IPAS</h1>
-                <p className="mt-3 max-w-md text-base leading-relaxed text-emerald-100">Halo, {studentName}! Amati bagaimana hewan tumbuh, susun tahap hidupnya, lalu ceritakan perubahan yang kamu lihat.</p>
-                <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm font-bold text-emerald-50"><ListChecks className="size-4" aria-hidden="true" /> {practiced} dari {IPAS_LESSONS.length} kuis sudah dicoba</p>
-              </div>
-              <div className="mx-auto flex w-full max-w-sm items-center justify-between gap-1" aria-hidden="true">
-                <StageVisual visual="egg" className="min-w-0 flex-1 rounded-2xl bg-emerald-50" />
-                <ArrowRight className="size-5 shrink-0 text-emerald-200" />
-                <StageVisual visual="caterpillar" className="min-w-0 flex-1 rounded-2xl bg-emerald-50" />
-                <ArrowRight className="size-4 shrink-0 text-emerald-200" />
-                <StageVisual visual="pupa" className="min-w-0 flex-1 rounded-2xl bg-emerald-50" />
-                <ArrowRight className="size-4 shrink-0 text-emerald-200" />
-                <StageVisual visual="butterfly" className="min-w-0 flex-1 rounded-2xl bg-emerald-50" />
-              </div>
-            </section>
-
-            {IPAS_CHAPTERS.map((chapter) => (
-              <section key={chapter.id} aria-labelledby={chapter.id}>
-                <p className="text-sm font-extrabold text-emerald-800">{chapter.label}</p>
-                <h2 id={chapter.id} className="mt-1 text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl">{chapter.title}</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">{chapter.summary}</p>
-                <ul className="mt-4 grid gap-3 md:grid-cols-2">
-                  {chapter.lessons.map((item, index) => {
-                    const record = progress[item.id];
-                    const mastered = record?.bestCorrect === item.quiz.length;
-                    return (
-                      <li key={item.id}>
-                        <button type="button" onClick={() => setLessonId(item.id)} className="group flex h-full w-full items-start gap-3 rounded-2xl border border-emerald-100 bg-white p-4 text-left transition-colors hover:border-emerald-500 sm:gap-4">
-                          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 font-mono text-sm font-bold text-emerald-900" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block font-extrabold text-emerald-950">{item.title}</span>
-                            <span className="mt-1 block text-sm leading-relaxed text-slate-600">{item.summary}</span>
-                            <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                              {mastered && <Check className="size-4" aria-hidden="true" />}
-                              {record ? `Skor terbaik: ${record.bestCorrect}/${item.quiz.length} benar` : 'Belum mencoba kuis'}
-                            </span>
-                          </span>
-                          <ChevronRight className="mt-2 size-5 shrink-0 text-emerald-700" aria-hidden="true" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
-          </>
-        )}
-      </main>
-    </div>
+            <IpasAnimalStamp visual={visual} className="mt-1 hidden size-16 shrink-0 -rotate-3 sm:block lg:size-24" />
+          </div>
+          <IpasLessonPanel key={lesson.id} lesson={lesson} visual={visual} record={progress[lesson.id]}
+            onComplete={(correct) => setProgress((current) => recordIpasQuiz(current, lesson.id, correct))}
+            onClose={() => setLessonId(null)} />
+        </div>
+      ) : (
+        <IpasCatalog studentName={studentName} progress={progress} onSelect={openLesson} />
+      )}
+    </main>
   );
 }

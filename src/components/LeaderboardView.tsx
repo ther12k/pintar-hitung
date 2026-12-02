@@ -113,8 +113,8 @@ export function LeaderboardView({ progress, onUpdateProfile }: LeaderboardViewPr
       {/* Header + Filter Switch */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <p className="text-sm font-semibold text-sky-700">Motivasi Belajar · SD Nusantara</p>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">
+          <p className="club-kicker">Matematika · SD Nusantara</p>
+          <h1 tabIndex={-1} className="club-heading font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
             Papan Peringkat & Lencana
           </h1>
           <p className="text-sm text-slate-600 tabular-nums">

@@ -62,15 +62,13 @@ export function ParentDashboard({
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <p className="text-sm font-semibold text-sky-700">
-            Pemantauan Belajar · {progress.profile.name} ({progress.profile.className})
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">
+          <p className="club-kicker">Catatan belajar · Matematika</p>
+          <h1 tabIndex={-1} className="club-heading font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
             Portal Perkembangan Orang Tua
           </h1>
           <p className="text-sm text-slate-600 max-w-2xl">
-            Pantau penguasaan materi Bab 1 (Bilangan Cacah 1.000), Bab 2 (Pola Gambar &amp; Bilangan),
-            dan Bab 3 (Operasi Hitung Ratusan), serta rekomendasi pendampingan belajar di rumah.
+            Pantau penguasaan tiga bab Matematika oleh <strong>{progress.profile.name}</strong> ({progress.profile.className})
+            dan lihat materi yang bisa didampingi di rumah.
           </p>
         </div>
 

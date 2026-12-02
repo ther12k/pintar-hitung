@@ -1,0 +1,17 @@
+/* Component CSS can load before index.css; keep Tailwind's layer order intact. */
+@layer theme, base, components, utilities;
+
+/* Bagian khusus pelajaran Bahasa Inggris. Tema bersama ada di ui/club-theme.css. */
+@layer components {
+  .english-club .club-action:active {
+    transform: translateY(1px);
+  }
+
+  .english-club .club-phrase-group > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .english-club .club-phrase-group[open] > summary {
+    background: #fff5e2;
+  }
+}

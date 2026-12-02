@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LESSONS, SUBJECTS } from './curriculum';
 import { ENGLISH_LESSONS } from './english/curriculum';
+import { CLUB_MISSIONS, CLUB_TOPICS } from './english/club';
 import { IPAS_LESSONS } from './ipas/curriculum';
 
 test('Bahasa Inggris is active and has its own lesson catalog', () => {
@@ -31,7 +32,7 @@ test('English lessons progress from introductions to family conversations and ac
     'english-getting-ready-for-eid',
     'english-house-tour',
     'english-chore-chart',
-    'english-getting-ready-for-christmas',
+    'english-getting-the-house-ready',
     'english-everyone-helps-at-home',
   ];
   assert.deepEqual(ENGLISH_LESSONS.slice(0, lessonIds.length).map(({ id }) => id), lessonIds);
@@ -64,6 +65,26 @@ test('the podcast dialogue has editable turns and examples for both roles', () =
       assert.match(blank?.label ?? '', /\S/);
       assert.match(blank?.example ?? '', /\S/);
     }
+  }
+});
+
+test('each lesson has one warm-up mission with two choices, a supported answer, and retry guidance', () => {
+  assert.deepEqual(Object.keys(CLUB_MISSIONS).sort(), ENGLISH_LESSONS.map(({ id }) => id).sort());
+  const missions = ENGLISH_LESSONS.map(({ id }) => CLUB_MISSIONS[id]);
+  const topicIds = new Set(CLUB_TOPICS.map(({ id }) => id));
+  const titles = missions.map((mission) => mission?.title);
+
+  assert.equal(new Set(titles).size, titles.length);
+  for (const position of [0, 1]) {
+    assert.ok(missions.filter((mission) => mission && mission.choices[position] === mission.answer).length >= 4, 'answers should not always sit on the same choice');
+  }
+  for (const mission of missions) {
+    assert.ok(mission);
+    assert.ok(topicIds.has(mission.topic));
+    for (const text of [mission.title, mission.prompt, mission.hint, mission.payoff]) assert.match(text, /\S/);
+    assert.equal(mission.choices.length, 2);
+    assert.equal(new Set(mission.choices).size, 2);
+    assert.ok(mission.choices.includes(mission.answer));
   }
 });
 

@@ -106,12 +106,13 @@ export function BaseTenBlocks({
     highlightPlace === place || highlightPlace === 'all' || (highlightPlace === 'ribuan' && place === 'ratusan');
 
   return (
-    <div className="space-y-4">
+    // Warna baki mengikuti sebutan di soal (papan biru, batang hijau, kubus oranye), bukan tema.
+    <div className="club-keep-palette space-y-4">
       {/* Three Place-Value Trays */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Ratusan Tray */}
         <div
-          className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-all ${
+          className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
             isHighlighted('ratusan')
               ? 'bg-sky-50 border-sky-400 ring-2 ring-sky-200'
               : 'bg-sky-50/45 border-sky-200/80'
@@ -134,7 +135,7 @@ export function BaseTenBlocks({
               }`}
             >
               {safeRatusan === 0 ? (
-                <p className="text-xs text-slate-400 italic self-center">Belum ada papan ratusan</p>
+                <p className="text-xs text-slate-600 italic self-center">Belum ada papan ratusan</p>
               ) : (
                 Array.from({ length: safeRatusan }).map((_, i) => <HundredPlateSvg key={i} index={i} />)
               )}
@@ -148,7 +149,7 @@ export function BaseTenBlocks({
                 aria-label="Kurangi papan ratusan"
                 disabled={safeRatusan <= 0}
                 onClick={() => updatePlace('ratusan', -1)}
-                className="min-h-[42px] rounded-xl bg-white border border-sky-200 text-sky-700 hover:bg-sky-100 disabled:opacity-40 flex items-center justify-center transition-colors"
+                className="min-h-11 rounded-xl bg-white border border-sky-200 text-sky-700 hover:bg-sky-100 disabled:opacity-40 flex items-center justify-center transition-colors"
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -157,7 +158,7 @@ export function BaseTenBlocks({
                 aria-label="Tambah papan ratusan"
                 disabled={safeRatusan >= 10}
                 onClick={() => updatePlace('ratusan', 1)}
-                className="min-h-[42px] rounded-xl bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-40 flex items-center justify-center transition-colors"
+                className="min-h-11 rounded-xl bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-40 flex items-center justify-center transition-colors"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -167,7 +168,7 @@ export function BaseTenBlocks({
 
         {/* Puluhan Tray */}
         <div
-          className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-all ${
+          className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
             isHighlighted('puluhan')
               ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-200'
               : 'bg-emerald-50/45 border-emerald-200/80'
@@ -190,7 +191,7 @@ export function BaseTenBlocks({
               }`}
             >
               {safePuluhan === 0 ? (
-                <p className="text-xs text-slate-400 italic self-center">
+                <p className="text-xs text-slate-600 italic self-center">
                   {safeRatusan === 10 ? '10 ratusan = 1.000 (maksimum)' : '0 batang puluhan'}
                 </p>
               ) : (
@@ -206,7 +207,7 @@ export function BaseTenBlocks({
                 aria-label="Kurangi batang puluhan"
                 disabled={safePuluhan <= 0}
                 onClick={() => updatePlace('puluhan', -1)}
-                className="min-h-[42px] rounded-xl bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-100 disabled:opacity-40 flex items-center justify-center transition-colors"
+                className="min-h-11 rounded-xl bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-100 disabled:opacity-40 flex items-center justify-center transition-colors"
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -215,7 +216,7 @@ export function BaseTenBlocks({
                 aria-label="Tambah batang puluhan"
                 disabled={safePuluhan >= 9 || safeRatusan === 10}
                 onClick={() => updatePlace('puluhan', 1)}
-                className="min-h-[42px] rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 flex items-center justify-center transition-colors"
+                className="min-h-11 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 flex items-center justify-center transition-colors"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -225,7 +226,7 @@ export function BaseTenBlocks({
 
         {/* Satuan Tray */}
         <div
-          className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-all ${
+          className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
             isHighlighted('satuan')
               ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-200'
               : 'bg-amber-50/45 border-amber-200/80'
@@ -248,7 +249,7 @@ export function BaseTenBlocks({
               }`}
             >
               {safeSatuan === 0 ? (
-                <p className="text-xs text-slate-400 italic self-center">0 kubus satuan</p>
+                <p className="text-xs text-slate-600 italic self-center">0 kubus satuan</p>
               ) : (
                 Array.from({ length: safeSatuan }).map((_, i) => <OneCubeSvg key={i} index={i} />)
               )}
@@ -262,7 +263,7 @@ export function BaseTenBlocks({
                 aria-label="Kurangi kubus satuan"
                 disabled={safeSatuan <= 0}
                 onClick={() => updatePlace('satuan', -1)}
-                className="min-h-[42px] rounded-xl bg-white border border-amber-200 text-amber-800 hover:bg-amber-100 disabled:opacity-40 flex items-center justify-center transition-colors"
+                className="min-h-11 rounded-xl bg-white border border-amber-200 text-amber-800 hover:bg-amber-100 disabled:opacity-40 flex items-center justify-center transition-colors"
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -271,7 +272,7 @@ export function BaseTenBlocks({
                 aria-label="Tambah kubus satuan"
                 disabled={safeSatuan >= 9 || safeRatusan === 10}
                 onClick={() => updatePlace('satuan', 1)}
-                className="min-h-[42px] rounded-xl bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-40 flex items-center justify-center transition-colors"
+                className="min-h-11 rounded-xl bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-40 flex items-center justify-center transition-colors"
               >
                 <Plus className="w-4 h-4" />
               </button>

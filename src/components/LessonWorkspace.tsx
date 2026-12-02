@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   BookImage,
   BookOpen,
-  CheckCircle2,
   ClipboardCheck,
+  PencilLine,
   Sparkles,
   Star,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { DIFFICULTY_LABELS } from '../domain/adaptiveEngine';
 import { getLessonById } from '../domain/curriculum';
 import { formatLambangBilangan, terbilangKapital, uraiNilaiTempat } from '../domain/numberWords';
@@ -27,6 +27,13 @@ import type {
 import { BaseTenBlocks } from './BaseTenBlocks';
 import { PatternExplorer } from './PatternVisual';
 import { QuestionCard } from './QuestionCard';
+import { LessonSteps } from './ui/LessonSteps';
+import { SubjectStamp } from './ui/SubjectArt';
+
+const lessonSteps = [
+  { id: 'materi', label: 'Pahami materi', short: 'Materi', icon: BookOpen },
+  { id: 'latihan', label: 'Latihan terbimbing', short: 'Latihan', icon: PencilLine },
+] as const;
 
 const BAB2_LESSON_PRESETS: Record<
   | 'pola-warna-bentuk'
@@ -99,6 +106,9 @@ export function LessonWorkspace({
   const topicPerf = progress.topics[lessonId];
 
   const [stage, setStage] = useState<'materi' | 'latihan' | 'selesai'>('materi');
+  const stageTitle = useRef<HTMLHeadingElement>(null);
+  const moveStageFocus = useRef(false);
+  const reducedMotion = useReducedMotion();
   const [slideIdx, setSlideIdx] = useState<number>(0);
   const [showTextbookPages, setShowTextbookPages] = useState<boolean>(false);
   const [selectedBookPageIdx, setSelectedBookPageIdx] = useState<number>(0);
@@ -131,15 +141,22 @@ export function LessonWorkspace({
     setDemoBlocks(blocksFromNumber(slide.interactiveDemoNumber ?? 125));
   }, [lessonId, slideIdx, lesson.slides]);
 
-  // Reset workspace if lessonId switches
   useEffect(() => {
-    setStage('materi');
-    setSlideIdx(0);
-    setShowTextbookPages(false);
-    setSelectedBookPageIdx(0);
-    setAdaptiveBanner(null);
-    setNextQuestionDifficulty(progress.topics[lessonId].difficulty);
-  }, [lessonId]);
+    if (!moveStageFocus.current) return;
+    moveStageFocus.current = false;
+    stageTitle.current?.focus();
+  }, [stage, slideIdx]);
+
+  const showStage = (nextStage: typeof stage) => {
+    if (nextStage === stage) return;
+    moveStageFocus.current = true;
+    setStage(nextStage);
+  };
+
+  const showSlide = (index: number) => {
+    moveStageFocus.current = true;
+    setSlideIdx(index);
+  };
 
   const startPracticeSession = () => {
     const startDiff = progress.topics[lessonId].difficulty;
@@ -150,7 +167,7 @@ export function LessonWorkspace({
     setNextQuestionDifficulty(startDiff);
     setAdaptiveBanner(null);
     setSessionStats({ correctCount: 0, xpEarned: 0, starsEarned: 0, hintsUsed: 0 });
-    setStage('latihan');
+    showStage('latihan');
   };
 
   const handleQuestionAnswered = (result: {
@@ -191,7 +208,7 @@ export function LessonWorkspace({
         hintsUsed: sessionStats.hintsUsed,
         difficulty: nextQuestionDifficulty,
       });
-      setStage('selesai');
+      showStage('selesai');
       return;
     }
 
@@ -207,95 +224,46 @@ export function LessonWorkspace({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Compact Breadcrumb & Stage Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Kembali
-          </button>
-          <div>
-            <p className="text-xs font-semibold text-sky-700 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              <span>{lesson.code}</span>
-              <span aria-hidden="true">·</span>
-              <span>{lesson.pageRangeLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span>Adaptif: {DIFFICULTY_LABELS[topicPerf.difficulty].short}</span>
-              {lesson.updateStatus && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span
-                    className={`inline-flex items-center gap-1 font-bold ${
-                      lesson.updateStatus.label === 'Materi Baru'
-                        ? 'text-emerald-700'
-                        : 'text-amber-700'
-                    }`}
-                  >
-                    <Sparkles
-                      className={`w-3.5 h-3.5 ${
-                        lesson.updateStatus.label === 'Materi Baru'
-                          ? 'text-emerald-500'
-                          : 'text-amber-500'
-                      }`}
-                    />
-                    {lesson.updateStatus.label}
-                  </span>
-                </>
-              )}
-            </p>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
-              {lesson.title}
-            </h1>
-          </div>
-        </div>
-
-        {/* Interactive Mode Tabs */}
-        <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl">
-          <button
-            type="button"
-            onClick={() => setStage('materi')}
-            className={`min-h-[40px] px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${
-              stage === 'materi'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            1. Pahami Materi
-          </button>
-          <button
-            type="button"
-            onClick={stage === 'latihan' ? undefined : startPracticeSession}
-            className={`min-h-[40px] px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${
-              stage === 'latihan' || stage === 'selesai'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            2. Latihan Terbimbing
-          </button>
-        </div>
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <button type="button" onClick={onBack} className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-slate-700 hover:text-sky-900">
+          <ArrowLeft className="size-4" aria-hidden="true" /> Daftar pelajaran
+        </button>
+        <p className="flex flex-wrap items-center gap-x-2 text-sm font-bold text-sky-900">
+          <span>{lesson.code} · {lesson.pageRangeLabel}</span>
+          {lesson.updateStatus && <span className="text-emerald-800">· {lesson.updateStatus.label}</span>}
+        </p>
       </div>
+      <div className="flex items-start gap-4">
+        <div className="min-w-0 flex-1">
+          <h1 tabIndex={-1} className="club-heading font-display text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{lesson.title}</h1>
+          <p className="mt-2 max-w-2xl leading-relaxed text-slate-700">{lesson.summary}</p>
+          <p className="mt-2 text-sm font-bold text-emerald-800">Level latihan: {DIFFICULTY_LABELS[topicPerf.difficulty].short}</p>
+        </div>
+        <SubjectStamp subject="matematika" className="hidden size-16 shrink-0 -rotate-3 sm:block lg:size-24" />
+      </div>
+      <LessonSteps
+        steps={lessonSteps}
+        active={stage === 'materi' ? 'materi' : 'latihan'}
+        onChange={(step) => {
+          if (step === 'materi') showStage('materi');
+          else if (stage === 'materi') startPracticeSession();
+        }}
+      />
 
       {/* STAGE 1: Interactive Guided Lesson Materials */}
       {stage === 'materi' && (
         <div className="space-y-6">
           {/* Tablet-First Two-Zone Educational Layout: Concept Deck + Live Manipulative */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-start">
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">
             {/* Story & Key Concept Card */}
-            <div className="md:col-span-5 rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5 shadow-xs">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500 tabular-nums">
-                <span>
-                  Bagian {slideIdx + 1} dari {lesson.slides.length}
-                </span>
-                <span>{currentSlide.storyTitle}</span>
+            <div className="club-card min-w-0 space-y-5 p-4 sm:p-6 lg:col-span-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <p className="club-kicker">Bagian {slideIdx + 1} dari {lesson.slides.length}</p>
+                <p className="text-sm font-bold text-slate-600">{currentSlide.storyTitle}</p>
               </div>
 
-              <h2 className="font-display text-2xl font-bold text-slate-900 leading-snug">
+              <h2 ref={stageTitle} tabIndex={-1} className="club-heading scroll-mt-4 font-display text-2xl leading-snug font-extrabold">
                 {currentSlide.title}
               </h2>
 
@@ -341,62 +309,40 @@ export function LessonWorkspace({
               </div>
 
               {/* Slide Navigation */}
-              <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <div className="grid grid-cols-2 gap-2 border-t border-slate-200 pt-3">
                 <button
                   type="button"
                   disabled={slideIdx === 0}
-                  onClick={() => setSlideIdx((i) => Math.max(0, i - 1))}
-                  className="min-h-[46px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 text-sm font-semibold transition-colors whitespace-nowrap"
+                  onClick={() => showSlide(slideIdx - 1)}
+                  className="club-button-secondary px-2 disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   Sebelumnya
                 </button>
-
                 {slideIdx < lesson.slides.length - 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => setSlideIdx((i) => i + 1)}
-                    className="min-h-[46px] px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-                  >
-                    Lanjut Materi
-                    <ArrowRight className="w-4 h-4" />
+                  <button type="button" onClick={() => showSlide(slideIdx + 1)} className="club-button px-2">
+                    Lanjut materi <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={startPracticeSession}
-                    className="min-h-[46px] px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-                  >
-                    Mulai Latihan (5 Soal)
-                    <ArrowRight className="w-4 h-4" />
+                  <button type="button" onClick={startPracticeSession} className="club-button px-2">
+                    Mulai latihan <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                   </button>
                 )}
               </div>
             </div>
 
             {/* Interactive Visual Sandbox + Place Value Table or Pattern Explorer */}
-            <div className="md:col-span-7 space-y-4">
-              <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">
-                      {isBab2
-                        ? 'Eksplorasi Pola Gambar & Bilangan Interaktif'
-                        : 'Coba Susun Kubus & Nilai Tempat'}
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      {isBab2
-                        ? 'Pilih contoh pola dari buku, amati aturannya, lalu buka jawaban polanya.'
-                        : 'Ubah jumlah papan ratusan, batang puluhan, dan kubus satuan secara langsung.'}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowTextbookPages((prev) => !prev)}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <BookImage className="w-4 h-4 text-sky-700" />
-                    {showTextbookPages ? 'Sembunyikan Halaman Buku' : 'Lihat Halaman Buku Asli'}
-                  </button>
+            <div className="min-w-0 space-y-4 lg:col-span-7">
+              <div className="club-card space-y-4 p-4 sm:p-6">
+                <div>
+                  <p className="club-kicker">Alat peraga</p>
+                  <h2 className="mt-1 font-display text-xl font-extrabold">
+                    {isBab2 ? 'Jelajah pola gambar dan bilangan' : 'Coba susun kubus'}
+                  </h2>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                    {isBab2
+                      ? 'Pilih contoh pola dari buku, amati aturannya, lalu buka jawabannya.'
+                      : 'Ubah jumlah papan ratusan, batang puluhan, dan kubus satuan.'}
+                  </p>
                 </div>
 
                 {isBab2 ? (
@@ -449,11 +395,21 @@ export function LessonWorkspace({
                     })()}
                   </>
                 )}
+                <button
+                  type="button"
+                  aria-expanded={showTextbookPages}
+                  aria-controls={showTextbookPages ? 'math-book-reference' : undefined}
+                  onClick={() => setShowTextbookPages((prev) => !prev)}
+                  className="club-button-secondary w-fit"
+                >
+                  <BookImage className="size-4 shrink-0 text-sky-700" aria-hidden="true" />
+                  {showTextbookPages ? 'Sembunyikan halaman buku' : 'Lihat halaman buku asli'}
+                </button>
               </div>
 
               {/* Reference Original Textbook Pages (from user's attached photos) */}
               {showTextbookPages && (
-                <div className="rounded-3xl bg-white border border-slate-200 p-5 space-y-4">
+                <div id="math-book-reference" className="club-card space-y-4 p-4 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <BookOpen className="w-4 h-4 text-sky-700" />
@@ -544,10 +500,11 @@ export function LessonWorkspace({
 
       {/* STAGE 2: Adaptive Guided Practice */}
       {stage === 'latihan' && (
-        <div className="max-w-3xl mx-auto space-y-4">
+        <div className="mx-auto max-w-3xl space-y-4">
+          <h2 ref={stageTitle} tabIndex={-1} className="club-heading scroll-mt-4 font-display text-2xl font-extrabold">Latihan terbimbing</h2>
           {/* Progress Dots & Live XP */}
           <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2 flex-1">
+            <div role="progressbar" aria-label="Soal latihan" aria-valuenow={questionIndex + 1} aria-valuemin={1} aria-valuemax={PRACTICE_LENGTH} className="flex flex-1 items-center gap-2">
               {Array.from({ length: PRACTICE_LENGTH }).map((_, idx) => (
                 <div
                   key={idx}
@@ -573,7 +530,7 @@ export function LessonWorkspace({
           {/* Adaptive Difficulty Shift Banner */}
           {adaptiveBanner && adaptiveBanner.changed !== 'same' && (
             <motion.div
-              initial={{ opacity: 0, y: -6 }}
+              initial={reducedMotion ? false : { opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               role="status"
               className={`rounded-2xl border p-4 flex items-center gap-3 ${
@@ -606,73 +563,39 @@ export function LessonWorkspace({
 
       {/* STAGE 3: Lesson Complete Celebration */}
       {stage === 'selesai' && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="max-w-2xl mx-auto rounded-3xl bg-white border border-slate-200 p-7 sm:p-9 text-center space-y-6 shadow-xs"
-        >
-          <div className="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
-            <CheckCircle2 className="w-9 h-9" />
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-sm font-bold text-emerald-700">Latihan Pelajaran Selesai!</p>
-            <h2 className="font-display text-3xl font-extrabold text-slate-900">
-              Kerja Bagus, {progress.profile.name}!
-            </h2>
-            <p className="text-base text-slate-600">
-              Kamu menyelesaikan latihan <strong>{lesson.title}</strong>. Sekarang kamu siap
-              membuktikan kemampuanmu di Kuis Pelajaran!
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-              <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
-                {sessionStats.correctCount}/{PRACTICE_LENGTH}
-              </p>
-              <p className="text-xs text-slate-500 mt-1">Tepat Pertama Kali</p>
-            </div>
-            <div className="rounded-2xl bg-sky-50 border border-sky-200 p-4">
-              <p className="font-mono text-2xl font-bold text-sky-700 tabular-nums">
-                +{sessionStats.xpEarned}
-              </p>
-              <p className="text-xs text-sky-800 mt-1">XP Didapat</p>
-            </div>
-            <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4">
-              <p className="font-mono text-2xl font-bold text-amber-700 tabular-nums">
-                +{sessionStats.starsEarned}
-              </p>
-              <p className="text-xs text-amber-900 mt-1">Bintang Baru</p>
+        <section className="club-postcard mx-auto max-w-2xl space-y-5 p-4 sm:p-7" aria-labelledby="math-practice-result">
+          <div className="flex items-start gap-3 sm:gap-5">
+            <SubjectStamp subject="matematika" className="club-imprint size-14 shrink-0 sm:size-20" />
+            <div className="min-w-0">
+              <p className="club-kicker">Latihan selesai</p>
+              <h2 id="math-practice-result" ref={stageTitle} tabIndex={-1} className="club-heading mt-1 scroll-mt-5 font-display text-2xl leading-tight font-extrabold wrap-anywhere sm:text-3xl">
+                Kerja bagus{progress.profile.name.trim() && `, ${progress.profile.name.trim()}`}!
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700">Mau lanjut ke kuis, atau latihan lagi?</p>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => onLaunchLessonQuiz(lessonId)}
-              className="min-h-[52px] px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-base font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-            >
-              <ClipboardCheck className="w-5 h-5" />
-              Lanjut ke Kuis Pelajaran
+          <dl className="grid grid-cols-3 gap-2 rounded-xl border border-(--club-edge) bg-white p-2 text-center sm:p-4">
+            <div className="min-w-0 px-1">
+              <dt className="text-xs font-bold text-slate-600">Tepat pertama kali</dt>
+              <dd className="mt-1 font-mono text-lg font-bold tabular-nums sm:text-2xl">{sessionStats.correctCount}/{PRACTICE_LENGTH}</dd>
+            </div>
+            <div className="min-w-0 border-l border-slate-200 px-1">
+              <dt className="text-xs font-bold text-slate-600">XP didapat</dt>
+              <dd className="mt-1 font-mono text-lg font-bold text-sky-700 tabular-nums sm:text-2xl">+{sessionStats.xpEarned}</dd>
+            </div>
+            <div className="min-w-0 border-l border-slate-200 px-1">
+              <dt className="text-xs font-bold text-slate-600">Bintang baru</dt>
+              <dd className="mt-1 font-mono text-lg font-bold text-amber-800 tabular-nums sm:text-2xl">+{sessionStats.starsEarned}</dd>
+            </div>
+          </dl>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => onLaunchLessonQuiz(lessonId)} className="club-button">
+              <ClipboardCheck className="size-4 shrink-0" aria-hidden="true" /> Lanjut ke kuis pelajaran
             </button>
-            <button
-              type="button"
-              onClick={startPracticeSession}
-              className="min-h-[52px] px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-            >
-              <Sparkles className="w-4 h-4" />
-              Latihan Lagi
-            </button>
-            <button
-              type="button"
-              onClick={onBack}
-              className="min-h-[52px] px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold transition-colors whitespace-nowrap"
-            >
-              Ke Peta Belajar
-            </button>
+            <button type="button" onClick={startPracticeSession} className="club-button-secondary">Latihan lagi</button>
+            <button type="button" onClick={onBack} className="club-button-secondary">Ke daftar pelajaran</button>
           </div>
-        </motion.div>
+        </section>
       )}
     </div>
   );
