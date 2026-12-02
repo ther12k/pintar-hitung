@@ -1,5 +1,7 @@
 import { FAMILY_PRACTICE_LESSONS } from './family-practice';
 import { HOME_ACTIVITIES_LESSONS } from './home-activities';
+import { HOME_REVIEW_LESSONS } from './home-review';
+import { HOUSE_TOUR_LESSONS } from './house-tour';
 
 export interface EnglishDialogueTurn {
   speaker: 'Host' | 'Guest';
@@ -30,12 +32,23 @@ export interface EnglishPhraseGroup {
   entries: EnglishPhrase[];
 }
 
+export type EnglishQuizReference =
+  | { kind: 'schedule'; title: string; people: string[]; chores: { activity: string; assignedTo: string[] }[] }
+  | { kind: 'story'; title: string; paragraphs: string[] };
+
+export interface EnglishWritingPractice {
+  prompt: string;
+  starters: string[];
+}
+
 export interface EnglishLesson {
   id: string;
   title: string;
   summary: string;
   phrases: EnglishPhraseGroup[];
   dialogue: EnglishDialogueTurn[];
+  writingPractice?: EnglishWritingPractice;
+  quizReference?: EnglishQuizReference;
   quiz: EnglishQuizQuestion[];
 }
 
@@ -483,4 +496,6 @@ export const ENGLISH_LESSONS: EnglishLesson[] = [
   },
   ...FAMILY_PRACTICE_LESSONS,
   ...HOME_ACTIVITIES_LESSONS,
+  ...HOUSE_TOUR_LESSONS,
+  ...HOME_REVIEW_LESSONS,
 ];

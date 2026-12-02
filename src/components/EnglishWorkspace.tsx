@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Languages, Lightbulb, ListChecks, Mic, RotateCcw, Volume2 } from 'lucide-react';
-import { ENGLISH_LESSONS, type EnglishDialogueTurn, type EnglishLesson, type EnglishPhraseGroup, type EnglishQuizQuestion } from '../domain/english/curriculum';
+import { ENGLISH_LESSONS, type EnglishDialogueTurn, type EnglishLesson, type EnglishPhraseGroup, type EnglishQuizQuestion, type EnglishQuizReference, type EnglishWritingPractice } from '../domain/english/curriculum';
 import { PodcastArt, SpeakerAvatar, type PodcastScene } from './english/Art';
 import { useEnglishSpeech, type EnglishSpeech } from './english/useEnglishSpeech';
 
@@ -161,8 +161,81 @@ function PodcastScene({ turns, speech }: { turns: EnglishDialogueTurn[]; speech:
   );
 }
 
-function EnglishQuiz({ questions, onComplete, onReview, onClose }: {
+function WritingPractice({ practice, draft, onDraftChange }: {
+  practice: EnglishWritingPractice;
+  draft: string;
+  onDraftChange: (draft: string) => void;
+}) {
+  const fieldId = useId();
+  return (
+    <section className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4">
+      <h3 className="font-extrabold text-rose-950">Latihan menulis</h3>
+      <p id={`${fieldId}-prompt`} className="text-sm leading-relaxed text-slate-700">
+        {practice.prompt} Gunakan informasi rekaan, bukan data pribadi. Latihan ini tidak dinilai.
+      </p>
+      <div className="text-sm leading-relaxed text-slate-700">
+        <p className="font-bold">Awal kalimat yang bisa kamu pakai:</p>
+        <ul lang="en" className="list-disc space-y-1 ps-5">
+          {practice.starters.map((starter, index) => <li key={index}>{starter}</li>)}
+        </ul>
+      </div>
+      <div>
+        <label htmlFor={fieldId} className="block text-sm font-bold text-slate-800">Tulisanmu dalam bahasa Inggris</label>
+        <textarea id={fieldId} name="writing-practice" lang="en" rows={4} autoComplete="off"
+          value={draft} onChange={(event) => onDraftChange(event.target.value)} aria-describedby={`${fieldId}-prompt`}
+          className="mt-1.5 block w-full resize-y rounded-xl border border-slate-500 bg-white px-3 py-2 text-base leading-relaxed text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700" />
+      </div>
+    </section>
+  );
+}
+
+function QuizReference({ reference }: { reference: EnglishQuizReference }) {
+  return (
+    <details open className="rounded-xl border border-rose-200 bg-rose-50/60">
+      <summary className="min-h-11 cursor-pointer rounded-xl px-3 py-3 text-sm font-extrabold text-rose-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700">
+        Rujukan: <span lang={reference.kind === 'story' ? 'en' : 'id'}>{reference.title}</span>
+      </summary>
+      {reference.kind === 'schedule' ? (
+        <div className="space-y-2 px-2 pb-3 sm:px-3">
+          <table className="w-full table-fixed border-collapse text-xs wrap-anywhere text-slate-800 sm:text-sm">
+            <caption className="sr-only">{reference.title}</caption>
+            <thead className="border-b border-rose-200 text-rose-950">
+              <tr>
+                <th scope="col" className="w-2/5 px-1 py-2 text-left">Tugas</th>
+                {reference.people.map((person) => <th key={person} scope="col" className="px-1 py-2 text-center">{person}</th>)}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-rose-100">
+              {reference.chores.map(({ activity, assignedTo }) => (
+                <tr key={activity}>
+                  <th scope="row" lang="en" className="px-1 py-2 text-left font-semibold">{activity}</th>
+                  {reference.people.map((person) => {
+                    const assigned = assignedTo.includes(person);
+                    return (
+                      <td key={person} className="px-1 py-2 text-center">
+                        <span aria-hidden="true" className="font-bold">{assigned ? '✓' : '—'}</span>
+                        <span className="sr-only">{assigned ? 'Ditugaskan' : 'Tidak ditugaskan'}</span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p aria-hidden="true" className="text-xs text-slate-700">✓ Ditugaskan · — Tidak ditugaskan</p>
+        </div>
+      ) : (
+        <div lang="en" className="space-y-2 px-3 pb-3 text-sm leading-relaxed text-slate-800">
+          {reference.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+        </div>
+      )}
+    </details>
+  );
+}
+
+function EnglishQuiz({ questions, reference, onComplete, onReview, onClose }: {
   questions: EnglishQuizQuestion[];
+  reference?: EnglishQuizReference;
   onComplete: (correct: number) => void;
   onReview: () => void;
   onClose: () => void;
@@ -243,6 +316,7 @@ function EnglishQuiz({ questions, onComplete, onReview, onClose }: {
         <p className="text-xs font-bold text-rose-900">Soal {answers.length + 1} dari {questions.length}</p>
         <progress value={answers.length} max={questions.length} aria-label="Soal yang sudah dijawab" className="h-2 w-full accent-rose-700" />
       </div>
+      {reference && <QuizReference reference={reference} />}
       <fieldset key={question.id} disabled={checked} className="min-w-0 space-y-2">
         <legend ref={prompt} tabIndex={-1} className="mb-2 w-full scroll-mt-6 text-xl font-extrabold leading-snug text-slate-900 focus:outline-none">{question.prompt}</legend>
         {question.options.map((option, index) => {
@@ -304,6 +378,7 @@ function EnglishLessonPanel({ lesson, onComplete, onClose }: {
 }) {
   const speech = useEnglishSpeech();
   const [step, setStep] = useState<LessonStep>('phrases');
+  const [writingDraft, setWritingDraft] = useState('');
   const sectionTitle = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 
@@ -345,6 +420,7 @@ function EnglishLessonPanel({ lesson, onComplete, onClose }: {
         <section className={`${card} space-y-5 p-4 sm:p-6`} aria-labelledby="english-step-heading">
           <h2 id="english-step-heading" ref={sectionTitle} tabIndex={-1} className="scroll-mt-6 text-2xl font-extrabold text-rose-950 focus:outline-none">Podcast: <span lang="en">Complete and Speak</span></h2>
           <PodcastScene turns={lesson.dialogue} speech={speech} />
+          {lesson.writingPractice && <WritingPractice practice={lesson.writingPractice} draft={writingDraft} onDraftChange={setWritingDraft} />}
           <button type="button" className={action} onClick={() => setStep('quiz')}>Mulai cek paham <ArrowRight className="size-4" aria-hidden="true" /></button>
         </section>
       )}
@@ -352,7 +428,7 @@ function EnglishLessonPanel({ lesson, onComplete, onClose }: {
       {step === 'quiz' && (
         <section className={`${card} space-y-5 p-4 sm:p-6`} aria-labelledby="english-step-heading">
           <h2 id="english-step-heading" ref={sectionTitle} tabIndex={-1} className="scroll-mt-6 text-2xl font-extrabold text-rose-950 focus:outline-none">Cek paham</h2>
-          <EnglishQuiz questions={lesson.quiz} onComplete={onComplete} onReview={() => setStep('phrases')} onClose={onClose} />
+          <EnglishQuiz questions={lesson.quiz} reference={lesson.quizReference} onComplete={onComplete} onReview={() => setStep('phrases')} onClose={onClose} />
         </section>
       )}
     </div>

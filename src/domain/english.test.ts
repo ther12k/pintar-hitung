@@ -27,6 +27,12 @@ test('English lessons progress from introductions to family conversations and ac
     'english-helping-at-home',
     'english-family-vlog',
     'english-what-are-you-doing',
+    'english-rooms-around-the-house',
+    'english-getting-ready-for-eid',
+    'english-house-tour',
+    'english-chore-chart',
+    'english-getting-ready-for-christmas',
+    'english-everyone-helps-at-home',
   ];
   assert.deepEqual(ENGLISH_LESSONS.slice(0, lessonIds.length).map(({ id }) => id), lessonIds);
 });
@@ -59,6 +65,22 @@ test('the podcast dialogue has editable turns and examples for both roles', () =
       assert.match(blank?.example ?? '', /\S/);
     }
   }
+});
+
+test('the home review includes a complete schedule, reading passage, and writing prompt', () => {
+  const schedule = ENGLISH_LESSONS.find(({ id }) => id === 'english-chore-chart')?.quizReference;
+  assert.ok(schedule?.kind === 'schedule');
+  assert.ok(schedule.people.length > 0 && schedule.chores.length > 0);
+  assert.equal(new Set(schedule.people).size, schedule.people.length);
+  for (const { assignedTo } of schedule.chores) {
+    assert.ok(assignedTo.length > 0 && assignedTo.every((person) => schedule.people.includes(person)));
+  }
+
+  const review = ENGLISH_LESSONS.find(({ id }) => id === 'english-everyone-helps-at-home');
+  assert.ok(review?.quizReference?.kind === 'story');
+  assert.ok(review.quizReference.paragraphs.length > 0);
+  assert.match(review.writingPractice?.prompt ?? '', /\S/);
+  assert.ok(review.writingPractice?.starters.length);
 });
 
 test('each English quiz question has a unique ID, distinct choices, a valid answer, and feedback', () => {
